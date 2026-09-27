@@ -1,0 +1,504 @@
+import Link from "next/link";
+import {
+  Bell,
+  BookOpen,
+  CalendarDays,
+  CheckCircle2,
+  ChevronLeft,
+  ClipboardList,
+  FileText,
+  GraduationCap,
+  Home,
+  LayoutDashboard,
+  Library,
+  Medal,
+  Plus,
+  Settings,
+  Users,
+  Video,
+  WalletCards,
+} from "lucide-react";
+
+const stats = [
+  {
+    title: "إجمالي المتدربين",
+    value: "15,320",
+    subtitle: "متدرب ومتدربة",
+    icon: Users,
+  },
+  {
+    title: "الدورات الحالية",
+    value: "5",
+    subtitle: "دورات نشطة الآن",
+    icon: BookOpen,
+  },
+  {
+    title: "الدورات القادمة",
+    value: "3",
+    subtitle: "مجدولة قريبًا",
+    icon: CalendarDays,
+  },
+  {
+    title: "الخبرة التدريبية",
+    value: "20+",
+    subtitle: "أكثر من 20 عامًا",
+    icon: Medal,
+  },
+];
+
+const currentCourses = [
+  {
+    title: "تطبيقات الذكاء الاصطناعي في التعليم",
+    type: "متزامن",
+    trainees: 48,
+    hours: 12,
+    progress: 65,
+  },
+  {
+    title: "استراتيجيات التدريب الحديثة",
+    type: "غير متزامن",
+    trainees: 35,
+    hours: 8,
+    progress: 80,
+  },
+  {
+    title: "تصميم الحقائب التدريبية",
+    type: "متزامن",
+    trainees: 27,
+    hours: 10,
+    progress: 40,
+  },
+];
+
+const registrations = [
+  {
+    name: "سارة محمد",
+    course: "الذكاء الاصطناعي في التعليم",
+    type: "متزامن",
+    amount: "350 ريال",
+    status: "مسدد",
+  },
+  {
+    name: "نورة أحمد",
+    course: "استراتيجيات التدريب الحديثة",
+    type: "غير متزامن",
+    amount: "250 ريال",
+    status: "مسدد",
+  },
+  {
+    name: "ريم عبدالله",
+    course: "تصميم الحقائب التدريبية",
+    type: "متزامن",
+    amount: "300 ريال",
+    status: "بانتظار المراجعة",
+  },
+];
+
+const menuItems = [
+  {
+    label: "الرئيسية",
+    href: "/trainer",
+    icon: Home,
+    active: true,
+  },
+  {
+    label: "الدورات",
+    href: "/trainer/courses",
+    icon: BookOpen,
+  },
+  {
+    label: "إنشاء دورة",
+    href: "/trainer/courses/new",
+    icon: Plus,
+  },
+  {
+    label: "المتدربون",
+    href: "/trainer/trainees",
+    icon: Users,
+  },
+  {
+    label: "التسجيلات",
+    href: "/trainer/registrations",
+    icon: ClipboardList,
+  },
+  {
+    label: "المدفوعات",
+    href: "/trainer/payments",
+    icon: WalletCards,
+  },
+  {
+    label: "الحضور",
+    href: "/trainer/attendance",
+    icon: CheckCircle2,
+  },
+  {
+    label: "المحتوى التدريبي",
+    href: "/trainer/content",
+    icon: Video,
+  },
+  {
+    label: "الملفات والحقائب",
+    href: "/trainer/materials",
+    icon: Library,
+  },
+  {
+    label: "الشهادات",
+    href: "/trainer/certificates",
+    icon: GraduationCap,
+  },
+  {
+    label: "التقارير",
+    href: "/trainer/reports",
+    icon: FileText,
+  },
+  {
+    label: "الإعدادات",
+    href: "/trainer/settings",
+    icon: Settings,
+  },
+];
+
+export default function TrainerPage() {
+  return (
+    <main dir="rtl" className="min-h-screen bg-[#f8f5ef] text-[#102f4c]">
+      <div className="flex min-h-screen">
+        {/* القائمة الجانبية */}
+        <aside className="hidden w-72 shrink-0 border-l border-[#eadfce] bg-white lg:block">
+          <div className="flex min-h-screen flex-col">
+            {/* شعار الأكاديمية */}
+            <div className="border-b border-[#eee5d7] px-7 py-7">
+              <div className="flex items-center gap-3">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#b88739] text-white shadow-sm">
+                  <BookOpen size={25} strokeWidth={1.7} />
+                </div>
+
+                <div>
+                  <h1 className="text-xl font-bold">أكاديمية المنال</h1>
+                  <p className="text-xs text-[#a77936]">
+                    للتدريب والتطوير
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* روابط القائمة */}
+            <nav className="flex-1 space-y-2 p-5">
+              {menuItems.map((item) => {
+                const Icon = item.icon;
+
+                return (
+                  <Link
+                    href={item.href}
+                    key={item.label}
+                    className={`flex w-full items-center gap-4 rounded-xl px-4 py-3 text-right transition ${
+                      item.active
+                        ? "bg-[#f4eadb] font-bold text-[#a46f26]"
+                        : "text-[#40556b] hover:bg-[#faf6ef]"
+                    }`}
+                  >
+                    <Icon size={19} strokeWidth={1.8} />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+            </nav>
+
+            {/* المساعدة */}
+            <div className="m-5 rounded-2xl bg-[#102f4c] p-5 text-white">
+              <div className="mb-2 text-lg font-bold">
+                تحتاجين إلى مساعدة؟
+              </div>
+
+              <p className="mb-4 text-sm leading-6 text-white/70">
+                فريق الدعم متاح لمساعدتك في إدارة الدورات والمتدربين.
+              </p>
+
+              <button className="w-full rounded-xl bg-[#b88739] px-4 py-2.5 font-semibold transition hover:bg-[#a9782f]">
+                تواصلي معنا
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        {/* محتوى الصفحة */}
+        <section className="min-w-0 flex-1">
+          {/* الشريط العلوي */}
+          <header className="flex h-20 items-center justify-between border-b border-[#eadfce] bg-white px-6 lg:px-10">
+            <div>
+              <p className="text-sm text-[#718096]">لوحة المدرب</p>
+              <h2 className="font-bold">الأحد، 27 سبتمبر 2026</h2>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <button className="relative flex h-11 w-11 items-center justify-center rounded-full border border-[#e4dacb] bg-white">
+                <Bell size={19} strokeWidth={1.8} />
+
+                <span className="absolute -left-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] text-white">
+                  3
+                </span>
+              </button>
+
+              <div className="flex items-center gap-3 rounded-full bg-[#faf7f1] py-1.5 pl-4 pr-1.5">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#b88739] font-bold text-white">
+                  م
+                </div>
+
+                <div className="hidden sm:block">
+                  <div className="text-sm font-bold">
+                    أ. منال النمري
+                  </div>
+                  <div className="text-xs text-[#758397]">
+                    مدربة
+                  </div>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          <div className="p-6 lg:p-10">
+            {/* الترحيب */}
+            <section className="relative mb-8 overflow-hidden rounded-3xl bg-[#123552] p-8 text-white shadow-sm lg:p-10">
+              <div className="absolute -left-12 -top-24 h-72 w-72 rounded-full border-[48px] border-white/5" />
+
+              <div className="absolute -bottom-24 right-32 h-52 w-52 rounded-full bg-[#b88739]/10 blur-2xl" />
+
+              <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+                <div>
+                  <p className="mb-2 text-sm font-medium text-[#e6c791]">
+                    مرحبًا بعودتك
+                  </p>
+
+                  <h2 className="mb-3 text-3xl font-bold lg:text-4xl">
+                    أ. منال النمري
+                  </h2>
+
+                  <p className="max-w-2xl leading-8 text-white/75">
+                    من هنا يمكنك إدارة الدورات التدريبية، ومتابعة
+                    المتدربين والتسجيلات والمدفوعات والمحتوى التدريبي
+                    من مكان واحد.
+                  </p>
+                </div>
+
+                <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-3xl border border-white/10 bg-white/10">
+                  <LayoutDashboard size={42} strokeWidth={1.4} />
+                </div>
+              </div>
+            </section>
+
+            {/* الإحصائيات */}
+            <section className="mb-9 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {stats.map((stat) => {
+                const Icon = stat.icon;
+
+                return (
+                  <div
+                    key={stat.title}
+                    className="rounded-2xl border border-[#eee5d8] bg-white p-6 shadow-sm"
+                  >
+                    <div className="mb-5 flex items-center justify-between">
+                      <span className="text-sm text-[#728196]">
+                        {stat.title}
+                      </span>
+
+                      <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+                        <Icon size={22} strokeWidth={1.7} />
+                      </span>
+                    </div>
+
+                    <div className="text-3xl font-bold">
+                      {stat.value}
+                    </div>
+
+                    <p className="mt-2 text-xs text-[#8a96a5]">
+                      {stat.subtitle}
+                    </p>
+                  </div>
+                );
+              })}
+            </section>
+
+            {/* عنوان الدورات الحالية */}
+            <div className="mb-5 flex items-center justify-between">
+              <div>
+                <h2 className="text-2xl font-bold">
+                  الدورات الحالية
+                </h2>
+
+                <p className="mt-1 text-sm text-[#7c8898]">
+                  متابعة الدورات التدريبية النشطة
+                </p>
+              </div>
+
+              <Link
+                href="/trainer/courses"
+                className="flex items-center gap-2 rounded-xl border border-[#b88739] px-4 py-2 text-sm font-bold text-[#9c6a28] transition hover:bg-[#fffaf2]"
+              >
+                عرض جميع الدورات
+                <ChevronLeft size={16} />
+              </Link>
+            </div>
+
+            {/* بطاقات الدورات */}
+            <section className="mb-10 grid gap-5 xl:grid-cols-3">
+              {currentCourses.map((course) => (
+                <article
+                  key={course.title}
+                  className="overflow-hidden rounded-2xl border border-[#eee3d3] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+                >
+                  <div className="h-2 bg-[#b88739]" />
+
+                  <div className="p-6">
+                    <div className="mb-4 flex items-start justify-between gap-4">
+                      <span
+                        className={`rounded-full px-3 py-1 text-xs font-bold ${
+                          course.type === "متزامن"
+                            ? "bg-[#eef4ff] text-[#315f9d]"
+                            : "bg-[#edf6f1] text-[#34825d]"
+                        }`}
+                      >
+                        {course.type}
+                      </span>
+
+                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+                        <BookOpen size={20} strokeWidth={1.7} />
+                      </span>
+                    </div>
+
+                    <h3 className="mb-5 min-h-14 text-lg font-bold leading-7">
+                      {course.title}
+                    </h3>
+
+                    <div className="mb-5 flex gap-5 text-sm text-[#6d7a89]">
+                      <span className="flex items-center gap-1.5">
+                        <Users size={15} />
+                        {course.trainees} متدرب
+                      </span>
+
+                      <span className="flex items-center gap-1.5">
+                        <CalendarDays size={15} />
+                        {course.hours} ساعة
+                      </span>
+                    </div>
+
+                    <div className="mb-2 flex justify-between text-xs">
+                      <span>التقدم</span>
+                      <span className="font-bold">
+                        {course.progress}%
+                      </span>
+                    </div>
+
+                    <div className="mb-6 h-2 overflow-hidden rounded-full bg-[#eee8df]">
+                      <div
+                        className="h-full rounded-full bg-[#b88739]"
+                        style={{
+                          width: `${course.progress}%`,
+                        }}
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <button className="rounded-xl bg-[#102f4c] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#173e61]">
+                        إدارة الدورة
+                      </button>
+
+                      <Link
+                        href="/trainer/trainees"
+                        className="flex items-center justify-center rounded-xl border border-[#ded5c7] px-4 py-3 text-sm font-bold transition hover:bg-[#faf7f1]"
+                      >
+                        المتدربون
+                      </Link>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </section>
+
+            {/* آخر التسجيلات */}
+            <section className="overflow-hidden rounded-2xl border border-[#eee3d3] bg-white shadow-sm">
+              <div className="flex items-center justify-between border-b border-[#eee8df] px-6 py-5">
+                <div>
+                  <h2 className="text-xl font-bold">
+                    آخر التسجيلات
+                  </h2>
+
+                  <p className="mt-1 text-sm text-[#7c8898]">
+                    أحدث المتدربين المسجلين في الدورات
+                  </p>
+                </div>
+
+                <Link
+                  href="/trainer/registrations"
+                  className="flex items-center gap-1 text-sm font-bold text-[#a8752e]"
+                >
+                  عرض الكل
+                  <ChevronLeft size={15} />
+                </Link>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[700px]">
+                  <thead className="bg-[#faf8f4] text-sm text-[#637286]">
+                    <tr>
+                      <th className="px-6 py-4 text-right">
+                        المتدرب
+                      </th>
+                      <th className="px-6 py-4 text-right">
+                        الدورة
+                      </th>
+                      <th className="px-6 py-4 text-right">
+                        نوع التدريب
+                      </th>
+                      <th className="px-6 py-4 text-right">
+                        الرسوم
+                      </th>
+                      <th className="px-6 py-4 text-right">
+                        الحالة
+                      </th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {registrations.map((item) => (
+                      <tr
+                        key={item.name}
+                        className="border-t border-[#f0ebe3]"
+                      >
+                        <td className="px-6 py-4 font-bold">
+                          {item.name}
+                        </td>
+
+                        <td className="px-6 py-4">
+                          {item.course}
+                        </td>
+
+                        <td className="px-6 py-4 text-[#68788a]">
+                          {item.type}
+                        </td>
+
+                        <td className="px-6 py-4">
+                          {item.amount}
+                        </td>
+
+                        <td className="px-6 py-4">
+                          <span
+                            className={`rounded-full px-3 py-1 text-xs font-bold ${
+                              item.status === "مسدد"
+                                ? "bg-[#eaf6ef] text-[#3d875f]"
+                                : "bg-[#fff4df] text-[#ad772c]"
+                            }`}
+                          >
+                            {item.status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+      </div>
+    </main>
+  );
+}

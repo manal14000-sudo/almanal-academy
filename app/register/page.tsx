@@ -1,0 +1,225 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Mail,
+  Phone,
+  UserRound,
+} from "lucide-react";
+
+export default function RegisterPage() {
+  const [submitted, setSubmitted] = useState(false);
+
+  if (submitted) {
+    return (
+      <main
+        dir="rtl"
+        className="flex min-h-screen items-center justify-center bg-[#f8f5ef] px-5 text-[#102f4c]"
+      >
+        <div className="w-full max-w-xl rounded-3xl border border-[#eee3d3] bg-white p-8 text-center shadow-sm">
+          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[#edf6f1] text-[#3d875f]">
+            <CheckCircle2 size={32} />
+          </div>
+
+          <h1 className="text-2xl font-bold">
+            تم إرسال طلب العضوية
+          </h1>
+
+          <p className="mt-3 leading-8 text-[#758397]">
+            شكرًا لك. تم استلام طلب العضوية وسيكون بانتظار مراجعة الإدارة.
+            بعد الموافقة يمكنك الدخول واستكمال بياناتك الشخصية.
+          </p>
+
+          <button
+            type="button"
+            onClick={() => setSubmitted(false)}
+            className="mt-7 rounded-xl border border-[#b88739] px-6 py-3 font-bold text-[#9d6d2a]"
+          >
+            العودة
+          </button>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <main
+      dir="rtl"
+      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+    >
+      <div className="grid min-h-screen lg:grid-cols-2">
+        {/* الجانب التعريفي */}
+        <section className="relative hidden overflow-hidden bg-[#123552] p-12 text-white lg:flex lg:flex-col lg:justify-between">
+          <div className="absolute -left-24 -top-24 h-80 w-80 rounded-full border-[50px] border-white/5" />
+          <div className="absolute -bottom-24 right-20 h-72 w-72 rounded-full bg-[#b88739]/10 blur-2xl" />
+
+          <div className="relative z-10">
+            <div className="mb-12">
+              <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#b88739] text-2xl font-bold">
+                م
+              </div>
+
+              <h1 className="text-3xl font-bold">
+                أكاديمية المنال
+              </h1>
+
+              <p className="mt-2 text-[#e6c791]">
+                للتدريب والتطوير
+              </p>
+            </div>
+
+            <h2 className="max-w-xl text-4xl font-bold leading-[1.4]">
+              ابدأ رحلتك التدريبية معنا
+            </h2>
+
+            <p className="mt-5 max-w-xl text-lg leading-8 text-white/75">
+              سجّل طلب العضوية الآن، وبعد اعتماد الطلب يمكنك استكمال بياناتك
+              والدخول إلى الدورات التدريبية المتاحة.
+            </p>
+          </div>
+
+          <div className="relative z-10 rounded-2xl border border-white/10 bg-white/5 p-5">
+            <p className="text-sm leading-7 text-white/80">
+              تسجيل العضوية في هذه المرحلة لا يتطلب سوى الاسم والبريد
+              الإلكتروني ورقم الجوال.
+            </p>
+          </div>
+        </section>
+
+        {/* نموذج التسجيل */}
+        <section className="flex items-center justify-center px-5 py-10 lg:px-12">
+          <div className="w-full max-w-xl">
+            <Link
+              href="/"
+              className="mb-8 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+            >
+              <ArrowRight size={16} />
+              العودة إلى الرئيسية
+            </Link>
+
+            <div className="mb-8">
+              <p className="mb-2 text-sm font-bold text-[#a8752e]">
+                طلب عضوية جديدة
+              </p>
+
+              <h1 className="text-3xl font-bold lg:text-4xl">
+                إنشاء طلب عضوية
+              </h1>
+
+              <p className="mt-3 leading-7 text-[#758397]">
+                أدخل بيانات التواصل الأساسية، وسيتم إرسال الطلب إلى الإدارة
+                للمراجعة والاعتماد.
+              </p>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                setSubmitted(true);
+              }}
+              className="space-y-5"
+            >
+              <Field label="الاسم" required>
+                <div className="relative">
+                  <UserRound
+                    size={18}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8a96a5]"
+                  />
+
+                  <input
+                    type="text"
+                    placeholder="اكتب الاسم"
+                    className="input-style pr-12"
+                    required
+                  />
+                </div>
+              </Field>
+
+              <Field label="البريد الإلكتروني" required>
+                <div className="relative">
+                  <Mail
+                    size={18}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8a96a5]"
+                  />
+
+                  <input
+                    type="email"
+                    placeholder="name@example.com"
+                    className="input-style pr-12"
+                    required
+                  />
+                </div>
+              </Field>
+
+              <Field label="رقم الجوال" required>
+                <div className="relative">
+                  <Phone
+                    size={18}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8a96a5]"
+                  />
+
+                  <input
+                    type="tel"
+                    placeholder="05xxxxxxxx"
+                    className="input-style pr-12"
+                    required
+                  />
+                </div>
+              </Field>
+
+              <div className="rounded-2xl bg-[#fff8ed] p-4 text-sm leading-7 text-[#8a682f]">
+                بعد إرسال الطلب ستكون حالة العضوية:
+                <span className="mr-1 font-bold">
+                  بانتظار موافقة الإدارة
+                </span>
+              </div>
+
+              <button
+                type="submit"
+                className="w-full rounded-xl bg-[#102f4c] px-5 py-3.5 font-bold text-white transition hover:bg-[#173e61]"
+              >
+                إرسال طلب العضوية
+              </button>
+
+              <p className="text-center text-sm text-[#758397]">
+                لديك حساب بالفعل؟
+                <Link
+                  href="/login"
+                  className="mr-1 font-bold text-[#a8752e]"
+                >
+                  تسجيل الدخول
+                </Link>
+              </p>
+            </form>
+          </div>
+        </section>
+      </div>
+    </main>
+  );
+}
+
+function Field({
+  label,
+  required = false,
+  children,
+}: {
+  label: string;
+  required?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <label className="block">
+      <span className="mb-2 block text-sm font-bold">
+        {label}
+        {required && (
+          <span className="mr-1 text-red-500">*</span>
+        )}
+      </span>
+
+      {children}
+    </label>
+  );
+}
