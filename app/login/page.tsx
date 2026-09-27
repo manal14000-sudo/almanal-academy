@@ -15,6 +15,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -95,24 +96,51 @@ export default function LoginPage() {
         );
       }
 
-      localStorage.setItem(
+      const storage = rememberMe
+        ? localStorage
+        : sessionStorage;
+
+      localStorage.removeItem(
+        "academy_access_token"
+      );
+      localStorage.removeItem(
+        "academy_refresh_token"
+      );
+      localStorage.removeItem("academy_user");
+
+      sessionStorage.removeItem(
+        "academy_access_token"
+      );
+      sessionStorage.removeItem(
+        "academy_refresh_token"
+      );
+      sessionStorage.removeItem(
+        "academy_user"
+      );
+
+      storage.setItem(
         "academy_access_token",
         result.access_token
       );
 
       if (result.refresh_token) {
-        localStorage.setItem(
+        storage.setItem(
           "academy_refresh_token",
           result.refresh_token
         );
       }
 
       if (result.user) {
-        localStorage.setItem(
+        storage.setItem(
           "academy_user",
           JSON.stringify(result.user)
         );
       }
+
+      storage.setItem(
+        "academy_remember_me",
+        rememberMe ? "true" : "false"
+      );
 
       window.location.href = "/trainer";
     } catch (err) {
@@ -166,8 +194,8 @@ export default function LoginPage() {
 
           <div className="relative z-10 rounded-2xl border border-white/10 bg-white/5 p-5">
             <p className="text-sm leading-7 text-white/80">
-              إذا نسيتِ كلمة المرور يمكنك استعادتها
-              من خلال البريد الإلكتروني المسجل في حسابك.
+              يمكنك تفعيل خيار تذكرني على هذا الجهاز
+              للبقاء مسجلة الدخول في المرات القادمة.
             </p>
           </div>
         </section>
@@ -208,6 +236,7 @@ export default function LoginPage() {
               onSubmit={handleSubmit}
               className="space-y-5"
             >
+              {/* البريد */}
               <div>
                 <label className="mb-2 block text-sm font-bold">
                   البريد الإلكتروني
@@ -237,22 +266,14 @@ export default function LoginPage() {
                 </div>
               </div>
 
+              {/* كلمة المرور */}
               <div>
-                <div className="mb-2 flex items-center justify-between gap-3">
-                  <label className="text-sm font-bold">
-                    كلمة المرور
-                    <span className="mr-1 text-red-500">
-                      *
-                    </span>
-                  </label>
-
-                  <Link
-                    href="/forgot-password"
-                    className="text-sm font-bold text-[#a8752e]"
-                  >
-                    نسيت كلمة المرور؟
-                  </Link>
-                </div>
+                <label className="mb-2 block text-sm font-bold">
+                  كلمة المرور
+                  <span className="mr-1 text-red-500">
+                    *
+                  </span>
+                </label>
 
                 <div className="relative">
                   <LockKeyhole
@@ -261,11 +282,7 @@ export default function LoginPage() {
                   />
 
                   <input
-                    type={
-                      showPassword
-                        ? "text"
-                        : "password"
-                    }
+                    type={showPassword ? "text" : "password"}
                     value={password}
                     onChange={(event) =>
                       setPassword(event.target.value)
@@ -299,6 +316,32 @@ export default function LoginPage() {
                 </div>
               </div>
 
+              {/* تذكرني + نسيت كلمة المرور */}
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <label className="inline-flex cursor-pointer items-center gap-3 text-sm font-bold text-[#3d4a5c]">
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(event) =>
+                      setRememberMe(
+                        event.target.checked
+                      )
+                    }
+                    className="h-5 w-5 cursor-pointer accent-[#b88739]"
+                  />
+
+                  تذكرني على هذا الجهاز
+                </label>
+
+                <Link
+                  href="/forgot-password"
+                  className="text-sm font-bold text-[#a8752e]"
+                >
+                  نسيت كلمة المرور؟
+                </Link>
+              </div>
+
+              {/* الدخول */}
               <button
                 type="submit"
                 disabled={loading}
