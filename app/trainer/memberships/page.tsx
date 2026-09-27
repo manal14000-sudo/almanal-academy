@@ -1,143 +1,380 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+
 import {
   ArrowRight,
   CheckCircle2,
   Clock3,
   Eye,
+  Loader2,
   Mail,
   Phone,
+  RefreshCcw,
   Search,
   UserCheck,
   UserRoundX,
-  Users,
   XCircle,
 } from "lucide-react";
 
+type DatabaseStatus =
+  | "pending"
+  | "approved"
+  | "rejected"
+  | "suspended";
+
 type MembershipRequest = {
-  id: number;
-  name: string;
+  id: string;
+  full_name: string;
   email: string;
   phone: string;
-  requestDate: string;
-  status: "بانتظار القبول" | "مقبول" | "مرفوض" | "موقوف";
+  status: DatabaseStatus;
+  admin_notes: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+  updated_at: string;
 };
 
-const requests: MembershipRequest[] = [
-  {
-    id: 1,
-    name: "سارة محمد العتيبي",
-    email: "sara@example.com",
-    phone: "0551234567",
-    requestDate: "27 سبتمبر 2026",
-    status: "بانتظار القبول",
-  },
-  {
-    id: 2,
-    name: "نورة أحمد القحطاني",
-    email: "noura@example.com",
-    phone: "0509876543",
-    requestDate: "26 سبتمبر 2026",
-    status: "مقبول",
-  },
-  {
-    id: 3,
-    name: "محمد عبدالله الشهري",
-    email: "mohammed@example.com",
-    phone: "0535554321",
-    requestDate: "25 سبتمبر 2026",
-    status: "بانتظار القبول",
-  },
-  {
-    id: 4,
-    name: "ريم عبدالله الزهراني",
-    email: "reem@example.com",
-    phone: "0567890123",
-    requestDate: "24 سبتمبر 2026",
-    status: "مرفوض",
-  },
-  {
-    id: 5,
-    name: "خالد محمد الحربي",
-    email: "khaled@example.com",
-    phone: "0533332211",
-    requestDate: "23 سبتمبر 2026",
-    status: "موقوف",
-  },
-];
+type ArabicStatus =
+  | "بانتظار القبول"
+  | "مقبول"
+  | "مرفوض"
+  | "موقوف";
 
 export default function MembershipsPage() {
+  const [requests, setRequests] = useState<
+    MembershipRequest[]
+  >([]);
+
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("الكل");
 
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const [updatingId, setUpdatingId] = useState<
+    string | null
+  >(null);
+
+  const loadRequests = useCallback(async () => {
+    setLoading(true);
+    setError("");
+
+    try {
+      const supabaseUrl =
+        process.env.NEXT_PUBLIC_SUPABASE_URL;
+
+      const supabaseKey =
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+      const accessToken =
+        localStorage.getItem("academy_access_token");
+
+      if (!supabaseUrl || !supabaseKey) {
+        throw new Error(
+          "إعدادات Supabase غير مكتملة."
+        );
+      }
+
+      if (!accessToken) {
+        window.location.href = "/login";
+        return;
+      }
+
+      const response = await fetch(
+        `${supabaseUrl}/rest/v1/membership_requests?select=*&order=created_at.desc`,
+        {
+          method: "GET",
+          headers: {
+            apikey: supabaseKey,
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type": "application/json",
+          },
+          cache: "no-store",
+        }
+      );
+
+      if (response.status === 401) {
+        localStorage.removeItem(
+          "academy_access_token"
+        );
+
+        localStorage.removeItem(
+          "academy_refresh_token"
+        );
+
+        localStorage.removeItem("academy_user");
+
+        window.location.href = "/login";
+        return;
+      }
+
+      if (!response.ok) {
+        const result = await response.json();
+
+        throw new Error(
+          result?.message ||
+            "تعذر تحميل طلبات العضوية."
+        );
+      }
+
+      const data =
+        (await response.json()) as MembershipRequest[];
+
+      setRequests(data);
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError(
+          "حدث خطأ أثناء تحميل طلبات العضوية."
+        );
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadRequests();
+  }, [loadRequests]);
+
   const filteredRequests = useMemo(() => {
+    const normalizedSearch =
+      search.trim().toLowerCase();
+
     return requests.filter((request) => {
       const matchesSearch =
-        request.name.includes(search) ||
-        request.email.includes(search) ||
-        request.phone.includes(search);
+        !normalizedSearch ||
+        request.full_name
+          .toLowerCase()
+          .includes(normalizedSearch) ||
+        request.email
+          .toLowerCase()
+          .includes(normalizedSearch) ||
+        request.phone.includes(normalizedSearch);
+
+      const arabicStatus = getArabicStatus(
+        request.status
+      );
 
       const matchesStatus =
-        status === "الكل" || request.status === status;
+        status === "الكل" ||
+        arabicStatus === status;
 
       return matchesSearch && matchesStatus;
     });
-  }, [search, status]);
+  }, [requests, search, status]);
+
+  const statistics = useMemo(() => {
+    return {
+      pending: requests.filter(
+        (item) => item.status === "pending"
+      ).length,
+
+      approved: requests.filter(
+        (item) => item.status === "approved"
+      ).length,
+
+      rejected: requests.filter(
+        (item) => item.status === "rejected"
+      ).length,
+
+      suspended: requests.filter(
+        (item) => item.status === "suspended"
+      ).length,
+    };
+  }, [requests]);
+
+  async function updateStatus(
+    requestId: string,
+    newStatus: DatabaseStatus
+  ) {
+    const supabaseUrl =
+      process.env.NEXT_PUBLIC_SUPABASE_URL;
+
+    const supabaseKey =
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+    const accessToken =
+      localStorage.getItem("academy_access_token");
+
+    if (
+      !supabaseUrl ||
+      !supabaseKey ||
+      !accessToken
+    ) {
+      setError(
+        "انتهت جلسة الدخول. فضلاً سجلي الدخول مرة أخرى."
+      );
+
+      return;
+    }
+
+    setUpdatingId(requestId);
+    setError("");
+
+    try {
+      const reviewedAt =
+        newStatus === "approved" ||
+        newStatus === "rejected"
+          ? new Date().toISOString()
+          : null;
+
+      const response = await fetch(
+        `${supabaseUrl}/rest/v1/membership_requests?id=eq.${requestId}`,
+        {
+          method: "PATCH",
+          headers: {
+            apikey: supabaseKey,
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type": "application/json",
+            Prefer: "return=minimal",
+          },
+          body: JSON.stringify({
+            status: newStatus,
+            reviewed_at: reviewedAt,
+          }),
+        }
+      );
+
+      if (response.status === 401) {
+        localStorage.removeItem(
+          "academy_access_token"
+        );
+
+        localStorage.removeItem(
+          "academy_refresh_token"
+        );
+
+        localStorage.removeItem("academy_user");
+
+        window.location.href = "/login";
+        return;
+      }
+
+      if (!response.ok) {
+        const result = await response.json();
+
+        throw new Error(
+          result?.message ||
+            "تعذر تحديث حالة العضوية."
+        );
+      }
+
+      setRequests((current) =>
+        current.map((request) =>
+          request.id === requestId
+            ? {
+                ...request,
+                status: newStatus,
+                reviewed_at: reviewedAt,
+                updated_at:
+                  new Date().toISOString(),
+              }
+            : request
+        )
+      );
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError(
+          "حدث خطأ أثناء تحديث حالة الطلب."
+        );
+      }
+    } finally {
+      setUpdatingId(null);
+    }
+  }
 
   return (
-    <main dir="rtl" className="min-h-screen bg-[#f8f5ef] text-[#102f4c]">
-      <div className="mx-auto max-w-[1500px] px-5 py-8 lg:px-10">
+    <main
+      dir="rtl"
+      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+    >
+      <div className="mx-auto max-w-[1500px] px-4 py-6 sm:px-5 sm:py-8 lg:px-10">
         {/* رأس الصفحة */}
-        <div className="mb-8">
-          <Link
-            href="/trainer"
-            className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+        <div className="mb-6 flex flex-col gap-4 sm:mb-8 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <Link
+              href="/trainer"
+              className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+            >
+              <ArrowRight size={16} />
+              العودة إلى لوحة المدرب
+            </Link>
+
+            <h1 className="text-2xl font-bold sm:text-3xl lg:text-4xl">
+              طلبات العضوية
+            </h1>
+
+            <p className="mt-2 text-sm leading-7 text-[#758397] sm:text-base">
+              مراجعة طلبات العضوية الحقيقية
+              وقبول أو رفض أو إيقاف الحسابات.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={loadRequests}
+            disabled={loading}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#ded5c7] bg-white px-4 py-3 text-sm font-bold transition hover:bg-[#faf7f1] disabled:opacity-60 sm:w-auto"
           >
-            <ArrowRight size={16} />
-            العودة إلى لوحة المدرب
-          </Link>
+            <RefreshCcw
+              size={16}
+              className={
+                loading ? "animate-spin" : ""
+              }
+            />
 
-          <h1 className="text-3xl font-bold lg:text-4xl">
-            طلبات العضوية
-          </h1>
-
-          <p className="mt-2 text-[#758397]">
-            مراجعة طلبات العضوية وقبول أو رفض أو إيقاف الحسابات.
-          </p>
+            تحديث البيانات
+          </button>
         </div>
 
+        {/* الخطأ */}
+        {error && (
+          <div className="mb-6 rounded-2xl border border-[#f1cccc] bg-[#fff1f1] p-4 text-sm font-bold leading-7 text-[#b94a4a]">
+            {error}
+          </div>
+        )}
+
         {/* الإحصائيات */}
-        <section className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <section className="mb-6 grid grid-cols-2 gap-3 sm:mb-8 sm:gap-4 xl:grid-cols-4">
           <StatCard
             title="بانتظار القبول"
-            value="2"
+            value={statistics.pending}
             icon={<Clock3 size={22} />}
           />
 
           <StatCard
             title="الطلبات المقبولة"
-            value="1"
+            value={statistics.approved}
             icon={<UserCheck size={22} />}
           />
 
           <StatCard
             title="الطلبات المرفوضة"
-            value="1"
+            value={statistics.rejected}
             icon={<XCircle size={22} />}
           />
 
           <StatCard
             title="العضويات الموقوفة"
-            value="1"
+            value={statistics.suspended}
             icon={<UserRoundX size={22} />}
           />
         </section>
 
         {/* البحث والفلترة */}
-        <section className="mb-7 rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm">
-          <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
+        <section className="mb-6 rounded-2xl border border-[#eee3d3] bg-white p-4 shadow-sm sm:p-5">
+          <div className="grid gap-4 md:grid-cols-[2fr_1fr]">
             <div className="relative">
               <Search
                 size={18}
@@ -147,7 +384,9 @@ export default function MembershipsPage() {
               <input
                 type="text"
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(event) =>
+                  setSearch(event.target.value)
+                }
                 placeholder="ابحث بالاسم أو البريد أو رقم الجوال..."
                 className="input-style pr-12"
               />
@@ -155,7 +394,9 @@ export default function MembershipsPage() {
 
             <select
               value={status}
-              onChange={(e) => setStatus(e.target.value)}
+              onChange={(event) =>
+                setStatus(event.target.value)
+              }
               className="input-style"
             >
               <option>الكل</option>
@@ -167,118 +408,348 @@ export default function MembershipsPage() {
           </div>
         </section>
 
-        {/* جدول الطلبات */}
-        <section className="overflow-hidden rounded-2xl border border-[#eee3d3] bg-white shadow-sm">
-          <div className="border-b border-[#eee8df] px-6 py-5">
-            <h2 className="text-xl font-bold">سجل طلبات العضوية</h2>
+        {/* التحميل */}
+        {loading ? (
+          <section className="flex min-h-[300px] items-center justify-center rounded-2xl border border-[#eee3d3] bg-white shadow-sm">
+            <div className="text-center">
+              <Loader2
+                size={34}
+                className="mx-auto animate-spin text-[#b88739]"
+              />
 
-            <p className="mt-1 text-sm text-[#7c8898]">
-              عدد النتائج: {filteredRequests.length}
-            </p>
-          </div>
+              <p className="mt-4 font-bold text-[#758397]">
+                جاري تحميل طلبات العضوية...
+              </p>
+            </div>
+          </section>
+        ) : (
+          <>
+            {/* الجوال والآيباد */}
+            <section className="space-y-4 lg:hidden">
+              <div className="mb-2">
+                <h2 className="text-xl font-bold">
+                  سجل طلبات العضوية
+                </h2>
 
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[1100px]">
-              <thead className="bg-[#faf8f4] text-sm text-[#637286]">
-                <tr>
-                  <th className="px-5 py-4 text-right">الاسم</th>
-                  <th className="px-5 py-4 text-right">البريد الإلكتروني</th>
-                  <th className="px-5 py-4 text-right">رقم الجوال</th>
-                  <th className="px-5 py-4 text-right">تاريخ الطلب</th>
-                  <th className="px-5 py-4 text-right">الحالة</th>
-                  <th className="px-5 py-4 text-right">الإجراءات</th>
-                </tr>
-              </thead>
+                <p className="mt-1 text-sm text-[#7c8898]">
+                  عدد النتائج:{" "}
+                  {filteredRequests.length}
+                </p>
+              </div>
 
-              <tbody>
-                {filteredRequests.map((request) => (
-                  <tr
-                    key={request.id}
-                    className="border-t border-[#f0ebe3] text-sm"
-                  >
-                    <td className="px-5 py-4 font-bold">
-                      {request.name}
-                    </td>
+              {filteredRequests.length === 0 ? (
+                <EmptyState />
+              ) : (
+                filteredRequests.map((request) => {
+                  const arabicStatus =
+                    getArabicStatus(
+                      request.status
+                    );
 
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-2">
-                        <Mail size={14} className="text-[#8a96a5]" />
-                        {request.email}
+                  return (
+                    <article
+                      key={request.id}
+                      className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm"
+                    >
+                      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                          <h3 className="text-lg font-bold">
+                            {request.full_name}
+                          </h3>
+
+                          <p className="mt-1 text-xs text-[#8a96a5]">
+                            {formatDate(
+                              request.created_at
+                            )}
+                          </p>
+                        </div>
+
+                        <MembershipStatus
+                          value={arabicStatus}
+                        />
                       </div>
-                    </td>
 
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-2">
-                        <Phone size={14} className="text-[#8a96a5]" />
-                        {request.phone}
+                      <div className="space-y-3 rounded-xl bg-[#faf8f4] p-4 text-sm">
+                        <div className="flex items-center gap-2">
+                          <Mail
+                            size={15}
+                            className="shrink-0 text-[#b88739]"
+                          />
+
+                          <span
+                            dir="ltr"
+                            className="break-all"
+                          >
+                            {request.email}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <Phone
+                            size={15}
+                            className="shrink-0 text-[#b88739]"
+                          />
+
+                          <span dir="ltr">
+                            {request.phone}
+                          </span>
+                        </div>
                       </div>
-                    </td>
 
-                    <td className="px-5 py-4">
-                      {request.requestDate}
-                    </td>
+                      <RequestActions
+                        request={request}
+                        updatingId={updatingId}
+                        updateStatus={updateStatus}
+                      />
+                    </article>
+                  );
+                })
+              )}
+            </section>
 
-                    <td className="px-5 py-4">
-                      <MembershipStatus value={request.status} />
-                    </td>
+            {/* الكمبيوتر */}
+            <section className="hidden overflow-hidden rounded-2xl border border-[#eee3d3] bg-white shadow-sm lg:block">
+              <div className="border-b border-[#eee8df] px-6 py-5">
+                <h2 className="text-xl font-bold">
+                  سجل طلبات العضوية
+                </h2>
 
-                    <td className="px-5 py-4">
-                      <div className="flex flex-wrap gap-2">
-                        <Link
-                          href={`/trainer/memberships/${request.id}`}
-                          className="inline-flex items-center gap-2 rounded-lg border border-[#ded5c7] px-3 py-2 font-bold transition hover:bg-[#faf7f1]"
+                <p className="mt-1 text-sm text-[#7c8898]">
+                  عدد النتائج:{" "}
+                  {filteredRequests.length}
+                </p>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[1100px]">
+                  <thead className="bg-[#faf8f4] text-sm text-[#637286]">
+                    <tr>
+                      <th className="px-5 py-4 text-right">
+                        الاسم
+                      </th>
+
+                      <th className="px-5 py-4 text-right">
+                        البريد الإلكتروني
+                      </th>
+
+                      <th className="px-5 py-4 text-right">
+                        رقم الجوال
+                      </th>
+
+                      <th className="px-5 py-4 text-right">
+                        تاريخ الطلب
+                      </th>
+
+                      <th className="px-5 py-4 text-right">
+                        الحالة
+                      </th>
+
+                      <th className="px-5 py-4 text-right">
+                        الإجراءات
+                      </th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {filteredRequests.length ===
+                    0 ? (
+                      <tr>
+                        <td
+                          colSpan={6}
+                          className="px-6 py-14 text-center text-[#7c8898]"
                         >
-                          <Eye size={15} />
-                          فتح الطلب
-                        </Link>
+                          لا توجد طلبات مطابقة.
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredRequests.map(
+                        (request) => {
+                          const arabicStatus =
+                            getArabicStatus(
+                              request.status
+                            );
 
-                        {request.status === "بانتظار القبول" && (
-                          <>
-                            <button
-                              type="button"
-                              className="inline-flex items-center gap-2 rounded-lg bg-[#eaf6ef] px-3 py-2 font-bold text-[#3d875f]"
+                          return (
+                            <tr
+                              key={request.id}
+                              className="border-t border-[#f0ebe3] text-sm"
                             >
-                              <CheckCircle2 size={15} />
-                              قبول
-                            </button>
+                              <td className="px-5 py-4 font-bold">
+                                {
+                                  request.full_name
+                                }
+                              </td>
 
-                            <button
-                              type="button"
-                              className="inline-flex items-center gap-2 rounded-lg bg-[#fdecec] px-3 py-2 font-bold text-[#b94a4a]"
-                            >
-                              <XCircle size={15} />
-                              رفض
-                            </button>
-                          </>
-                        )}
+                              <td className="px-5 py-4">
+                                <div className="flex items-center gap-2">
+                                  <Mail
+                                    size={14}
+                                    className="text-[#8a96a5]"
+                                  />
 
-                        {request.status === "مقبول" && (
-                          <button
-                            type="button"
-                            className="rounded-lg border border-[#d66b6b] px-3 py-2 font-bold text-[#b94a4a]"
-                          >
-                            إيقاف
-                          </button>
-                        )}
+                                  <span dir="ltr">
+                                    {request.email}
+                                  </span>
+                                </div>
+                              </td>
 
-                        {request.status === "موقوف" && (
-                          <button
-                            type="button"
-                            className="rounded-lg border border-[#b88739] px-3 py-2 font-bold text-[#9d6d2a]"
-                          >
-                            إعادة تفعيل
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+                              <td className="px-5 py-4">
+                                <div className="flex items-center gap-2">
+                                  <Phone
+                                    size={14}
+                                    className="text-[#8a96a5]"
+                                  />
+
+                                  <span dir="ltr">
+                                    {request.phone}
+                                  </span>
+                                </div>
+                              </td>
+
+                              <td className="px-5 py-4">
+                                {formatDate(
+                                  request.created_at
+                                )}
+                              </td>
+
+                              <td className="px-5 py-4">
+                                <MembershipStatus
+                                  value={
+                                    arabicStatus
+                                  }
+                                />
+                              </td>
+
+                              <td className="px-5 py-4">
+                                <RequestActions
+                                  request={
+                                    request
+                                  }
+                                  updatingId={
+                                    updatingId
+                                  }
+                                  updateStatus={
+                                    updateStatus
+                                  }
+                                />
+                              </td>
+                            </tr>
+                          );
+                        }
+                      )
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </>
+        )}
       </div>
     </main>
+  );
+}
+
+function RequestActions({
+  request,
+  updatingId,
+  updateStatus,
+}: {
+  request: MembershipRequest;
+  updatingId: string | null;
+  updateStatus: (
+    id: string,
+    status: DatabaseStatus
+  ) => Promise<void>;
+}) {
+  const isUpdating =
+    updatingId === request.id;
+
+  return (
+    <div className="mt-4 flex flex-wrap gap-2 lg:mt-0">
+      <Link
+        href={`/trainer/memberships/${request.id}`}
+        className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#ded5c7] px-3 py-2 font-bold transition hover:bg-[#faf7f1]"
+      >
+        <Eye size={15} />
+        فتح الطلب
+      </Link>
+
+      {request.status === "pending" && (
+        <>
+          <button
+            type="button"
+            disabled={isUpdating}
+            onClick={() =>
+              updateStatus(
+                request.id,
+                "approved"
+              )
+            }
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#eaf6ef] px-3 py-2 font-bold text-[#3d875f] disabled:opacity-50"
+          >
+            {isUpdating ? (
+              <Loader2
+                size={15}
+                className="animate-spin"
+              />
+            ) : (
+              <CheckCircle2 size={15} />
+            )}
+
+            قبول
+          </button>
+
+          <button
+            type="button"
+            disabled={isUpdating}
+            onClick={() =>
+              updateStatus(
+                request.id,
+                "rejected"
+              )
+            }
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#fdecec] px-3 py-2 font-bold text-[#b94a4a] disabled:opacity-50"
+          >
+            <XCircle size={15} />
+            رفض
+          </button>
+        </>
+      )}
+
+      {request.status === "approved" && (
+        <button
+          type="button"
+          disabled={isUpdating}
+          onClick={() =>
+            updateStatus(
+              request.id,
+              "suspended"
+            )
+          }
+          className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#d66b6b] px-3 py-2 font-bold text-[#b94a4a] disabled:opacity-50"
+        >
+          <UserRoundX size={15} />
+          إيقاف
+        </button>
+      )}
+
+      {request.status === "suspended" && (
+        <button
+          type="button"
+          disabled={isUpdating}
+          onClick={() =>
+            updateStatus(
+              request.id,
+              "approved"
+            )
+          }
+          className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#b88739] px-3 py-2 font-bold text-[#9d6d2a] disabled:opacity-50"
+        >
+          <UserCheck size={15} />
+          إعادة تفعيل
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -288,20 +759,24 @@ function StatCard({
   icon,
 }: {
   title: string;
-  value: string;
+  value: number;
   icon: React.ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-[#eee5d8] bg-white p-6 shadow-sm">
-      <div className="mb-4 flex items-center justify-between">
-        <span className="text-sm text-[#728196]">{title}</span>
+    <div className="rounded-2xl border border-[#eee5d8] bg-white p-4 shadow-sm sm:p-6">
+      <div className="mb-3 flex items-center justify-between gap-2 sm:mb-4">
+        <span className="text-xs leading-5 text-[#728196] sm:text-sm">
+          {title}
+        </span>
 
-        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739] sm:h-11 sm:w-11">
           {icon}
         </span>
       </div>
 
-      <div className="text-3xl font-bold">{value}</div>
+      <div className="text-2xl font-bold sm:text-3xl">
+        {value}
+      </div>
     </div>
   );
 }
@@ -309,31 +784,79 @@ function StatCard({
 function MembershipStatus({
   value,
 }: {
-  value: MembershipRequest["status"];
+  value: ArabicStatus;
 }) {
-  let className = "bg-[#f1f1f1] text-[#666]";
+  let className =
+    "bg-[#f1f1f1] text-[#666]";
 
   if (value === "بانتظار القبول") {
-    className = "bg-[#fff4df] text-[#ad772c]";
+    className =
+      "bg-[#fff4df] text-[#ad772c]";
   }
 
   if (value === "مقبول") {
-    className = "bg-[#eaf6ef] text-[#3d875f]";
+    className =
+      "bg-[#eaf6ef] text-[#3d875f]";
   }
 
   if (value === "مرفوض") {
-    className = "bg-[#fdecec] text-[#b94a4a]";
+    className =
+      "bg-[#fdecec] text-[#b94a4a]";
   }
 
   if (value === "موقوف") {
-    className = "bg-[#eef0f3] text-[#5e6773]";
+    className =
+      "bg-[#eef0f3] text-[#5e6773]";
   }
 
   return (
     <span
-      className={`rounded-full px-3 py-1 text-xs font-bold ${className}`}
+      className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ${className}`}
     >
       {value}
     </span>
   );
+}
+
+function EmptyState() {
+  return (
+    <div className="rounded-2xl border border-[#eee3d3] bg-white px-5 py-12 text-center text-[#7c8898] shadow-sm">
+      لا توجد طلبات مطابقة.
+    </div>
+  );
+}
+
+function getArabicStatus(
+  status: DatabaseStatus
+): ArabicStatus {
+  switch (status) {
+    case "approved":
+      return "مقبول";
+
+    case "rejected":
+      return "مرفوض";
+
+    case "suspended":
+      return "موقوف";
+
+    default:
+      return "بانتظار القبول";
+  }
+}
+
+function formatDate(value: string) {
+  try {
+    return new Intl.DateTimeFormat(
+      "ar-SA",
+      {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      }
+    ).format(new Date(value));
+  } catch {
+    return value;
+  }
 }
