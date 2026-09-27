@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { FormEvent, useState } from "react";
 import {
   ArrowRight,
   CheckCircle2,
@@ -10,8 +10,51 @@ import {
   UserRound,
 } from "lucide-react";
 
+import { submitMembershipRequest } from "@/lib/supabase";
+
 export default function RegisterPage() {
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+
   const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  async function handleSubmit(
+    e: FormEvent<HTMLFormElement>
+  ) {
+    e.preventDefault();
+
+    setError("");
+    setLoading(true);
+
+    try {
+      await submitMembershipRequest({
+        full_name: fullName,
+        email,
+        phone,
+      });
+
+      setSubmitted(true);
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError("حدث خطأ أثناء إرسال طلب العضوية.");
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function resetForm() {
+    setSubmitted(false);
+    setFullName("");
+    setEmail("");
+    setPhone("");
+    setError("");
+  }
 
   if (submitted) {
     return (
@@ -29,13 +72,14 @@ export default function RegisterPage() {
           </h1>
 
           <p className="mt-3 leading-8 text-[#758397]">
-            شكرًا لك. تم استلام طلب العضوية وسيكون بانتظار مراجعة الإدارة.
-            بعد الموافقة يمكنك الدخول واستكمال بياناتك الشخصية.
+            شكرًا لك. تم استلام طلب العضوية وسيكون بانتظار
+            مراجعة الإدارة. بعد الموافقة يمكنك الدخول واستكمال
+            بياناتك الشخصية.
           </p>
 
           <button
             type="button"
-            onClick={() => setSubmitted(false)}
+            onClick={resetForm}
             className="mt-7 rounded-xl border border-[#b88739] px-6 py-3 font-bold text-[#9d6d2a]"
           >
             العودة
@@ -54,6 +98,7 @@ export default function RegisterPage() {
         {/* الجانب التعريفي */}
         <section className="relative hidden overflow-hidden bg-[#123552] p-12 text-white lg:flex lg:flex-col lg:justify-between">
           <div className="absolute -left-24 -top-24 h-80 w-80 rounded-full border-[50px] border-white/5" />
+
           <div className="absolute -bottom-24 right-20 h-72 w-72 rounded-full bg-[#b88739]/10 blur-2xl" />
 
           <div className="relative z-10">
@@ -76,15 +121,16 @@ export default function RegisterPage() {
             </h2>
 
             <p className="mt-5 max-w-xl text-lg leading-8 text-white/75">
-              سجّل طلب العضوية الآن، وبعد اعتماد الطلب يمكنك استكمال بياناتك
-              والدخول إلى الدورات التدريبية المتاحة.
+              سجّل طلب العضوية الآن، وبعد اعتماد الطلب يمكنك
+              استكمال بياناتك والدخول إلى الدورات التدريبية
+              المتاحة.
             </p>
           </div>
 
           <div className="relative z-10 rounded-2xl border border-white/10 bg-white/5 p-5">
             <p className="text-sm leading-7 text-white/80">
-              تسجيل العضوية في هذه المرحلة لا يتطلب سوى الاسم والبريد
-              الإلكتروني ورقم الجوال.
+              تسجيل العضوية في هذه المرحلة لا يتطلب سوى الاسم
+              والبريد الإلكتروني ورقم الجوال.
             </p>
           </div>
         </section>
@@ -110,16 +156,19 @@ export default function RegisterPage() {
               </h1>
 
               <p className="mt-3 leading-7 text-[#758397]">
-                أدخل بيانات التواصل الأساسية، وسيتم إرسال الطلب إلى الإدارة
-                للمراجعة والاعتماد.
+                أدخل بيانات التواصل الأساسية، وسيتم إرسال الطلب
+                إلى الإدارة للمراجعة والاعتماد.
               </p>
             </div>
 
+            {error && (
+              <div className="mb-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-bold text-red-600">
+                {error}
+              </div>
+            )}
+
             <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setSubmitted(true);
-              }}
+              onSubmit={handleSubmit}
               className="space-y-5"
             >
               <Field label="الاسم" required>
@@ -131,9 +180,14 @@ export default function RegisterPage() {
 
                   <input
                     type="text"
+                    value={fullName}
+                    onChange={(e) =>
+                      setFullName(e.target.value)
+                    }
                     placeholder="اكتب الاسم"
                     className="input-style pr-12"
                     required
+                    disabled={loading}
                   />
                 </div>
               </Field>
@@ -147,9 +201,14 @@ export default function RegisterPage() {
 
                   <input
                     type="email"
+                    value={email}
+                    onChange={(e) =>
+                      setEmail(e.target.value)
+                    }
                     placeholder="name@example.com"
                     className="input-style pr-12"
                     required
+                    disabled={loading}
                   />
                 </div>
               </Field>
@@ -163,9 +222,14 @@ export default function RegisterPage() {
 
                   <input
                     type="tel"
+                    value={phone}
+                    onChange={(e) =>
+                      setPhone(e.target.value)
+                    }
                     placeholder="05xxxxxxxx"
                     className="input-style pr-12"
                     required
+                    disabled={loading}
                   />
                 </div>
               </Field>
@@ -179,9 +243,12 @@ export default function RegisterPage() {
 
               <button
                 type="submit"
-                className="w-full rounded-xl bg-[#102f4c] px-5 py-3.5 font-bold text-white transition hover:bg-[#173e61]"
+                disabled={loading}
+                className="w-full rounded-xl bg-[#102f4c] px-5 py-3.5 font-bold text-white transition hover:bg-[#173e61] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                إرسال طلب العضوية
+                {loading
+                  ? "جاري إرسال الطلب..."
+                  : "إرسال طلب العضوية"}
               </button>
 
               <p className="text-center text-sm text-[#758397]">
@@ -214,8 +281,11 @@ function Field({
     <label className="block">
       <span className="mb-2 block text-sm font-bold">
         {label}
+
         {required && (
-          <span className="mr-1 text-red-500">*</span>
+          <span className="mr-1 text-red-500">
+            *
+          </span>
         )}
       </span>
 
