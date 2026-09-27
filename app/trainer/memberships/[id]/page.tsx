@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import type { ReactNode } from "react";
 import {
   ArrowRight,
@@ -6,6 +9,7 @@ import {
   CalendarDays,
   CheckCircle2,
   Clock3,
+  Loader2,
   Mail,
   MessageSquareText,
   Phone,
@@ -15,39 +19,415 @@ import {
   UserRoundX,
   XCircle,
 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 
-const request = {
-  id: 1,
-  name: "سارة محمد العتيبي",
-  email: "sara@example.com",
-  phone: "0551234567",
-  requestDate: "27 سبتمبر 2026",
-  status: "بانتظار القبول",
+type DatabaseStatus =
+  | "pending"
+  | "approved"
+  | "rejected"
+  | "suspended";
+
+type MembershipRequest = {
+  id: string;
+  full_name: string;
+  email: string;
+  phone: string;
+  status: DatabaseStatus;
+  admin_notes: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+  updated_at: string;
 };
 
-const statusHistory = [
-  {
-    id: 1,
-    title: "تم إرسال طلب العضوية",
-    date: "27 سبتمبر 2026 - 9:20 م",
-    description: "تم استلام طلب العضوية وإضافته إلى قائمة المراجعة.",
-    status: "completed",
-  },
-  {
-    id: 2,
-    title: "بانتظار مراجعة الإدارة",
-    date: "27 سبتمبر 2026 - 9:21 م",
-    description: "لم يتم اتخاذ قرار على الطلب حتى الآن.",
-    status: "pending",
-  },
-];
+type ArabicStatus =
+  | "بانتظار القبول"
+  | "مقبول"
+  | "مرفوض"
+  | "موقوف";
 
 export default function MembershipRequestPage() {
+  const params = useParams();
+
+  const requestId = useMemo(() => {
+    const value = params?.id;
+
+    if (Array.isArray(value)) {
+      return value[0] ?? "";
+    }
+
+    return typeof value === "string" ? value : "";
+  }, [params]);
+
+  const [request, setRequest] =
+    useState<MembershipRequest | null>(null);
+
+  const [adminNotes, setAdminNotes] =
+    useState("");
+
+  const [loading, setLoading] =
+    useState(true);
+
+  const [savingNotes, setSavingNotes] =
+    useState(false);
+
+  const [updatingStatus, setUpdatingStatus] =
+    useState(false);
+
+  const [error, setError] =
+    useState("");
+
+  const [successMessage, setSuccessMessage] =
+    useState("");
+
+  useEffect(() => {
+    if (!requestId) {
+      return;
+    }
+
+    async function loadRequest() {
+      setLoading(true);
+      setError("");
+      setSuccessMessage("");
+
+      try {
+        const supabaseUrl =
+          process.env.NEXT_PUBLIC_SUPABASE_URL;
+
+        const supabaseKey =
+          process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+        const accessToken =
+          getAccessToken();
+
+        if (!supabaseUrl || !supabaseKey) {
+          throw new Error(
+            "إعدادات Supabase غير مكتملة."
+          );
+        }
+
+        if (!accessToken) {
+          window.location.href = "/login";
+          return;
+        }
+
+        const response = await fetch(
+          `${supabaseUrl}/rest/v1/membership_requests?id=eq.${requestId}&select=*`,
+          {
+            method: "GET",
+            headers: {
+              apikey: supabaseKey,
+              Authorization: `Bearer ${accessToken}`,
+              "Content-Type": "application/json",
+            },
+            cache: "no-store",
+          }
+        );
+
+        if (response.status === 401) {
+          clearSession();
+          window.location.href = "/login";
+          return;
+        }
+
+        if (!response.ok) {
+          const result = await response.json();
+
+          throw new Error(
+            result?.message ||
+              "تعذر تحميل تفاصيل طلب العضوية."
+          );
+        }
+
+        const data =
+          (await response.json()) as MembershipRequest[];
+
+        if (!data.length) {
+          throw new Error(
+            "لم يتم العثور على طلب العضوية."
+          );
+        }
+
+        const item = data[0];
+
+        setRequest(item);
+        setAdminNotes(
+          item.admin_notes ?? ""
+        );
+      } catch (err) {
+        if (err instanceof Error) {
+          setError(err.message);
+        } else {
+          setError(
+            "حدث خطأ أثناء تحميل الطلب."
+          );
+        }
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadRequest();
+  }, [requestId]);
+
+  async function updateStatus(
+    newStatus: DatabaseStatus
+  ) {
+    if (!request) {
+      return;
+    }
+
+    const supabaseUrl =
+      process.env.NEXT_PUBLIC_SUPABASE_URL;
+
+    const supabaseKey =
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+    const accessToken =
+      getAccessToken();
+
+    if (
+      !supabaseUrl ||
+      !supabaseKey ||
+      !accessToken
+    ) {
+      setError(
+        "انتهت جلسة الدخول. فضلاً سجلي الدخول مرة أخرى."
+      );
+      return;
+    }
+
+    setUpdatingStatus(true);
+    setError("");
+    setSuccessMessage("");
+
+    try {
+      const reviewedAt =
+        newStatus === "approved" ||
+        newStatus === "rejected"
+          ? new Date().toISOString()
+          : request.reviewed_at;
+
+      const response = await fetch(
+        `${supabaseUrl}/rest/v1/membership_requests?id=eq.${request.id}`,
+        {
+          method: "PATCH",
+          headers: {
+            apikey: supabaseKey,
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type": "application/json",
+            Prefer: "return=representation",
+          },
+          body: JSON.stringify({
+            status: newStatus,
+            reviewed_at: reviewedAt,
+          }),
+        }
+      );
+
+      if (response.status === 401) {
+        clearSession();
+        window.location.href = "/login";
+        return;
+      }
+
+      if (!response.ok) {
+        const result = await response.json();
+
+        throw new Error(
+          result?.message ||
+            "تعذر تحديث حالة الطلب."
+        );
+      }
+
+      const data =
+        (await response.json()) as MembershipRequest[];
+
+      if (data.length) {
+        setRequest(data[0]);
+      } else {
+        setRequest((current) =>
+          current
+            ? {
+                ...current,
+                status: newStatus,
+                reviewed_at: reviewedAt,
+                updated_at:
+                  new Date().toISOString(),
+              }
+            : current
+        );
+      }
+
+      setSuccessMessage(
+        getStatusSuccessMessage(
+          newStatus
+        )
+      );
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError(
+          "حدث خطأ أثناء تحديث حالة الطلب."
+        );
+      }
+    } finally {
+      setUpdatingStatus(false);
+    }
+  }
+
+  async function saveNotes() {
+    if (!request) {
+      return;
+    }
+
+    const supabaseUrl =
+      process.env.NEXT_PUBLIC_SUPABASE_URL;
+
+    const supabaseKey =
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+    const accessToken =
+      getAccessToken();
+
+    if (
+      !supabaseUrl ||
+      !supabaseKey ||
+      !accessToken
+    ) {
+      setError(
+        "انتهت جلسة الدخول. فضلاً سجلي الدخول مرة أخرى."
+      );
+      return;
+    }
+
+    setSavingNotes(true);
+    setError("");
+    setSuccessMessage("");
+
+    try {
+      const response = await fetch(
+        `${supabaseUrl}/rest/v1/membership_requests?id=eq.${request.id}`,
+        {
+          method: "PATCH",
+          headers: {
+            apikey: supabaseKey,
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type": "application/json",
+            Prefer: "return=representation",
+          },
+          body: JSON.stringify({
+            admin_notes:
+              adminNotes.trim() || null,
+          }),
+        }
+      );
+
+      if (response.status === 401) {
+        clearSession();
+        window.location.href = "/login";
+        return;
+      }
+
+      if (!response.ok) {
+        const result = await response.json();
+
+        throw new Error(
+          result?.message ||
+            "تعذر حفظ ملاحظات الإدارة."
+        );
+      }
+
+      const data =
+        (await response.json()) as MembershipRequest[];
+
+      if (data.length) {
+        setRequest(data[0]);
+      }
+
+      setSuccessMessage(
+        "تم حفظ ملاحظات الإدارة بنجاح."
+      );
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError(
+          "حدث خطأ أثناء حفظ الملاحظات."
+        );
+      }
+    } finally {
+      setSavingNotes(false);
+    }
+  }
+
+  if (loading) {
+    return (
+      <main
+        dir="rtl"
+        className="flex min-h-screen items-center justify-center bg-[#f8f5ef] px-4 text-[#102f4c]"
+      >
+        <div className="text-center">
+          <Loader2
+            size={36}
+            className="mx-auto animate-spin text-[#b88739]"
+          />
+
+          <p className="mt-4 font-bold text-[#758397]">
+            جاري تحميل تفاصيل الطلب...
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  if (!request) {
+    return (
+      <main
+        dir="rtl"
+        className="flex min-h-screen items-center justify-center bg-[#f8f5ef] px-4 text-[#102f4c]"
+      >
+        <div className="w-full max-w-xl rounded-3xl border border-[#eee3d3] bg-white p-6 text-center shadow-sm sm:p-8">
+          <XCircle
+            size={38}
+            className="mx-auto text-[#b94a4a]"
+          />
+
+          <h1 className="mt-4 text-2xl font-bold">
+            تعذر فتح الطلب
+          </h1>
+
+          <p className="mt-3 leading-7 text-[#758397]">
+            {error ||
+              "لم يتم العثور على طلب العضوية."}
+          </p>
+
+          <Link
+            href="/trainer/memberships"
+            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#102f4c] px-5 py-3 font-bold text-white"
+          >
+            <ArrowRight size={16} />
+            العودة إلى طلبات العضوية
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
+  const arabicStatus =
+    getArabicStatus(request.status);
+
+  const statusHistory =
+    buildStatusHistory(request);
+
   return (
-    <main dir="rtl" className="min-h-screen bg-[#f8f5ef] text-[#102f4c]">
-      <div className="mx-auto max-w-[1450px] px-5 py-8 lg:px-10">
+    <main
+      dir="rtl"
+      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+    >
+      <div className="mx-auto max-w-[1450px] px-4 py-6 sm:px-5 sm:py-8 lg:px-10">
         {/* رأس الصفحة */}
-        <div className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="mb-6 flex flex-col gap-5 sm:mb-8 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <Link
               href="/trainer/memberships"
@@ -57,41 +437,68 @@ export default function MembershipRequestPage() {
               العودة إلى طلبات العضوية
             </Link>
 
-            <h1 className="text-3xl font-bold lg:text-4xl">
+            <h1 className="text-2xl font-bold sm:text-3xl lg:text-4xl">
               تفاصيل طلب العضوية
             </h1>
 
-            <p className="mt-2 text-[#758397]">
+            <p className="mt-2 text-sm leading-7 text-[#758397] sm:text-base">
               مراجعة بيانات الطلب واتخاذ الإجراء المناسب.
             </p>
           </div>
 
-          <MembershipStatus value={request.status} />
+          <MembershipStatus
+            value={arabicStatus}
+          />
         </div>
 
+        {/* رسائل */}
+        {error && (
+          <div className="mb-5 rounded-2xl border border-[#f1cccc] bg-[#fff1f1] p-4 text-sm font-bold leading-7 text-[#b94a4a]">
+            {error}
+          </div>
+        )}
+
+        {successMessage && (
+          <div className="mb-5 rounded-2xl border border-[#cde9d8] bg-[#edf8f1] p-4 text-sm font-bold leading-7 text-[#3d875f]">
+            {successMessage}
+          </div>
+        )}
+
         {/* بطاقة العضو */}
-        <section className="mb-6 rounded-3xl border border-[#eee3d3] bg-white p-6 shadow-sm lg:p-8">
+        <section className="mb-6 rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6 lg:p-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex items-center gap-5">
-              <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-[#f4eadb] text-[#b88739]">
-                <UserRound size={36} />
+            <div className="flex items-center gap-4 sm:gap-5">
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#f4eadb] text-[#b88739] sm:h-20 sm:w-20 sm:rounded-3xl">
+                <UserRound
+                  size={32}
+                  className="sm:hidden"
+                />
+
+                <UserRound
+                  size={36}
+                  className="hidden sm:block"
+                />
               </div>
 
-              <div>
-                <h2 className="text-2xl font-bold">
-                  {request.name}
+              <div className="min-w-0">
+                <h2 className="break-words text-xl font-bold sm:text-2xl">
+                  {request.full_name}
                 </h2>
 
-                <p className="mt-2 text-sm text-[#758397]">
-                  طلب عضوية رقم #{request.id}
+                <p className="mt-2 break-all text-xs text-[#758397] sm:text-sm">
+                  رقم الطلب: {request.id}
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <InfoPill
-                icon={<CalendarDays size={15} />}
-                text={request.requestDate}
+                icon={
+                  <CalendarDays size={15} />
+                }
+                text={formatDate(
+                  request.created_at
+                )}
               />
 
               <InfoPill
@@ -108,111 +515,154 @@ export default function MembershipRequestPage() {
         </section>
 
         <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
-          {/* المحتوى الرئيسي */}
+          {/* المحتوى */}
           <section className="space-y-6">
-            {/* بيانات الطلب */}
-            <div className="rounded-2xl border border-[#eee3d3] bg-white p-6 shadow-sm">
+            {/* البيانات */}
+            <div className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
               <SectionHeader
-                icon={<BadgeCheck size={20} />}
+                icon={
+                  <BadgeCheck size={20} />
+                }
                 title="بيانات طلب العضوية"
               />
 
-              <div className="mt-6 grid gap-5 md:grid-cols-2">
+              <div className="mt-6 grid gap-4 sm:gap-5 md:grid-cols-2">
                 <InfoItem
                   label="الاسم"
-                  value={request.name}
+                  value={request.full_name}
                 />
 
                 <InfoItem
                   label="رقم الجوال"
                   value={request.phone}
-                  icon={<Phone size={15} />}
+                  icon={
+                    <Phone size={15} />
+                  }
                 />
 
                 <InfoItem
                   label="البريد الإلكتروني"
                   value={request.email}
-                  icon={<Mail size={15} />}
+                  icon={
+                    <Mail size={15} />
+                  }
                 />
 
                 <InfoItem
                   label="تاريخ تقديم الطلب"
-                  value={request.requestDate}
-                  icon={<CalendarDays size={15} />}
+                  value={formatDate(
+                    request.created_at
+                  )}
+                  icon={
+                    <CalendarDays
+                      size={15}
+                    />
+                  }
                 />
               </div>
             </div>
 
             {/* سجل الحالة */}
-            <div className="rounded-2xl border border-[#eee3d3] bg-white p-6 shadow-sm">
+            <div className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
               <SectionHeader
                 icon={<Clock3 size={20} />}
                 title="سجل حالة الطلب"
               />
 
               <div className="mt-6 space-y-5">
-                {statusHistory.map((item, index) => (
-                  <div
-                    key={item.id}
-                    className="relative flex gap-4"
-                  >
-                    {index < statusHistory.length - 1 && (
-                      <div className="absolute right-[17px] top-9 h-[calc(100%+4px)] w-px bg-[#e4dccf]" />
-                    )}
-
+                {statusHistory.map(
+                  (item, index) => (
                     <div
-                      className={`relative z-10 mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
-                        item.status === "completed"
-                          ? "bg-[#eaf6ef] text-[#3d875f]"
-                          : "bg-[#fff4df] text-[#ad772c]"
-                      }`}
+                      key={item.id}
+                      className="relative flex gap-4"
                     >
-                      {item.status === "completed" ? (
-                        <CheckCircle2 size={18} />
-                      ) : (
-                        <Clock3 size={18} />
+                      {index <
+                        statusHistory.length -
+                          1 && (
+                        <div className="absolute right-[17px] top-9 h-[calc(100%+4px)] w-px bg-[#e4dccf]" />
                       )}
-                    </div>
 
-                    <div className="flex-1 rounded-xl bg-[#faf8f4] p-4">
-                      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                        <h3 className="font-bold">
-                          {item.title}
-                        </h3>
-
-                        <span className="text-xs text-[#8a96a5]">
-                          {item.date}
-                        </span>
+                      <div
+                        className={`relative z-10 mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
+                          item.completed
+                            ? "bg-[#eaf6ef] text-[#3d875f]"
+                            : "bg-[#fff4df] text-[#ad772c]"
+                        }`}
+                      >
+                        {item.completed ? (
+                          <CheckCircle2
+                            size={18}
+                          />
+                        ) : (
+                          <Clock3
+                            size={18}
+                          />
+                        )}
                       </div>
 
-                      <p className="mt-2 text-sm leading-6 text-[#758397]">
-                        {item.description}
-                      </p>
+                      <div className="min-w-0 flex-1 rounded-xl bg-[#faf8f4] p-4">
+                        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                          <h3 className="font-bold">
+                            {item.title}
+                          </h3>
+
+                          <span className="text-xs text-[#8a96a5]">
+                            {item.date}
+                          </span>
+                        </div>
+
+                        <p className="mt-2 text-sm leading-6 text-[#758397]">
+                          {
+                            item.description
+                          }
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  )
+                )}
               </div>
             </div>
 
             {/* ملاحظات الإدارة */}
-            <div className="rounded-2xl border border-[#eee3d3] bg-white p-6 shadow-sm">
+            <div className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
               <SectionHeader
-                icon={<MessageSquareText size={20} />}
+                icon={
+                  <MessageSquareText
+                    size={20}
+                  />
+                }
                 title="ملاحظات الإدارة"
               />
 
               <textarea
                 rows={5}
+                value={adminNotes}
+                onChange={(event) =>
+                  setAdminNotes(
+                    event.target.value
+                  )
+                }
                 placeholder="اكتبي ملاحظة داخلية عن طلب العضوية..."
                 className="input-style mt-6 resize-none"
               />
 
-              <div className="mt-4 flex justify-end">
+              <div className="mt-4 flex justify-stretch sm:justify-end">
                 <button
                   type="button"
-                  className="rounded-xl bg-[#102f4c] px-5 py-3 text-sm font-bold text-white"
+                  onClick={saveNotes}
+                  disabled={savingNotes}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-5 py-3 text-sm font-bold text-white disabled:opacity-60 sm:w-auto"
                 >
-                  حفظ الملاحظة
+                  {savingNotes && (
+                    <Loader2
+                      size={16}
+                      className="animate-spin"
+                    />
+                  )}
+
+                  {savingNotes
+                    ? "جاري الحفظ..."
+                    : "حفظ الملاحظة"}
                 </button>
               </div>
             </div>
@@ -220,51 +670,141 @@ export default function MembershipRequestPage() {
 
           {/* الإجراءات */}
           <aside className="space-y-6">
-            <div className="rounded-2xl border border-[#eee3d3] bg-white p-6 shadow-sm">
+            <div className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
               <h3 className="text-lg font-bold">
                 حالة الطلب
               </h3>
 
               <div className="mt-5 rounded-xl bg-[#faf8f4] p-5 text-center">
-                <MembershipStatus value={request.status} />
+                <MembershipStatus
+                  value={arabicStatus}
+                />
 
                 <p className="mt-3 text-sm leading-6 text-[#758397]">
-                  هذا الطلب بانتظار اتخاذ قرار من الإدارة.
+                  {getStatusDescription(
+                    request.status
+                  )}
                 </p>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#eee3d3] bg-white p-6 shadow-sm">
+            <div className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
               <h3 className="mb-5 text-lg font-bold">
                 إجراءات الطلب
               </h3>
 
-              <button
-                type="button"
-                className="mb-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[#eaf6ef] px-4 py-3 font-bold text-[#3d875f]"
-              >
-                <UserCheck size={18} />
-                قبول العضوية
-              </button>
+              {request.status ===
+                "pending" && (
+                <>
+                  <button
+                    type="button"
+                    disabled={
+                      updatingStatus
+                    }
+                    onClick={() =>
+                      updateStatus(
+                        "approved"
+                      )
+                    }
+                    className="mb-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[#eaf6ef] px-4 py-3 font-bold text-[#3d875f] disabled:opacity-50"
+                  >
+                    {updatingStatus ? (
+                      <Loader2
+                        size={18}
+                        className="animate-spin"
+                      />
+                    ) : (
+                      <UserCheck
+                        size={18}
+                      />
+                    )}
 
-              <button
-                type="button"
-                className="mb-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[#fdecec] px-4 py-3 font-bold text-[#b94a4a]"
-              >
-                <XCircle size={18} />
-                رفض الطلب
-              </button>
+                    قبول العضوية
+                  </button>
 
-              <button
-                type="button"
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#d66b6b] px-4 py-3 font-bold text-[#b94a4a]"
-              >
-                <UserRoundX size={18} />
-                إيقاف العضوية
-              </button>
+                  <button
+                    type="button"
+                    disabled={
+                      updatingStatus
+                    }
+                    onClick={() =>
+                      updateStatus(
+                        "rejected"
+                      )
+                    }
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#fdecec] px-4 py-3 font-bold text-[#b94a4a] disabled:opacity-50"
+                  >
+                    <XCircle size={18} />
+                    رفض الطلب
+                  </button>
+                </>
+              )}
+
+              {request.status ===
+                "approved" && (
+                <button
+                  type="button"
+                  disabled={
+                    updatingStatus
+                  }
+                  onClick={() =>
+                    updateStatus(
+                      "suspended"
+                    )
+                  }
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#d66b6b] px-4 py-3 font-bold text-[#b94a4a] disabled:opacity-50"
+                >
+                  <UserRoundX
+                    size={18}
+                  />
+                  إيقاف العضوية
+                </button>
+              )}
+
+              {request.status ===
+                "suspended" && (
+                <button
+                  type="button"
+                  disabled={
+                    updatingStatus
+                  }
+                  onClick={() =>
+                    updateStatus(
+                      "approved"
+                    )
+                  }
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#b88739] px-4 py-3 font-bold text-[#9d6d2a] disabled:opacity-50"
+                >
+                  <RotateCcw
+                    size={17}
+                  />
+                  إعادة تفعيل العضوية
+                </button>
+              )}
+
+              {request.status ===
+                "rejected" && (
+                <button
+                  type="button"
+                  disabled={
+                    updatingStatus
+                  }
+                  onClick={() =>
+                    updateStatus(
+                      "approved"
+                    )
+                  }
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#b88739] px-4 py-3 font-bold text-[#9d6d2a] disabled:opacity-50"
+                >
+                  <UserCheck
+                    size={18}
+                  />
+                  قبول الطلب لاحقًا
+                </button>
+              )}
             </div>
 
-            <div className="rounded-2xl border border-[#eee3d3] bg-white p-6 shadow-sm">
+            <div className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
               <h3 className="mb-3 text-lg font-bold">
                 بعد قبول العضوية
               </h3>
@@ -282,24 +822,6 @@ export default function MembershipRequestPage() {
                 <ArrowRight size={16} />
               </Link>
             </div>
-
-            <div className="rounded-2xl border border-[#eee3d3] bg-white p-6 shadow-sm">
-              <h3 className="mb-3 text-lg font-bold">
-                إعادة التفعيل
-              </h3>
-
-              <p className="mb-4 text-sm leading-6 text-[#758397]">
-                يظهر هذا الإجراء عند إيقاف العضوية.
-              </p>
-
-              <button
-                type="button"
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#b88739] px-4 py-3 font-bold text-[#9d6d2a]"
-              >
-                <RotateCcw size={17} />
-                إعادة تفعيل العضوية
-              </button>
-            </div>
           </aside>
         </div>
       </div>
@@ -316,11 +838,11 @@ function SectionHeader({
 }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
         {icon}
       </span>
 
-      <h2 className="text-xl font-bold">
+      <h2 className="text-lg font-bold sm:text-xl">
         {title}
       </h2>
     </div>
@@ -337,19 +859,21 @@ function InfoItem({
   icon?: ReactNode;
 }) {
   return (
-    <div className="rounded-xl bg-[#faf8f4] p-4">
+    <div className="min-w-0 rounded-xl bg-[#faf8f4] p-4">
       <p className="mb-2 text-xs text-[#7c8898]">
         {label}
       </p>
 
-      <div className="flex items-center gap-2 font-bold">
+      <div className="flex min-w-0 items-center gap-2 font-bold">
         {icon && (
-          <span className="text-[#b88739]">
+          <span className="shrink-0 text-[#b88739]">
             {icon}
           </span>
         )}
 
-        <span>{value}</span>
+        <span className="break-all">
+          {value}
+        </span>
       </div>
     </div>
   );
@@ -363,11 +887,14 @@ function InfoPill({
   text: string;
 }) {
   return (
-    <span className="inline-flex items-center gap-2 rounded-full bg-[#faf8f4] px-4 py-2 text-sm font-bold">
-      <span className="text-[#b88739]">
+    <span className="inline-flex max-w-full items-center gap-2 rounded-full bg-[#faf8f4] px-4 py-2 text-sm font-bold">
+      <span className="shrink-0 text-[#b88739]">
         {icon}
       </span>
-      {text}
+
+      <span className="break-all">
+        {text}
+      </span>
     </span>
   );
 }
@@ -375,24 +902,31 @@ function InfoPill({
 function MembershipStatus({
   value,
 }: {
-  value: string;
+  value: ArabicStatus;
 }) {
-  let className = "bg-[#f1f1f1] text-[#666]";
+  let className =
+    "bg-[#f1f1f1] text-[#666]";
 
-  if (value === "بانتظار القبول") {
-    className = "bg-[#fff4df] text-[#ad772c]";
+  if (
+    value === "بانتظار القبول"
+  ) {
+    className =
+      "bg-[#fff4df] text-[#ad772c]";
   }
 
   if (value === "مقبول") {
-    className = "bg-[#eaf6ef] text-[#3d875f]";
+    className =
+      "bg-[#eaf6ef] text-[#3d875f]";
   }
 
   if (value === "مرفوض") {
-    className = "bg-[#fdecec] text-[#b94a4a]";
+    className =
+      "bg-[#fdecec] text-[#b94a4a]";
   }
 
   if (value === "موقوف") {
-    className = "bg-[#eef0f3] text-[#5e6773]";
+    className =
+      "bg-[#eef0f3] text-[#5e6773]";
   }
 
   return (
@@ -401,5 +935,200 @@ function MembershipStatus({
     >
       {value}
     </span>
+  );
+}
+
+function getArabicStatus(
+  status: DatabaseStatus
+): ArabicStatus {
+  switch (status) {
+    case "approved":
+      return "مقبول";
+
+    case "rejected":
+      return "مرفوض";
+
+    case "suspended":
+      return "موقوف";
+
+    default:
+      return "بانتظار القبول";
+  }
+}
+
+function getStatusDescription(
+  status: DatabaseStatus
+) {
+  switch (status) {
+    case "approved":
+      return "تم قبول طلب العضوية من الإدارة.";
+
+    case "rejected":
+      return "تم رفض طلب العضوية.";
+
+    case "suspended":
+      return "تم إيقاف هذه العضوية مؤقتًا.";
+
+    default:
+      return "هذا الطلب بانتظار اتخاذ قرار من الإدارة.";
+  }
+}
+
+function getStatusSuccessMessage(
+  status: DatabaseStatus
+) {
+  switch (status) {
+    case "approved":
+      return "تم قبول العضوية بنجاح.";
+
+    case "rejected":
+      return "تم رفض طلب العضوية.";
+
+    case "suspended":
+      return "تم إيقاف العضوية.";
+
+    default:
+      return "تم تحديث حالة الطلب.";
+  }
+}
+
+function formatDate(
+  value: string | null
+) {
+  if (!value) {
+    return "—";
+  }
+
+  try {
+    return new Intl.DateTimeFormat(
+      "ar-SA",
+      {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      }
+    ).format(new Date(value));
+  } catch {
+    return value;
+  }
+}
+
+function buildStatusHistory(
+  request: MembershipRequest
+) {
+  const items = [
+    {
+      id: "created",
+      title:
+        "تم إرسال طلب العضوية",
+      date: formatDate(
+        request.created_at
+      ),
+      description:
+        "تم استلام طلب العضوية وإضافته إلى قائمة المراجعة.",
+      completed: true,
+    },
+  ];
+
+  if (
+    request.status === "pending"
+  ) {
+    items.push({
+      id: "pending",
+      title:
+        "بانتظار مراجعة الإدارة",
+      date: formatDate(
+        request.updated_at
+      ),
+      description:
+        "لم يتم اتخاذ قرار على الطلب حتى الآن.",
+      completed: false,
+    });
+
+    return items;
+  }
+
+  if (
+    request.status === "approved"
+  ) {
+    items.push({
+      id: "approved",
+      title: "تم قبول العضوية",
+      date: formatDate(
+        request.reviewed_at ??
+          request.updated_at
+      ),
+      description:
+        "تم اعتماد طلب العضوية من الإدارة.",
+      completed: true,
+    });
+  }
+
+  if (
+    request.status === "rejected"
+  ) {
+    items.push({
+      id: "rejected",
+      title: "تم رفض الطلب",
+      date: formatDate(
+        request.reviewed_at ??
+          request.updated_at
+      ),
+      description:
+        "تم رفض طلب العضوية من الإدارة.",
+      completed: true,
+    });
+  }
+
+  if (
+    request.status === "suspended"
+  ) {
+    items.push({
+      id: "suspended",
+      title: "تم إيقاف العضوية",
+      date: formatDate(
+        request.updated_at
+      ),
+      description:
+        "تم إيقاف العضوية مؤقتًا من الإدارة.",
+      completed: true,
+    });
+  }
+
+  return items;
+}
+
+function getAccessToken() {
+  return (
+    localStorage.getItem(
+      "academy_access_token"
+    ) ||
+    sessionStorage.getItem(
+      "academy_access_token"
+    )
+  );
+}
+
+function clearSession() {
+  localStorage.removeItem(
+    "academy_access_token"
+  );
+  localStorage.removeItem(
+    "academy_refresh_token"
+  );
+  localStorage.removeItem(
+    "academy_user"
+  );
+
+  sessionStorage.removeItem(
+    "academy_access_token"
+  );
+  sessionStorage.removeItem(
+    "academy_refresh_token"
+  );
+  sessionStorage.removeItem(
+    "academy_user"
   );
 }
