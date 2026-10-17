@@ -1,0 +1,924 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { useParams } from "next/navigation";
+import {
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  CirclePlus,
+  ExternalLink,
+  FileArchive,
+  FileImage,
+  FileText,
+  Link2,
+  Loader2,
+  Pencil,
+  Presentation,
+  Save,
+  Trash2,
+  Upload,
+  Video,
+  X,
+} from "lucide-react";
+
+type Course = {
+  id: string;
+  title: string;
+};
+
+type Session = {
+  id: string;
+  title: string;
+  session_number: number | null;
+};
+
+type ContentItem = {
+  id: string;
+  course_id: string;
+  session_id: string | null;
+  title: string;
+  description: string | null;
+  content_type:
+    | "video"
+    | "pdf"
+    | "word"
+    | "powerpoint"
+    | "image"
+    | "zip"
+    | "external_link";
+  storage_path: string | null;
+  external_url: string | null;
+  file_name: string | null;
+  mime_type: string | null;
+  file_size: number | null;
+  downloadable: boolean;
+  visibility_rule:
+    | "manual"
+    | "immediate"
+    | "after_session"
+    | "after_course";
+  is_visible: boolean;
+  sort_order: number;
+};
+
+function getAccessToken() {
+  if (typeof window === "undefined") return null;
+
+  return (
+    localStorage.getItem("academy_access_token") ||
+    sessionStorage.getItem("academy_access_token")
+  );
+}
+
+function getContentIcon(type: ContentItem["content_type"]) {
+  switch (type) {
+    case "video":
+      return <Video size={20} />;
+
+    case "pdf":
+    case "word":
+      return <FileText size={20} />;
+
+    case "powerpoint":
+      return <Presentation size={20} />;
+
+    case "image":
+      return <FileImage size={20} />;
+
+    case "zip":
+      return <FileArchive size={20} />;
+
+    default:
+      return <Link2 size={20} />;
+  }
+}
+
+function getTypeLabel(type: ContentItem["content_type"]) {
+  switch (type) {
+    case "video":
+      return "فيديو";
+
+    case "pdf":
+      return "PDF";
+
+    case "word":
+      return "Word";
+
+    case "powerpoint":
+      return "PowerPoint";
+
+    case "image":
+      return "صورة";
+
+    case "zip":
+      return "ZIP";
+
+    case "external_link":
+      return "رابط خارجي";
+
+    default:
+      return type;
+  }
+}
+
+export default function CourseContentPage() {
+  const params = useParams();
+
+  const rawId = Array.isArray(params?.id)
+    ? params.id[0]
+    : params?.id;
+
+  const courseId = String(rawId || "");
+
+  const [course, setCourse] = useState<Course | null>(null);
+  const [sessions, setSessions] = useState<Session[]>([]);
+  const [items, setItems] = useState<ContentItem[]>([]);
+
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [actionId, setActionId] = useState<string | null>(null);
+
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [sessionId, setSessionId] = useState("");
+
+  const [contentType, setContentType] =
+    useState<ContentItem["content_type"]>("pdf");
+
+  const [externalUrl, setExternalUrl] = useState("");
+  const [downloadable, setDownloadable] = useState(false);
+
+  const [visibilityRule, setVisibilityRule] =
+    useState<ContentItem["visibility_rule"]>("immediate");
+
+  const [isVisible, setIsVisible] = useState(true);
+
+  const [sortOrder, setSortOrder] = useState("1");
+
+  useEffect(() => {
+    if (!courseId) return;
+
+    loadPage();
+  }, [courseId]);
+
+  const sortedItems = useMemo(() => {
+    return [...items].sort((a, b) => a.sort_order - b.sort_order);
+  }, [items]);
+
+  async function loadPage() {
+    setLoading(true);
+    setError("");
+
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    const accessToken = getAccessToken();
+
+    if (!supabaseUrl || !supabaseKey || !accessToken) {
+      setError("تعذر الوصول إلى الحساب. يرجى تسجيل الدخول من جديد.");
+      setLoading(false);
+      return;
+    }
+
+    const headers = {
+      apikey: supabaseKey,
+      Authorization: `Bearer ${accessToken}`,
+    };
+
+    try {
+      const [courseResponse, sessionsResponse, contentResponse] =
+        await Promise.all([
+          fetch(
+            `${supabaseUrl}/rest/v1/courses?id=eq.${encodeURIComponent(
+              courseId
+            )}&select=id,title&limit=1`,
+            {
+              headers,
+              cache: "no-store",
+            }
+          ),
+
+          fetch(
+            `${supabaseUrl}/rest/v1/course_sessions?course_id=eq.${encodeURIComponent(
+              courseId
+            )}&select=id,title,session_number&order=sort_order.asc`,
+            {
+              headers,
+              cache: "no-store",
+            }
+          ),
+
+          fetch(
+            `${supabaseUrl}/rest/v1/course_content_items?course_id=eq.${encodeURIComponent(
+              courseId
+            )}&select=*&order=sort_order.asc`,
+            {
+              headers,
+              cache: "no-store",
+            }
+          ),
+        ]);
+
+      if (!courseResponse.ok) {
+        throw new Error("تعذر تحميل بيانات الدورة.");
+      }
+
+      if (!sessionsResponse.ok) {
+        throw new Error("تعذر تحميل محاضرات الدورة.");
+      }
+
+      if (!contentResponse.ok) {
+        throw new Error("تعذر تحميل محتوى الدورة.");
+      }
+
+      const courseData: Course[] = await courseResponse.json();
+      const sessionsData: Session[] = await sessionsResponse.json();
+      const contentData: ContentItem[] = await contentResponse.json();
+
+      if (!courseData.length) {
+        throw new Error("لم يتم العثور على الدورة.");
+      }
+
+      setCourse(courseData[0]);
+      setSessions(sessionsData);
+      setItems(contentData);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "حدث خطأ أثناء تحميل الصفحة."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function resetForm() {
+    setEditingId(null);
+    setTitle("");
+    setDescription("");
+    setSessionId("");
+    setContentType("pdf");
+    setExternalUrl("");
+    setDownloadable(false);
+    setVisibilityRule("immediate");
+    setIsVisible(true);
+    setSortOrder(String(items.length + 1));
+  }
+
+  function openNewForm() {
+    resetForm();
+    setShowForm(true);
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  }
+
+  function editItem(item: ContentItem) {
+    setEditingId(item.id);
+    setTitle(item.title);
+    setDescription(item.description || "");
+    setSessionId(item.session_id || "");
+    setContentType(item.content_type);
+    setExternalUrl(item.external_url || "");
+    setDownloadable(item.downloadable);
+    setVisibilityRule(item.visibility_rule);
+    setIsVisible(item.is_visible);
+    setSortOrder(String(item.sort_order));
+
+    setShowForm(true);
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  }
+
+  async function handleSave() {
+    setError("");
+    setSuccess("");
+
+    if (!title.trim()) {
+      setError("يرجى كتابة عنوان المحتوى.");
+      return;
+    }
+
+    if (!externalUrl.trim()) {
+      setError(
+        "في هذه المرحلة ضعي رابط الملف أو الفيديو أو المادة. وسنضيف رفع الملفات مباشرة في الخطوة التالية."
+      );
+      return;
+    }
+
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    const accessToken = getAccessToken();
+
+    if (!supabaseUrl || !supabaseKey || !accessToken) {
+      setError("انتهت جلسة تسجيل الدخول.");
+      return;
+    }
+
+    setSaving(true);
+
+    try {
+      const payload = {
+        course_id: courseId,
+        session_id: sessionId || null,
+        title: title.trim(),
+        description: description.trim() || null,
+        content_type: contentType,
+        storage_path: null,
+        external_url: externalUrl.trim(),
+        downloadable,
+        visibility_rule: visibilityRule,
+        is_visible: isVisible,
+        sort_order: Number(sortOrder) || 0,
+      };
+
+      if (editingId) {
+        const response = await fetch(
+          `${supabaseUrl}/rest/v1/course_content_items?id=eq.${encodeURIComponent(
+            editingId
+          )}`,
+          {
+            method: "PATCH",
+            headers: {
+              apikey: supabaseKey,
+              Authorization: `Bearer ${accessToken}`,
+              "Content-Type": "application/json",
+              Prefer: "return=representation",
+            },
+            body: JSON.stringify(payload),
+          }
+        );
+
+        if (!response.ok) {
+          const result = await response.json().catch(() => null);
+
+          throw new Error(
+            result?.message || "تعذر تحديث المحتوى."
+          );
+        }
+
+        setSuccess("تم تحديث المحتوى بنجاح.");
+      } else {
+        const response = await fetch(
+          `${supabaseUrl}/rest/v1/course_content_items`,
+          {
+            method: "POST",
+            headers: {
+              apikey: supabaseKey,
+              Authorization: `Bearer ${accessToken}`,
+              "Content-Type": "application/json",
+              Prefer: "return=representation",
+            },
+            body: JSON.stringify(payload),
+          }
+        );
+
+        if (!response.ok) {
+          const result = await response.json().catch(() => null);
+
+          throw new Error(
+            result?.message || "تعذر إضافة المحتوى."
+          );
+        }
+
+        setSuccess("تم إضافة المحتوى بنجاح.");
+      }
+
+      resetForm();
+      setShowForm(false);
+
+      await loadPage();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "حدث خطأ أثناء الحفظ."
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function deleteItem(item: ContentItem) {
+    const confirmed = window.confirm(
+      `هل تريدين حذف "${item.title}"؟`
+    );
+
+    if (!confirmed) return;
+
+    setActionId(item.id);
+    setError("");
+    setSuccess("");
+
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    const accessToken = getAccessToken();
+
+    if (!supabaseUrl || !supabaseKey || !accessToken) {
+      setError("انتهت جلسة تسجيل الدخول.");
+      setActionId(null);
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `${supabaseUrl}/rest/v1/course_content_items?id=eq.${encodeURIComponent(
+          item.id
+        )}`,
+        {
+          method: "DELETE",
+          headers: {
+            apikey: supabaseKey,
+            Authorization: `Bearer ${accessToken}`,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("تعذر حذف المحتوى.");
+      }
+
+      setSuccess("تم حذف المحتوى.");
+
+      await loadPage();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "حدث خطأ أثناء الحذف."
+      );
+    } finally {
+      setActionId(null);
+    }
+  }
+
+  function getSessionName(id: string | null) {
+    if (!id) return "الحقيبة العامة للدورة";
+
+    const session = sessions.find((item) => item.id === id);
+
+    if (!session) return "محاضرة";
+
+    return session.session_number
+      ? `اللقاء ${session.session_number} — ${session.title}`
+      : session.title;
+  }
+
+  if (loading) {
+    return (
+      <main
+        dir="rtl"
+        className="flex min-h-screen items-center justify-center bg-[#f8f5ef]"
+      >
+        <div className="text-center text-[#102f4c]">
+          <Loader2
+            size={34}
+            className="mx-auto animate-spin text-[#b88739]"
+          />
+
+          <p className="mt-4 font-bold">
+            جاري تحميل المحتوى...
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <main
+      dir="rtl"
+      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+    >
+      <div className="mx-auto max-w-[1450px] px-4 py-6 sm:px-6 lg:px-10">
+        <div className="mb-7 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <Link
+              href="/trainer/courses"
+              className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+            >
+              <ArrowRight size={16} />
+              العودة إلى الدورات
+            </Link>
+
+            <p className="text-sm font-bold text-[#b88739]">
+              محتوى البرنامج التدريبي
+            </p>
+
+            <h1 className="mt-2 text-2xl font-bold sm:text-3xl">
+              {course?.title || "الدورة"}
+            </h1>
+
+            <p className="mt-2 text-sm leading-7 text-[#758397]">
+              أضيفي تسجيلات المحاضرات والملفات والروابط والحقيبة
+              التدريبية.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={
+              showForm
+                ? () => {
+                    resetForm();
+                    setShowForm(false);
+                  }
+                : openNewForm
+            }
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-5 py-3 font-bold text-white"
+          >
+            {showForm ? (
+              <>
+                <X size={18} />
+                إغلاق
+              </>
+            ) : (
+              <>
+                <CirclePlus size={18} />
+                إضافة محتوى
+              </>
+            )}
+          </button>
+        </div>
+
+        {error && (
+          <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm font-bold leading-7 text-red-700">
+            {error}
+          </div>
+        )}
+
+        {success && (
+          <div className="mb-6 flex items-center gap-2 rounded-2xl border border-green-200 bg-green-50 px-5 py-4 text-sm font-bold text-green-700">
+            <CheckCircle2 size={18} />
+            {success}
+          </div>
+        )}
+
+        {showForm && (
+          <section className="mb-8 rounded-3xl border border-[#e9ddcb] bg-white p-5 shadow-sm sm:p-7">
+            <div className="mb-6">
+              <h2 className="text-xl font-bold">
+                {editingId ? "تعديل المحتوى" : "إضافة محتوى جديد"}
+              </h2>
+
+              <p className="mt-1 text-sm text-[#7c8898]">
+                يمكنك ربط المحتوى بالدورة كاملة أو بمحاضرة معينة.
+              </p>
+            </div>
+
+            <div className="grid gap-5 md:grid-cols-2">
+              <Field
+                label="عنوان المحتوى *"
+                value={title}
+                onChange={setTitle}
+                placeholder="مثال: تسجيل اللقاء الأول"
+              />
+
+              <div>
+                <label className="mb-2 block text-sm font-bold">
+                  مرتبط بـ
+                </label>
+
+                <select
+                  value={sessionId}
+                  onChange={(event) => setSessionId(event.target.value)}
+                  className="input-style"
+                >
+                  <option value="">
+                    الحقيبة العامة للدورة
+                  </option>
+
+                  {sessions.map((session) => (
+                    <option key={session.id} value={session.id}>
+                      {session.session_number
+                        ? `اللقاء ${session.session_number} — ${session.title}`
+                        : session.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="mb-2 block text-sm font-bold">
+                  نوع المحتوى
+                </label>
+
+                <select
+                  value={contentType}
+                  onChange={(event) =>
+                    setContentType(
+                      event.target.value as ContentItem["content_type"]
+                    )
+                  }
+                  className="input-style"
+                >
+                  <option value="video">فيديو</option>
+                  <option value="pdf">PDF</option>
+                  <option value="word">Word</option>
+                  <option value="powerpoint">PowerPoint</option>
+                  <option value="image">صورة</option>
+                  <option value="zip">ZIP</option>
+                  <option value="external_link">
+                    رابط خارجي
+                  </option>
+                </select>
+              </div>
+
+              <Field
+                label="ترتيب الظهور"
+                value={sortOrder}
+                onChange={setSortOrder}
+                type="number"
+                placeholder="1"
+              />
+            </div>
+
+            <div className="mt-5">
+              <label className="mb-2 block text-sm font-bold">
+                وصف المحتوى
+              </label>
+
+              <textarea
+                rows={4}
+                value={description}
+                onChange={(event) =>
+                  setDescription(event.target.value)
+                }
+                className="input-style resize-none"
+                placeholder="وصف مختصر..."
+              />
+            </div>
+
+            <div className="mt-5">
+              <Field
+                label="رابط الملف أو المحتوى *"
+                value={externalUrl}
+                onChange={setExternalUrl}
+                placeholder="https://..."
+              />
+            </div>
+
+            <div className="mt-6 rounded-2xl bg-[#faf8f4] p-5">
+              <h3 className="font-bold">وقت إتاحة المحتوى</h3>
+
+              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {[
+                  ["immediate", "متاح الآن"],
+                  ["after_session", "بعد المحاضرة"],
+                  ["after_course", "بعد انتهاء الدورة"],
+                  ["manual", "يدويًا"],
+                ].map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() =>
+                      setVisibilityRule(
+                        value as ContentItem["visibility_rule"]
+                      )
+                    }
+                    className={`rounded-xl border px-4 py-3 text-sm font-bold ${
+                      visibilityRule === value
+                        ? "border-[#b88739] bg-[#fff7ea] text-[#9d6d2a]"
+                        : "border-[#ddd5c8] bg-white text-[#687687]"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-6 grid gap-4 md:grid-cols-2">
+              <Toggle
+                checked={downloadable}
+                onChange={setDownloadable}
+                label="السماح للمتدرب بتحميل الملف"
+              />
+
+              <Toggle
+                checked={isVisible}
+                onChange={setIsVisible}
+                label="إظهار المحتوى للمتدربين"
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={saving}
+              className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-5 py-4 font-bold text-white disabled:opacity-60 sm:w-auto"
+            >
+              {saving ? (
+                <>
+                  <Loader2 size={18} className="animate-spin" />
+                  جاري الحفظ...
+                </>
+              ) : (
+                <>
+                  <Save size={18} />
+                  {editingId ? "حفظ التعديلات" : "حفظ المحتوى"}
+                </>
+              )}
+            </button>
+          </section>
+        )}
+
+        {sortedItems.length === 0 ? (
+          <div className="rounded-3xl border border-dashed border-[#d9ccb9] bg-white px-6 py-16 text-center">
+            <BookOpen
+              size={44}
+              className="mx-auto text-[#b88739]"
+            />
+
+            <h2 className="mt-5 text-xl font-bold">
+              لا يوجد محتوى بعد
+            </h2>
+
+            <p className="mt-2 text-sm text-[#7c8898]">
+              أضيفي أول ملف أو فيديو أو رابط للدورة.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-5">
+            {sortedItems.map((item) => (
+              <article
+                key={item.id}
+                className="rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6"
+              >
+                <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+                  <div className="flex gap-4">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#f7eddf] text-[#b88739]">
+                      {getContentIcon(item.content_type)}
+                    </div>
+
+                    <div>
+                      <div className="flex flex-wrap gap-2">
+                        <span className="rounded-full bg-[#f7eddf] px-3 py-1 text-xs font-bold text-[#a8752e]">
+                          {getTypeLabel(item.content_type)}
+                        </span>
+
+                        <span className="rounded-full bg-[#f3f5f7] px-3 py-1 text-xs font-bold text-[#657487]">
+                          {getSessionName(item.session_id)}
+                        </span>
+
+                        {item.downloadable && (
+                          <span className="rounded-full bg-green-50 px-3 py-1 text-xs font-bold text-green-700">
+                            يسمح بالتحميل
+                          </span>
+                        )}
+                      </div>
+
+                      <h2 className="mt-3 text-lg font-bold sm:text-xl">
+                        {item.title}
+                      </h2>
+
+                      {item.description && (
+                        <p className="mt-2 max-w-3xl text-sm leading-7 text-[#748295]">
+                          {item.description}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    {item.external_url && (
+                      <a
+                        href={item.external_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-2 rounded-xl border border-[#b88739] px-3 py-2 text-sm font-bold text-[#9d6d2a]"
+                      >
+                        <ExternalLink size={15} />
+                        فتح
+                      </a>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => editItem(item)}
+                      className="inline-flex items-center gap-2 rounded-xl border border-[#ddd5ca] px-3 py-2 text-sm font-bold"
+                    >
+                      <Pencil size={15} />
+                      تعديل
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => deleteItem(item)}
+                      disabled={actionId === item.id}
+                      className="inline-flex items-center gap-2 rounded-xl border border-red-200 px-3 py-2 text-sm font-bold text-red-600 disabled:opacity-50"
+                    >
+                      {actionId === item.id ? (
+                        <Loader2
+                          size={15}
+                          className="animate-spin"
+                        />
+                      ) : (
+                        <Trash2 size={15} />
+                      )}
+
+                      حذف
+                    </button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+
+        <div className="mt-7 rounded-2xl border border-[#eadfce] bg-[#fffaf2] p-5">
+          <div className="flex items-start gap-3">
+            <Upload
+              size={20}
+              className="mt-1 shrink-0 text-[#b88739]"
+            />
+
+            <div>
+              <h3 className="font-bold">
+                الخطوة التالية
+              </h3>
+
+              <p className="mt-2 text-sm leading-7 text-[#657487]">
+                الصفحة الآن تقبل الروابط، وبعدها سنضيف رفع PDF وWord
+                وPowerPoint والصور والملفات مباشرة من جهازك إلى Storage
+                بدل الحاجة لوضع رابط خارجي.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+function Field({
+  label,
+  value,
+  onChange,
+  placeholder,
+  type = "text",
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  type?: string;
+}) {
+  return (
+    <div>
+      <label className="mb-2 block text-sm font-bold">
+        {label}
+      </label>
+
+      <input
+        type={type}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={placeholder}
+        className="input-style"
+      />
+    </div>
+  );
+}
+
+function Toggle({
+  checked,
+  onChange,
+  label,
+}: {
+  checked: boolean;
+  onChange: (value: boolean) => void;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={() => onChange(!checked)}
+      className="inline-flex items-center gap-3"
+    >
+      <span
+        className={`relative inline-flex h-7 w-12 rounded-full transition ${
+          checked ? "bg-[#102f4c]" : "bg-[#d4d8dc]"
+        }`}
+      >
+        <span
+          className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition ${
+            checked ? "right-6" : "right-1"
+          }`}
+        />
+      </span>
+
+      <span className="text-sm font-bold">
+        {label}
+      </span>
+    </button>
+  );
+}
