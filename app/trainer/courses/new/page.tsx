@@ -1,38 +1,278 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { FormEvent, useState } from "react";
 import {
   ArrowRight,
   BookOpen,
-  CalendarDays,
-  Clock3,
-  FileText,
-  ImageIcon,
-  Link2,
-  Save,
-  Target,
-  Users,
-  Video,
-  Award,
   Building2,
-  BadgeCheck,
-  CircleDollarSign,
+  CalendarDays,
+  CheckCircle2,
+  Clock3,
+  DollarSign,
+  GraduationCap,
+  ImageIcon,
+  Loader2,
+  Save,
+  Upload,
+  Users,
 } from "lucide-react";
 
-export default function NewCoursePage() {
-  const [trainingType, setTrainingType] = useState<"synchronous" | "asynchronous">(
-    "synchronous"
-  );
+type SaveStatus = "draft" | "published";
 
-  const [isFree, setIsFree] = useState(false);
-  const [limitedSeats, setLimitedSeats] = useState(true);
-  const [hasCertificate, setHasCertificate] = useState(true);
+function getAccessToken() {
+  if (typeof window === "undefined") return null;
 
   return (
-    <main dir="rtl" className="min-h-screen bg-[#f8f5ef] text-[#102f4c]">
-      <div className="mx-auto max-w-[1450px] px-5 py-8 lg:px-10">
+    localStorage.getItem("academy_access_token") ||
+    sessionStorage.getItem("academy_access_token")
+  );
+}
 
+export default function NewCoursePage() {
+  const router = useRouter();
+
+  const [title, setTitle] = useState("");
+  const [category, setCategory] = useState("التطوير المهني");
+  const [shortDescription, setShortDescription] = useState("");
+  const [description, setDescription] = useState("");
+
+  const [trainingType, setTrainingType] =
+    useState("live_remote");
+
+  const [price, setPrice] = useState("0");
+  const [seats, setSeats] = useState("");
+
+  const [providerName, setProviderName] = useState("");
+  const [accreditationNumber, setAccreditationNumber] =
+    useState("");
+
+  const [startAt, setStartAt] = useState("");
+  const [endAt, setEndAt] = useState("");
+
+  const [certificateEnabled, setCertificateEnabled] =
+    useState(false);
+  const [registrationOpen, setRegistrationOpen] =
+    useState(true);
+  const [isVisible, setIsVisible] = useState(true);
+
+  const [imagePreview, setImagePreview] = useState<
+    string | null
+  >(null);
+
+  const [saving, setSaving] =
+    useState<SaveStatus | null>(null);
+
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  function handleImageChange(
+    event: React.ChangeEvent<HTMLInputElement>
+  ) {
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      setError("يرجى اختيار صورة صحيحة.");
+      return;
+    }
+
+    const previewUrl = URL.createObjectURL(file);
+    setImagePreview(previewUrl);
+    setError("");
+  }
+
+  async function saveCourse(
+    event: FormEvent,
+    status: SaveStatus
+  ) {
+    event.preventDefault();
+
+    setError("");
+    setSuccess("");
+
+    if (!title.trim()) {
+      setError("يرجى كتابة اسم الدورة.");
+      return;
+    }
+
+    if (!shortDescription.trim()) {
+      setError("يرجى كتابة وصف مختصر للدورة.");
+      return;
+    }
+
+    const numericPrice = Number(price);
+
+    if (
+      Number.isNaN(numericPrice) ||
+      numericPrice < 0
+    ) {
+      setError("قيمة رسوم الدورة غير صحيحة.");
+      return;
+    }
+
+    const numericSeats =
+      seats.trim() === "" ? null : Number(seats);
+
+    if (
+      numericSeats !== null &&
+      (Number.isNaN(numericSeats) ||
+        numericSeats <= 0)
+    ) {
+      setError("عدد المقاعد يجب أن يكون أكبر من صفر.");
+      return;
+    }
+
+    const supabaseUrl =
+      process.env.NEXT_PUBLIC_SUPABASE_URL;
+
+    const supabaseKey =
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+    if (!supabaseUrl || !supabaseKey) {
+      setError("إعدادات Supabase غير مكتملة.");
+      return;
+    }
+
+    const accessToken = getAccessToken();
+
+    if (!accessToken) {
+      setError(
+        "انتهت جلسة تسجيل الدخول. يرجى تسجيل الدخول مرة أخرى."
+      );
+
+      return;
+    }
+
+    try {
+      setSaving(status);
+
+      /*
+        نحصل أولًا على حساب المستخدم الحالي
+        حتى نحفظ created_by داخل الدورة.
+      */
+      const userResponse = await fetch(
+        `${supabaseUrl}/auth/v1/user`,
+        {
+          method: "GET",
+          headers: {
+            apikey: supabaseKey,
+            Authorization: `Bearer ${accessToken}`,
+          },
+        }
+      );
+
+      if (!userResponse.ok) {
+        throw new Error(
+          "تعذر التحقق من جلسة تسجيل الدخول."
+        );
+      }
+
+      const user = await userResponse.json();
+
+      const payload = {
+        title: title.trim(),
+        category: category.trim() || null,
+        short_description:
+          shortDescription.trim(),
+        description:
+          description.trim() || null,
+
+        training_type: trainingType,
+
+        price: numericPrice,
+        seats: numericSeats,
+
+        /*
+          سنربط رفع الصورة الحقيقي بـ Supabase Storage
+          في الخطوة القادمة.
+        */
+        image_url: null,
+
+        provider_name:
+          providerName.trim() || null,
+
+        accreditation_number:
+          accreditationNumber.trim() || null,
+
+        certificate_enabled:
+          certificateEnabled,
+
+        registration_open:
+          registrationOpen,
+
+        is_visible: isVisible,
+
+        status,
+
+        start_at: startAt
+          ? new Date(startAt).toISOString()
+          : null,
+
+        end_at: endAt
+          ? new Date(endAt).toISOString()
+          : null,
+
+        created_by: user.id,
+      };
+
+      const response = await fetch(
+        `${supabaseUrl}/rest/v1/courses`,
+        {
+          method: "POST",
+          headers: {
+            apikey: supabaseKey,
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type": "application/json",
+            Prefer: "return=representation",
+          },
+          body: JSON.stringify(payload),
+        }
+      );
+
+      if (!response.ok) {
+        let message =
+          "حدث خطأ أثناء حفظ الدورة.";
+
+        try {
+          const result = await response.json();
+
+          if (result?.message) {
+            message = result.message;
+          }
+        } catch {}
+
+        throw new Error(message);
+      }
+
+      setSuccess(
+        status === "published"
+          ? "تم إنشاء ونشر الدورة بنجاح."
+          : "تم حفظ الدورة كمسودة بنجاح."
+      );
+
+      window.setTimeout(() => {
+        router.push("/trainer/courses");
+      }, 900);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "حدث خطأ أثناء حفظ الدورة."
+      );
+    } finally {
+      setSaving(null);
+    }
+  }
+
+  return (
+    <main
+      dir="rtl"
+      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+    >
+      <div className="mx-auto max-w-[1500px] px-4 py-6 sm:px-6 lg:px-10">
         {/* رأس الصفحة */}
         <div className="mb-8">
           <Link
@@ -43,498 +283,470 @@ export default function NewCoursePage() {
             العودة إلى الدورات
           </Link>
 
-          <h1 className="text-3xl font-bold lg:text-4xl">
+          <h1 className="text-2xl font-bold sm:text-3xl lg:text-4xl">
             إنشاء دورة تدريبية جديدة
           </h1>
 
-          <p className="mt-2 text-base text-[#758397]">
-            أدخلي بيانات الدورة التدريبية، ويمكنك حفظها كمسودة قبل نشرها.
+          <p className="mt-2 text-sm leading-7 text-[#758397] sm:text-base">
+            أدخلي بيانات الدورة التدريبية، ويمكنك حفظها
+            كمسودة قبل نشرها.
           </p>
         </div>
 
-        <div className="grid gap-6 xl:grid-cols-[1fr_330px]">
+        {error && (
+          <div className="mb-6 rounded-2xl border border-[#f1caca] bg-[#fdecec] px-5 py-4 text-sm font-bold text-[#b94a4a]">
+            {error}
+          </div>
+        )}
 
-          {/* النموذج الرئيسي */}
-          <section className="space-y-6">
+        {success && (
+          <div className="mb-6 flex items-center gap-3 rounded-2xl border border-[#cfe7d7] bg-[#eaf6ef] px-5 py-4 text-sm font-bold text-[#3d875f]">
+            <CheckCircle2 size={19} />
+            {success}
+          </div>
+        )}
 
-            {/* البيانات الأساسية */}
-            <Card>
-              <SectionTitle
+        <form
+          onSubmit={(event) =>
+            saveCourse(event, "draft")
+          }
+        >
+          <div className="grid gap-6 xl:grid-cols-[360px_1fr]">
+            {/* الجانب */}
+            <aside className="space-y-6">
+              {/* صورة الدورة */}
+              <section className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
+                <div className="mb-5 flex items-center gap-2">
+                  <ImageIcon
+                    size={20}
+                    className="text-[#b88739]"
+                  />
+
+                  <h2 className="text-lg font-bold">
+                    صورة الدورة
+                  </h2>
+                </div>
+
+                <div className="overflow-hidden rounded-2xl border-2 border-dashed border-[#ddccb5] bg-[#fcfaf6]">
+                  {imagePreview ? (
+                    <img
+                      src={imagePreview}
+                      alt="صورة الدورة"
+                      className="aspect-video w-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex aspect-video flex-col items-center justify-center px-4 text-center">
+                      <ImageIcon
+                        size={40}
+                        className="text-[#b88739]"
+                      />
+
+                      <p className="mt-3 font-bold">
+                        رفع صورة الدورة
+                      </p>
+
+                      <p className="mt-1 text-xs text-[#8a96a5]">
+                        PNG أو JPG
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                <label className="mt-4 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#b88739] px-4 py-3 text-sm font-bold text-[#a8752e]">
+                  <Upload size={17} />
+                  اختيار صورة
+
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={handleImageChange}
+                    className="hidden"
+                  />
+                </label>
+
+                <p className="mt-3 text-xs leading-6 text-[#8a96a5]">
+                  حاليًا تظهر الصورة كمعاينة فقط. سنربط رفع
+                  الصورة إلى Supabase Storage في الخطوة
+                  التالية.
+                </p>
+              </section>
+
+              {/* حالة الدورة */}
+              <section className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
+                <h2 className="mb-5 text-lg font-bold">
+                  حالة الدورة
+                </h2>
+
+                <div className="space-y-5">
+                  <CheckboxRow
+                    title="متاحة للتسجيل"
+                    description="يسمح للمتدربين بالتسجيل"
+                    checked={registrationOpen}
+                    onChange={setRegistrationOpen}
+                  />
+
+                  <CheckboxRow
+                    title="إظهار في الموقع"
+                    description="تظهر ضمن الدورات المتاحة"
+                    checked={isVisible}
+                    onChange={setIsVisible}
+                  />
+
+                  <CheckboxRow
+                    title="تشمل شهادة"
+                    description="هذه الدورة مؤهلة لشهادة"
+                    checked={certificateEnabled}
+                    onChange={setCertificateEnabled}
+                  />
+                </div>
+              </section>
+
+              {/* الحفظ */}
+              <section className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
+                <h2 className="mb-4 text-lg font-bold">
+                  حفظ الدورة
+                </h2>
+
+                <div className="space-y-3">
+                  <button
+                    type="submit"
+                    disabled={saving !== null}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#b88739] px-4 py-3 font-bold text-[#9d6d2a] disabled:opacity-60"
+                  >
+                    {saving === "draft" ? (
+                      <Loader2
+                        size={18}
+                        className="animate-spin"
+                      />
+                    ) : (
+                      <Save size={18} />
+                    )}
+
+                    حفظ كمسودة
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={saving !== null}
+                    onClick={(event) =>
+                      saveCourse(
+                        event as unknown as FormEvent,
+                        "published"
+                      )
+                    }
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-4 py-3 font-bold text-white disabled:opacity-60"
+                  >
+                    {saving === "published" ? (
+                      <Loader2
+                        size={18}
+                        className="animate-spin"
+                      />
+                    ) : (
+                      <CheckCircle2 size={18} />
+                    )}
+
+                    نشر الدورة
+                  </button>
+                </div>
+              </section>
+            </aside>
+
+            {/* المحتوى الرئيسي */}
+            <section className="space-y-6">
+              {/* البيانات الأساسية */}
+              <CourseSection
                 icon={<BookOpen size={21} />}
                 title="البيانات الأساسية"
-                subtitle="المعلومات الرئيسية التي ستظهر للمتدربين"
-              />
-
-              <div className="mt-6 grid gap-5 md:grid-cols-2">
-                <Field label="اسم الدورة" required>
-                  <input
-                    type="text"
-                    placeholder="مثال: تطبيقات الذكاء الاصطناعي في التعليم"
-                    className="input-style"
-                  />
-                </Field>
-
-                <Field label="التصنيف">
-                  <select className="input-style">
-                    <option>اختاري التصنيف</option>
-                    <option>الذكاء الاصطناعي</option>
-                    <option>التقنيات التعليمية</option>
-                    <option>استراتيجيات التدريب</option>
-                    <option>التطوير المهني</option>
-                    <option>القيادة</option>
-                    <option>التقويم</option>
-                    <option>تصميم الحقائب التدريبية</option>
-                    <option>أخرى</option>
-                  </select>
-                </Field>
-
-                <div className="md:col-span-2">
-                  <Field label="وصف مختصر للدورة" required>
-                    <textarea
-                      rows={4}
-                      placeholder="اكتبي وصفًا مختصرًا وواضحًا عن الدورة..."
-                      className="input-style resize-none"
+                description="المعلومات الرئيسية التي ستظهر للمتدربين"
+              >
+                <div className="grid gap-5 md:grid-cols-2">
+                  <FieldGroup label="اسم الدورة" required>
+                    <input
+                      value={title}
+                      onChange={(event) =>
+                        setTitle(event.target.value)
+                      }
+                      className="input-style"
+                      placeholder="مثال: تطبيقات الذكاء الاصطناعي في التعليم"
                     />
-                  </Field>
-                </div>
-              </div>
-            </Card>
+                  </FieldGroup>
 
-            {/* الجهة التدريبية */}
-            <Card>
-              <SectionTitle
+                  <FieldGroup label="التصنيف">
+                    <select
+                      value={category}
+                      onChange={(event) =>
+                        setCategory(event.target.value)
+                      }
+                      className="input-style"
+                    >
+                      <option value="التطوير المهني">
+                        التطوير المهني
+                      </option>
+                      <option value="تقنيات التعليم">
+                        تقنيات التعليم
+                      </option>
+                      <option value="الذكاء الاصطناعي">
+                        الذكاء الاصطناعي
+                      </option>
+                      <option value="التدريب">
+                        التدريب
+                      </option>
+                      <option value="التصميم">
+                        التصميم
+                      </option>
+                      <option value="أخرى">
+                        أخرى
+                      </option>
+                    </select>
+                  </FieldGroup>
+                </div>
+
+                <div className="mt-5">
+                  <FieldGroup
+                    label="وصف مختصر للدورة"
+                    required
+                  >
+                    <textarea
+                      value={shortDescription}
+                      onChange={(event) =>
+                        setShortDescription(
+                          event.target.value
+                        )
+                      }
+                      rows={3}
+                      className="input-style resize-none"
+                      placeholder="اكتبي وصفًا مختصرًا يظهر في بطاقة الدورة..."
+                    />
+                  </FieldGroup>
+                </div>
+
+                <div className="mt-5">
+                  <FieldGroup label="الوصف التفصيلي">
+                    <textarea
+                      value={description}
+                      onChange={(event) =>
+                        setDescription(event.target.value)
+                      }
+                      rows={6}
+                      className="input-style resize-none"
+                      placeholder="تفاصيل الدورة ومحاورها والفئة المستهدفة..."
+                    />
+                  </FieldGroup>
+                </div>
+              </CourseSection>
+
+              {/* الجهة التدريبية */}
+              <CourseSection
                 icon={<Building2 size={21} />}
                 title="الجهة التدريبية"
-                subtitle="بيانات المعهد أو المركز المرتبط بالدورة"
-              />
-
-              <div className="mt-6 grid gap-5 md:grid-cols-2">
-                <Field label="اسم المعهد أو المركز">
-                  <input
-                    type="text"
-                    placeholder="مثال: معهد التدريب..."
-                    className="input-style"
-                  />
-                </Field>
-
-                <Field label="رقم اعتماد الدورة أو البرنامج">
-                  <input
-                    type="text"
-                    placeholder="اختياري"
-                    className="input-style"
-                  />
-                </Field>
-              </div>
-            </Card>
-
-            {/* نوع التدريب */}
-            <Card>
-              <SectionTitle
-                icon={<Video size={21} />}
-                title="نوع التدريب"
-                subtitle="حددي طريقة تقديم الدورة"
-              />
-
-              <div className="mt-6 grid gap-4 md:grid-cols-2">
-
-                <button
-                  type="button"
-                  onClick={() => setTrainingType("synchronous")}
-                  className={`rounded-2xl border p-5 text-right transition ${
-                    trainingType === "synchronous"
-                      ? "border-[#b88739] bg-[#fff8ed] shadow-sm"
-                      : "border-[#e7ded0] bg-white hover:border-[#b88739]"
-                  }`}
-                >
-                  <div className="flex items-start gap-4">
-                    <div
-                      className={`mt-1 h-4 w-4 rounded-full border-4 ${
-                        trainingType === "synchronous"
-                          ? "border-[#b88739]"
-                          : "border-[#c8c0b5]"
-                      }`}
-                    />
-
-                    <div>
-                      <div className="text-base font-bold">
-                        تدريب متزامن
-                      </div>
-
-                      <p className="mt-1 text-sm leading-6 text-[#758397]">
-                        دورة مباشرة في موعد محدد مثل Zoom.
-                      </p>
-                    </div>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setTrainingType("asynchronous")}
-                  className={`rounded-2xl border p-5 text-right transition ${
-                    trainingType === "asynchronous"
-                      ? "border-[#b88739] bg-[#fff8ed] shadow-sm"
-                      : "border-[#e7ded0] bg-white hover:border-[#b88739]"
-                  }`}
-                >
-                  <div className="flex items-start gap-4">
-                    <div
-                      className={`mt-1 h-4 w-4 rounded-full border-4 ${
-                        trainingType === "asynchronous"
-                          ? "border-[#b88739]"
-                          : "border-[#c8c0b5]"
-                      }`}
-                    />
-
-                    <div>
-                      <div className="text-base font-bold">
-                        تدريب غير متزامن
-                      </div>
-
-                      <p className="mt-1 text-sm leading-6 text-[#758397]">
-                        فيديوهات وملفات ومحتوى مسجل متاح في أي وقت.
-                      </p>
-                    </div>
-                  </div>
-                </button>
-              </div>
-
-              {trainingType === "synchronous" && (
-                <div className="mt-6 grid gap-5 md:grid-cols-2">
-                  <div className="md:col-span-2">
-                    <Field label="رابط Zoom أو رابط البث">
-                      <div className="relative">
-                        <Link2
-                          size={18}
-                          className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8a96a5]"
-                        />
-
-                        <input
-                          type="text"
-                          placeholder="https://..."
-                          className="input-style pr-12"
-                        />
-                      </div>
-                    </Field>
-                  </div>
-
-                  <Field label="وقت بداية التدريب">
-                    <input type="time" className="input-style" />
-                  </Field>
-
-                  <Field label="وقت نهاية التدريب">
-                    <input type="time" className="input-style" />
-                  </Field>
-                </div>
-              )}
-            </Card>
-
-            {/* المواعيد */}
-            <Card>
-              <SectionTitle
-                icon={<CalendarDays size={21} />}
-                title="المواعيد والساعات"
-                subtitle="تنظيم الجدول الزمني للدورة"
-              />
-
-              <div className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-                <Field label="تاريخ البداية" required>
-                  <input type="date" className="input-style" />
-                </Field>
-
-                <Field label="تاريخ النهاية" required>
-                  <input type="date" className="input-style" />
-                </Field>
-
-                <Field label="عدد الأيام">
-                  <input
-                    type="number"
-                    min="1"
-                    placeholder="3"
-                    className="input-style"
-                  />
-                </Field>
-
-                <Field label="عدد الساعات" required>
-                  <div className="relative">
-                    <Clock3
-                      size={18}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8a96a5]"
-                    />
-
+                description="بيانات المعهد أو المركز المرتبط بالدورة"
+              >
+                <div className="grid gap-5 md:grid-cols-2">
+                  <FieldGroup label="اسم المعهد أو المركز">
                     <input
-                      type="number"
-                      min="1"
-                      placeholder="12"
-                      className="input-style pr-12"
+                      value={providerName}
+                      onChange={(event) =>
+                        setProviderName(
+                          event.target.value
+                        )
+                      }
+                      className="input-style"
+                      placeholder="مثال: معهد التدريب..."
                     />
-                  </div>
-                </Field>
-              </div>
-            </Card>
+                  </FieldGroup>
 
-            {/* الرسوم */}
-            <Card>
-              <SectionTitle
-                icon={<CircleDollarSign size={21} />}
+                  <FieldGroup label="رقم اعتماد الدورة أو البرنامج">
+                    <input
+                      value={accreditationNumber}
+                      onChange={(event) =>
+                        setAccreditationNumber(
+                          event.target.value
+                        )
+                      }
+                      className="input-style"
+                      placeholder="اختياري"
+                    />
+                  </FieldGroup>
+                </div>
+              </CourseSection>
+
+              {/* نوع التدريب */}
+              <CourseSection
+                icon={<GraduationCap size={21} />}
+                title="نوع التدريب"
+                description="اختاري طريقة تقديم الدورة"
+              >
+                <div className="grid gap-4 md:grid-cols-3">
+                  <TrainingOption
+                    title="عن بُعد مباشر"
+                    description="لقاءات مباشرة عبر الإنترنت"
+                    selected={
+                      trainingType === "live_remote"
+                    }
+                    onClick={() =>
+                      setTrainingType("live_remote")
+                    }
+                  />
+
+                  <TrainingOption
+                    title="حضوري مباشر"
+                    description="تدريب حضوري في مقر"
+                    selected={
+                      trainingType === "in_person"
+                    }
+                    onClick={() =>
+                      setTrainingType("in_person")
+                    }
+                  />
+
+                  <TrainingOption
+                    title="غير متزامن"
+                    description="محتوى مسجل متاح للمتدرب"
+                    selected={
+                      trainingType === "asynchronous"
+                    }
+                    onClick={() =>
+                      setTrainingType("asynchronous")
+                    }
+                  />
+                </div>
+              </CourseSection>
+
+              {/* الرسوم والمقاعد */}
+              <CourseSection
+                icon={<DollarSign size={21} />}
                 title="الرسوم والمقاعد"
-                subtitle="حددي رسوم التسجيل والطاقة الاستيعابية"
-              />
-
-              <div className="mt-6 space-y-6">
-                <ToggleRow
-                  title="الدورة مجانية"
-                  description="عند تفعيل هذا الخيار لن تظهر رسوم للتسجيل"
-                  checked={isFree}
-                  onChange={setIsFree}
-                />
-
-                {!isFree && (
-                  <Field label="رسوم الدورة" required>
-                    <div className="relative max-w-md">
+                description="تحديد قيمة الدورة والطاقة الاستيعابية"
+              >
+                <div className="grid gap-5 md:grid-cols-2">
+                  <FieldGroup label="رسوم الدورة">
+                    <div className="relative">
                       <input
                         type="number"
                         min="0"
-                        placeholder="350"
+                        step="0.01"
+                        value={price}
+                        onChange={(event) =>
+                          setPrice(event.target.value)
+                        }
                         className="input-style pl-16"
                       />
 
-                      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm text-[#758397]">
-                        ريال
+                      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold text-[#7c8898]">
+                        ر.س
                       </span>
                     </div>
-                  </Field>
-                )}
+                  </FieldGroup>
 
-                <div className="border-t border-[#eee7dc] pt-5">
-                  <ToggleRow
-                    title="عدد المقاعد محدود"
-                    description="فعّلي الخيار إذا كان للدورة عدد محدد من المقاعد"
-                    checked={limitedSeats}
-                    onChange={setLimitedSeats}
-                  />
-                </div>
-
-                {limitedSeats && (
-                  <Field label="الحد الأقصى للمتدربين">
-                    <input
-                      type="number"
-                      min="1"
-                      placeholder="50"
-                      className="input-style max-w-md"
-                    />
-                  </Field>
-                )}
-              </div>
-            </Card>
-
-            {/* الشهادة */}
-            <Card>
-              <SectionTitle
-                icon={<Award size={21} />}
-                title="بيانات الشهادة"
-                subtitle="إعداد معلومات الشهادة المرتبطة بالدورة"
-              />
-
-              <div className="mt-6 space-y-6">
-                <ToggleRow
-                  title="الدورة مؤهلة للحصول على شهادة"
-                  description="يتم إصدار الشهادة من المعهد أو المركز التدريبي"
-                  checked={hasCertificate}
-                  onChange={setHasCertificate}
-                />
-
-                {hasCertificate && (
-                  <div className="grid gap-5 md:grid-cols-2">
-                    <Field label="الجهة المصدرة للشهادة">
-                      <input
-                        type="text"
-                        placeholder="اسم المعهد أو المركز"
-                        className="input-style"
+                  <FieldGroup label="عدد المقاعد">
+                    <div className="relative">
+                      <Users
+                        size={17}
+                        className="absolute right-4 top-1/2 -translate-y-1/2 text-[#b88739]"
                       />
-                    </Field>
 
-                    <Field label="عدد الساعات المعتمدة">
                       <input
                         type="number"
-                        placeholder="12"
-                        className="input-style"
+                        min="1"
+                        value={seats}
+                        onChange={(event) =>
+                          setSeats(event.target.value)
+                        }
+                        className="input-style pr-11"
+                        placeholder="اتركيه فارغًا إذا كان العدد مفتوحًا"
                       />
-                    </Field>
-
-                    <div className="md:col-span-2">
-                      <Field label="ملاحظات الشهادة">
-                        <textarea
-                          rows={3}
-                          placeholder="مثال: تصدر الشهادة بعد إكمال الحضور..."
-                          className="input-style resize-none"
-                        />
-                      </Field>
                     </div>
-                  </div>
-                )}
-              </div>
-            </Card>
-
-            {/* أهداف الدورة */}
-            <Card>
-              <SectionTitle
-                icon={<Target size={21} />}
-                title="أهداف الدورة"
-                subtitle="ما الذي سيكتسبه المتدرب من الدورة؟"
-              />
-
-              <div className="mt-6">
-                <textarea
-                  rows={6}
-                  placeholder={`مثال:
-- التعرف على أساسيات الذكاء الاصطناعي
-- تطبيق الأدوات في التعليم
-- إنتاج محتوى تعليمي رقمي`}
-                  className="input-style resize-none"
-                />
-              </div>
-            </Card>
-
-            {/* تفاصيل البرنامج */}
-            <Card>
-              <SectionTitle
-                icon={<FileText size={21} />}
-                title="تفاصيل البرنامج"
-                subtitle="الفئة المستهدفة والمحاور الرئيسية"
-              />
-
-              <div className="mt-6 grid gap-5 md:grid-cols-2">
-                <Field label="الفئة المستهدفة">
-                  <textarea
-                    rows={5}
-                    placeholder="مثال: المعلمون، المدربون، المشرفون..."
-                    className="input-style resize-none"
-                  />
-                </Field>
-
-                <Field label="محاور الدورة">
-                  <textarea
-                    rows={5}
-                    placeholder="اكتبي المحاور الرئيسية للدورة..."
-                    className="input-style resize-none"
-                  />
-                </Field>
-              </div>
-            </Card>
-          </section>
-
-          {/* العمود الجانبي */}
-          <aside className="space-y-6">
-            <Card>
-              <div className="mb-4 flex items-center gap-2 text-lg font-bold">
-                <ImageIcon size={19} className="text-[#b88739]" />
-                صورة الدورة
-              </div>
-
-              <div className="flex min-h-48 items-center justify-center rounded-2xl border-2 border-dashed border-[#ddd2c2] bg-[#faf8f4]">
-                <div className="text-center">
-                  <ImageIcon
-                    size={38}
-                    className="mx-auto mb-3 text-[#b88739]"
-                  />
-
-                  <p className="font-bold">رفع صورة الدورة</p>
-
-                  <p className="mt-1 text-xs text-[#8491a0]">
-                    PNG أو JPG
-                  </p>
+                  </FieldGroup>
                 </div>
-              </div>
+              </CourseSection>
 
-              <button className="mt-4 w-full rounded-xl border border-[#b88739] px-4 py-3 text-sm font-bold text-[#9d6d2a] transition hover:bg-[#fff8ed]">
-                اختيار صورة
-              </button>
-            </Card>
+              {/* الجدول */}
+              <CourseSection
+                icon={<CalendarDays size={21} />}
+                title="موعد الدورة"
+                description="يمكن ترك المواعيد فارغة وإضافتها لاحقًا"
+              >
+                <div className="grid gap-5 md:grid-cols-2">
+                  <FieldGroup label="بداية الدورة">
+                    <div className="relative">
+                      <CalendarDays
+                        size={17}
+                        className="absolute right-4 top-1/2 -translate-y-1/2 text-[#b88739]"
+                      />
 
-            <Card>
-              <h3 className="mb-5 text-lg font-bold">
-                حالة الدورة
-              </h3>
+                      <input
+                        type="datetime-local"
+                        value={startAt}
+                        onChange={(event) =>
+                          setStartAt(event.target.value)
+                        }
+                        className="input-style pr-11"
+                      />
+                    </div>
+                  </FieldGroup>
 
-              <label className="mb-4 flex items-center justify-between gap-4">
-                <span>
-                  <span className="block text-sm font-bold">
-                    متاحة للتسجيل
-                  </span>
+                  <FieldGroup label="نهاية الدورة">
+                    <div className="relative">
+                      <Clock3
+                        size={17}
+                        className="absolute right-4 top-1/2 -translate-y-1/2 text-[#b88739]"
+                      />
 
-                  <span className="text-xs text-[#8491a0]">
-                    يسمح للمتدربين بالتسجيل
-                  </span>
-                </span>
-
-                <input
-                  type="checkbox"
-                  defaultChecked
-                  className="h-4 w-4"
-                />
-              </label>
-
-              <label className="flex items-center justify-between gap-4">
-                <span>
-                  <span className="block text-sm font-bold">
-                    إظهار في الموقع
-                  </span>
-
-                  <span className="text-xs text-[#8491a0]">
-                    تظهر ضمن الدورات المتاحة
-                  </span>
-                </span>
-
-                <input
-                  type="checkbox"
-                  defaultChecked
-                  className="h-4 w-4"
-                />
-              </label>
-            </Card>
-
-            <div className="sticky top-6 rounded-2xl border border-[#eee3d3] bg-white p-6 shadow-sm">
-              <div className="mb-5 flex items-center gap-2">
-                <BadgeCheck size={20} className="text-[#b88739]" />
-
-                <h3 className="text-lg font-bold">
-                  حفظ الدورة
-                </h3>
-              </div>
-
-              <button className="mb-3 flex w-full items-center justify-center gap-2 rounded-xl border border-[#b88739] px-4 py-3 font-bold text-[#9d6d2a] transition hover:bg-[#fff8ed]">
-                <Save size={18} />
-                حفظ كمسودة
-              </button>
-
-              <button className="w-full rounded-xl bg-[#102f4c] px-4 py-3 font-bold text-white transition hover:bg-[#173e61]">
-                إنشاء ونشر الدورة
-              </button>
-
-              <p className="mt-4 text-center text-xs leading-5 text-[#8a96a5]">
-                في المرحلة القادمة سيتم ربط عملية الحفظ بقاعدة بيانات Supabase.
-              </p>
-            </div>
-          </aside>
-        </div>
+                      <input
+                        type="datetime-local"
+                        value={endAt}
+                        onChange={(event) =>
+                          setEndAt(event.target.value)
+                        }
+                        className="input-style pr-11"
+                      />
+                    </div>
+                  </FieldGroup>
+                </div>
+              </CourseSection>
+            </section>
+          </div>
+        </form>
       </div>
     </main>
   );
 }
 
-function Card({
+function CourseSection({
+  icon,
+  title,
+  description,
   children,
 }: {
+  icon: React.ReactNode;
+  title: string;
+  description: string;
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-[#eee3d3] bg-white p-6 shadow-sm">
+    <section className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6 lg:p-7">
+      <div className="mb-6 flex items-start gap-3">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+          {icon}
+        </span>
+
+        <div>
+          <h2 className="text-lg font-bold sm:text-xl">
+            {title}
+          </h2>
+
+          <p className="mt-1 text-sm leading-6 text-[#7c8898]">
+            {description}
+          </p>
+        </div>
+      </div>
+
       {children}
-    </div>
+    </section>
   );
 }
 
-function Field({
+function FieldGroup({
   label,
   required = false,
   children,
@@ -544,51 +756,21 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <label className="block">
-      <span className="mb-2 block text-sm font-bold">
+    <div>
+      <label className="mb-2 block text-sm font-bold">
         {label}
 
         {required && (
-          <span className="mr-1 text-red-500">
-            *
-          </span>
+          <span className="mr-1 text-red-500">*</span>
         )}
-      </span>
+      </label>
 
       {children}
-    </label>
-  );
-}
-
-function SectionTitle({
-  icon,
-  title,
-  subtitle,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  subtitle: string;
-}) {
-  return (
-    <div className="flex items-start gap-3">
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
-        {icon}
-      </span>
-
-      <div>
-        <h2 className="text-xl font-bold">
-          {title}
-        </h2>
-
-        <p className="mt-1 text-sm text-[#7c8898]">
-          {subtitle}
-        </p>
-      </div>
     </div>
   );
 }
 
-function ToggleRow({
+function CheckboxRow({
   title,
   description,
   checked,
@@ -597,33 +779,70 @@ function ToggleRow({
   title: string;
   description: string;
   checked: boolean;
-  onChange: (checked: boolean) => void;
+  onChange: (value: boolean) => void;
 }) {
   return (
-    <label className="flex cursor-pointer items-center justify-between gap-5">
-      <div>
-        <div className="font-bold">
+    <label className="flex cursor-pointer items-start gap-3">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(event) =>
+          onChange(event.target.checked)
+        }
+        className="mt-1 h-4 w-4 accent-[#102f4c]"
+      />
+
+      <span>
+        <span className="block text-sm font-bold">
           {title}
-        </div>
+        </span>
 
-        <p className="mt-1 text-sm text-[#7c8898]">
+        <span className="mt-1 block text-xs leading-5 text-[#8a96a5]">
           {description}
-        </p>
-      </div>
+        </span>
+      </span>
+    </label>
+  );
+}
 
-      <button
-        type="button"
-        onClick={() => onChange(!checked)}
-        className={`relative h-7 w-12 shrink-0 rounded-full transition ${
-          checked ? "bg-[#b88739]" : "bg-[#d8d4ce]"
-        }`}
-      >
+function TrainingOption({
+  title,
+  description,
+  selected,
+  onClick,
+}: {
+  title: string;
+  description: string;
+  selected: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`rounded-2xl border p-4 text-right transition ${
+        selected
+          ? "border-[#b88739] bg-[#fffaf2]"
+          : "border-[#eee3d3] bg-[#faf8f4]"
+      }`}
+    >
+      <div className="flex items-center gap-2">
         <span
-          className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${
-            checked ? "right-6" : "right-1"
+          className={`h-4 w-4 rounded-full border-4 ${
+            selected
+              ? "border-[#b88739]"
+              : "border-[#c9c0b5]"
           }`}
         />
-      </button>
-    </label>
+
+        <span className="font-bold">
+          {title}
+        </span>
+      </div>
+
+      <p className="mt-2 text-xs leading-6 text-[#7c8898]">
+        {description}
+      </p>
+    </button>
   );
 }
