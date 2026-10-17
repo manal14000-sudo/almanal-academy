@@ -1,114 +1,1178 @@
--- =========================================================
--- إرسال طلب تسجيل + إيصال سداد بصورة آمنة
--- =========================================================
+"use client";
 
-create or replace function public.submit_course_payment(
-  p_course_id uuid,
-  p_package_id uuid,
-  p_receipt_file_path text,
-  p_receipt_file_name text,
-  p_payment_date date default null
-)
-returns uuid
-language plpgsql
-security definer
-set search_path = public
-as $$
-declare
-  v_user_id uuid;
-  v_registration_id uuid;
-  v_price numeric(10,2);
-  v_course_exists boolean;
-begin
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import {
+  ArrowRight,
+  BadgeCheck,
+  Banknote,
+  Check,
+  CheckCircle2,
+  Clipboard,
+  Clock3,
+  Copy,
+  CreditCard,
+  FileText,
+  GraduationCap,
+  Loader2,
+  Mail,
+  MessageCircle,
+  PackageCheck,
+  ReceiptText,
+  ShieldCheck,
+  Upload,
+  WalletCards,
+} from "lucide-react";
 
-  v_user_id := auth.uid();
+type Course = {
+  id: string;
+  title: string;
+  short_description: string | null;
+  training_type: string;
+  registration_open: boolean;
+  certificate_enabled: boolean;
+  contact_whatsapp: string | null;
+  contact_email: string | null;
+};
 
-  if v_user_id is null then
-    raise exception 'يجب تسجيل الدخول أولاً';
-  end if;
+type CoursePackage = {
+  id: string;
+  course_id: string;
+  name: string;
+  description: string | null;
+  price: number;
+  includes_certificate: boolean;
+  includes_materials: boolean;
+  includes_recordings: boolean;
+  recordings_access_days: number | null;
+  materials_download_allowed: boolean;
+  is_active: boolean;
+};
 
-  select exists (
-    select 1
-    from public.courses
-    where id = p_course_id
-      and status = 'published'
-      and is_visible = true
-      and registration_open = true
-  )
-  into v_course_exists;
+type AcademySettings = {
+  academy_name: string | null;
+  whatsapp_number: string | null;
+  contact_email: string | null;
+  bank_account_id: string | null;
+  payment_instructions: string | null;
+};
 
-  if not v_course_exists then
-    raise exception 'الدورة غير متاحة للتسجيل حالياً';
-  end if;
+type BankAccount = {
+  id: string;
+  account_name: string;
+  bank_name: string;
+  beneficiary_name: string;
+  iban: string;
+  account_number: string | null;
+  qr_code_url: string | null;
+};
 
-  select price
-  into v_price
-  from public.course_packages
-  where id = p_package_id
-    and course_id = p_course_id
-    and is_active = true;
+function getAccessToken() {
+  if (typeof window === "undefined") return null;
 
-  if v_price is null then
-    raise exception 'الباقة غير صحيحة أو غير متاحة';
-  end if;
-
-  if exists (
-    select 1
-    from public.course_registrations
-    where course_id = p_course_id
-      and trainee_id = v_user_id
-      and registration_status not in ('rejected', 'cancelled')
-  ) then
-    raise exception 'لديك طلب تسجيل سابق لهذه الدورة';
-  end if;
-
-  insert into public.course_registrations (
-    course_id,
-    trainee_id,
-    package_id,
-    registration_status,
-    payment_status,
-    amount_due
-  )
-  values (
-    p_course_id,
-    v_user_id,
-    p_package_id,
-    'payment_uploaded',
-    'receipt_uploaded',
-    v_price
-  )
-  returning id into v_registration_id;
-
-  insert into public.payment_receipts (
-    registration_id,
-    trainee_id,
-    amount,
-    receipt_file_path,
-    receipt_file_name,
-    payment_date,
-    status
-  )
-  values (
-    v_registration_id,
-    v_user_id,
-    v_price,
-    p_receipt_file_path,
-    p_receipt_file_name,
-    p_payment_date,
-    'uploaded'
+  return (
+    localStorage.getItem("academy_access_token") ||
+    sessionStorage.getItem("academy_access_token")
   );
+}
 
-  return v_registration_id;
+function storagePathEncode(path: string) {
+  return path
+    .split("/")
+    .map((part) => encodeURIComponent(part))
+    .join("/");
+}
 
-end;
-$$;
+export default function CourseRegistrationPage() {
+  const params = useParams();
+  const router = useRouter();
 
-grant execute on function public.submit_course_payment(
-  uuid,
-  uuid,
+  const rawId = Array.isArray(params?.id)
+    ? params.id[0]
+    : params?.id;
+
+  const courseId = String(rawId || "");
+
+  const [course, setCourse] = useState<Course | null>(null);
+  const [packages, setPackages] = useState<CoursePackage[]>([]);
+  const [selectedPackageId, setSelectedPackageId] =
+    useState<string>("");
+
+  const [settings, setSettings] =
+    useState<AcademySettings | null>(null);
+
+  const [bankAccount, setBankAccount] =
+    useState<BankAccount | null>(null);
+
+  const [receiptFile, setReceiptFile] =
+    useState<File | null>(null);
+
+  const [paymentDate, setPaymentDate] =
+    useState("");
+
+  const [loading, setLoading] =
+    useState(true);
+
+  const [submitting, setSubmitting] =
+    useState(false);
+
+  const [error, setError] =
+    useState("");
+
+  const [success, setSuccess] =
+    useState("");
+
+  const [copied, setCopied] =
+    useState(false);
+
+  const selectedPackage = useMemo(() => {
+    return (
+      packages.find(
+        (item) => item.id === selectedPackageId
+      ) || null
+    );
+  }, [packages, selectedPackageId]);
+
+  useEffect(() => {
+    if (!courseId) return;
+
+    loadPage();
+  }, [courseId]);
+
+  async function loadPage() {
+    setLoading(true);
+    setError("");
+
+    const supabaseUrl =
+      process.env.NEXT_PUBLIC_SUPABASE_URL;
+
+    const supabaseKey =
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+    const accessToken = getAccessToken();
+
+    if (!supabaseUrl || !supabaseKey) {
+      setError("إعدادات Supabase غير مكتملة.");
+      setLoading(false);
+      return;
+    }
+
+    if (!accessToken) {
+      setError(
+        "يجب تسجيل الدخول أولًا قبل التسجيل في الدورة."
+      );
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const courseResponse = await fetch(
+        `${supabaseUrl}/rest/v1/courses?id=eq.${encodeURIComponent(
+          courseId
+        )}&status=eq.published&is_visible=eq.true&select=id,title,short_description,training_type,registration_open,certificate_enabled,contact_whatsapp,contact_email`,
+        {
+          headers: {
+            apikey: supabaseKey,
+            Authorization: `Bearer ${accessToken}`,
+          },
+          cache: "no-store",
+        }
+      );
+
+      if (!courseResponse.ok) {
+        throw new Error(
+          "تعذر تحميل بيانات الدورة."
+        );
+      }
+
+      const courseData: Course[] =
+        await courseResponse.json();
+
+      if (!courseData.length) {
+        throw new Error(
+          "الدورة غير موجودة أو غير متاحة للتسجيل."
+        );
+      }
+
+      const currentCourse = courseData[0];
+
+      if (!currentCourse.registration_open) {
+        throw new Error(
+          "التسجيل في هذه الدورة مغلق حاليًا."
+        );
+      }
+
+      setCourse(currentCourse);
+
+      const packagesResponse = await fetch(
+        `${supabaseUrl}/rest/v1/course_packages?course_id=eq.${encodeURIComponent(
+          courseId
+        )}&is_active=eq.true&select=*&order=sort_order.asc`,
+        {
+          headers: {
+            apikey: supabaseKey,
+            Authorization: `Bearer ${accessToken}`,
+          },
+          cache: "no-store",
+        }
+      );
+
+      if (!packagesResponse.ok) {
+        throw new Error(
+          "تعذر تحميل باقات الدورة."
+        );
+      }
+
+      const packagesData: CoursePackage[] =
+        await packagesResponse.json();
+
+      setPackages(packagesData);
+
+      if (packagesData.length > 0) {
+        setSelectedPackageId(packagesData[0].id);
+      }
+
+      const settingsResponse = await fetch(
+        `${supabaseUrl}/rest/v1/academy_settings?select=academy_name,whatsapp_number,contact_email,bank_account_id,payment_instructions&limit=1`,
+        {
+          headers: {
+            apikey: supabaseKey,
+            Authorization: `Bearer ${accessToken}`,
+          },
+          cache: "no-store",
+        }
+      );
+
+      if (settingsResponse.ok) {
+        const settingsData: AcademySettings[] =
+          await settingsResponse.json();
+
+        if (settingsData.length > 0) {
+          const currentSettings = settingsData[0];
+
+          setSettings(currentSettings);
+
+          if (currentSettings.bank_account_id) {
+            const bankResponse = await fetch(
+              `${supabaseUrl}/rest/v1/bank_accounts?id=eq.${encodeURIComponent(
+                currentSettings.bank_account_id
+              )}&select=id,account_name,bank_name,beneficiary_name,iban,account_number,qr_code_url&limit=1`,
+              {
+                headers: {
+                  apikey: supabaseKey,
+                  Authorization: `Bearer ${accessToken}`,
+                },
+                cache: "no-store",
+              }
+            );
+
+            if (bankResponse.ok) {
+              const bankData: BankAccount[] =
+                await bankResponse.json();
+
+              if (bankData.length > 0) {
+                setBankAccount(bankData[0]);
+              }
+            }
+          }
+        }
+      }
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "حدث خطأ أثناء تحميل الصفحة."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function copyIban() {
+    if (!bankAccount?.iban) return;
+
+    try {
+      await navigator.clipboard.writeText(
+        bankAccount.iban
+      );
+
+      setCopied(true);
+
+      window.setTimeout(() => {
+        setCopied(false);
+      }, 1800);
+    } catch {
+      setError(
+        "تعذر نسخ الآيبان. يمكنك نسخه يدويًا."
+      );
+    }
+  }
+
+  function handleReceiptFile(
+    event: React.ChangeEvent<HTMLInputElement>
+  ) {
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "application/pdf",
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      setError(
+        "الإيصال يجب أن يكون JPG أو PNG أو PDF."
+      );
+      setReceiptFile(null);
+      return;
+    }
+
+    const maxSize =
+      10 * 1024 * 1024;
+
+    if (file.size > maxSize) {
+      setError(
+        "حجم الإيصال يجب ألا يتجاوز 10 MB."
+      );
+      setReceiptFile(null);
+      return;
+    }
+
+    setReceiptFile(file);
+    setError("");
+  }
+
+  async function handleSubmit() {
+    setError("");
+    setSuccess("");
+
+    if (!selectedPackage) {
+      setError(
+        "يرجى اختيار باقة قبل إرسال طلب التسجيل."
+      );
+      return;
+    }
+
+    if (!receiptFile) {
+      setError(
+        "يرجى رفع إيصال السداد أولًا."
+      );
+      return;
+    }
+
+    const supabaseUrl =
+      process.env.NEXT_PUBLIC_SUPABASE_URL;
+
+    const supabaseKey =
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+    const accessToken = getAccessToken();
+
+    if (
+      !supabaseUrl ||
+      !supabaseKey ||
+      !accessToken
+    ) {
+      setError(
+        "انتهت جلسة تسجيل الدخول. يرجى تسجيل الدخول من جديد."
+      );
+      return;
+    }
+
+    setSubmitting(true);
+
+    let uploadedPath = "";
+
+    try {
+      const userResponse = await fetch(
+        `${supabaseUrl}/auth/v1/user`,
+        {
+          headers: {
+            apikey: supabaseKey,
+            Authorization: `Bearer ${accessToken}`,
+          },
+        }
+      );
+
+      if (!userResponse.ok) {
+        throw new Error(
+          "تعذر التحقق من حسابك. يرجى تسجيل الدخول مرة أخرى."
+        );
+      }
+
+      const user = await userResponse.json();
+
+      const extension =
+        receiptFile.name.split(".").pop() || "file";
+
+      const safeFileName =
+        `receipt-${Date.now()}.${extension}`;
+
+      uploadedPath =
+        `${user.id}/${courseId}/${safeFileName}`;
+
+      const storageResponse = await fetch(
+        `${supabaseUrl}/storage/v1/object/payment-receipts/${storagePathEncode(
+          uploadedPath
+        )}`,
+        {
+          method: "POST",
+          headers: {
+            apikey: supabaseKey,
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type": receiptFile.type,
+            "x-upsert": "false",
+          },
+          body: receiptFile,
+        }
+      );
+
+      if (!storageResponse.ok) {
+        let storageMessage =
+          "تعذر رفع إيصال السداد.";
+
+        try {
+          const storageError =
+            await storageResponse.json();
+
+          if (storageError?.message) {
+            storageMessage =
+              storageError.message;
+          }
+        } catch {}
+
+        throw new Error(storageMessage);
+      }
+
+      const rpcResponse = await fetch(
+        `${supabaseUrl}/rest/v1/rpc/submit_course_payment`,
+        {
+          method: "POST",
+          headers: {
+            apikey: supabaseKey,
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            p_course_id: courseId,
+            p_package_id: selectedPackage.id,
+            p_receipt_file_path: uploadedPath,
+            p_receipt_file_name:
+              receiptFile.name,
+            p_payment_date:
+              paymentDate || null,
+          }),
+        }
+      );
+
+      if (!rpcResponse.ok) {
+        let rpcMessage =
+          "تعذر إرسال طلب التسجيل.";
+
+        try {
+          const rpcError =
+            await rpcResponse.json();
+
+          if (rpcError?.message) {
+            rpcMessage = rpcError.message;
+          }
+        } catch {}
+
+        if (uploadedPath) {
+          try {
+            await fetch(
+              `${supabaseUrl}/storage/v1/object/payment-receipts/${storagePathEncode(
+                uploadedPath
+              )}`,
+              {
+                method: "DELETE",
+                headers: {
+                  apikey: supabaseKey,
+                  Authorization: `Bearer ${accessToken}`,
+                },
+              }
+            );
+          } catch {}
+        }
+
+        throw new Error(rpcMessage);
+      }
+
+      setSuccess(
+        "تم رفع الإيصال وإرسال طلب التسجيل بنجاح. طلبك الآن بانتظار مراجعة واعتماد السداد."
+      );
+
+      setReceiptFile(null);
+
+      window.setTimeout(() => {
+        router.push("/");
+      }, 2500);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "حدث خطأ أثناء إرسال الطلب."
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  const whatsappNumber =
+    course?.contact_whatsapp ||
+    settings?.whatsapp_number ||
+    "";
+
+  const contactEmail =
+    course?.contact_email ||
+    settings?.contact_email ||
+    "";
+
+  const whatsappUrl = whatsappNumber
+    ? `https://wa.me/${whatsappNumber.replace(
+        /\D/g,
+        ""
+      )}?text=${encodeURIComponent(
+        `السلام عليكم، لدي استفسار بخصوص دورة ${
+          course?.title || ""
+        }`
+      )}`
+    : "";
+
+  const emailUrl = contactEmail
+    ? `mailto:${contactEmail}?subject=${encodeURIComponent(
+        `استفسار بخصوص دورة ${
+          course?.title || ""
+        }`
+      )}`
+    : "";
+
+  if (loading) {
+    return (
+      <main
+        dir="rtl"
+        className="flex min-h-screen items-center justify-center bg-[#f8f5ef]"
+      >
+        <div className="text-center text-[#102f4c]">
+          <Loader2
+            size={34}
+            className="mx-auto animate-spin text-[#b88739]"
+          />
+
+          <p className="mt-4 font-bold">
+            جاري تحميل بيانات الدورة...
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  if (!course) {
+    return (
+      <main
+        dir="rtl"
+        className="min-h-screen bg-[#f8f5ef] px-4 py-12"
+      >
+        <div className="mx-auto max-w-xl rounded-3xl border border-[#eee3d3] bg-white p-7 text-center shadow-sm">
+          <GraduationCap
+            size={42}
+            className="mx-auto text-[#b88739]"
+          />
+
+          <h1 className="mt-5 text-2xl font-bold text-[#102f4c]">
+            تعذر فتح التسجيل
+          </h1>
+
+          <p className="mt-3 leading-7 text-[#758397]">
+            {error ||
+              "الدورة غير متاحة للتسجيل حاليًا."}
+          </p>
+
+          {!getAccessToken() && (
+            <Link
+              href="/login"
+              className="mt-6 inline-flex rounded-xl bg-[#102f4c] px-5 py-3 font-bold text-white"
+            >
+              تسجيل الدخول
+            </Link>
+          )}
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <main
+      dir="rtl"
+      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+    >
+      <div className="mx-auto max-w-[1350px] px-4 py-6 sm:px-6 lg:px-10">
+        <div className="mb-7">
+          <Link
+            href="/"
+            className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+          >
+            <ArrowRight size={16} />
+            العودة
+          </Link>
+
+          <p className="text-sm font-bold text-[#b88739]">
+            التسجيل في البرنامج
+          </p>
+
+          <h1 className="mt-2 text-2xl font-bold sm:text-3xl lg:text-4xl">
+            {course.title}
+          </h1>
+
+          {course.short_description && (
+            <p className="mt-3 max-w-3xl text-sm leading-7 text-[#758397] sm:text-base">
+              {course.short_description}
+            </p>
+          )}
+        </div>
+
+        {error && (
+          <div className="mb-6 rounded-2xl border border-[#f2cccc] bg-[#fdecec] px-5 py-4 text-sm font-bold text-[#b94a4a]">
+            {error}
+          </div>
+        )}
+
+        {success && (
+          <div className="mb-6 flex items-start gap-3 rounded-2xl border border-[#cfe7d7] bg-[#eaf6ef] px-5 py-4 text-sm font-bold leading-7 text-[#3d875f]">
+            <CheckCircle2
+              size={20}
+              className="mt-1 shrink-0"
+            />
+
+            {success}
+          </div>
+        )}
+
+        <div className="grid gap-6 xl:grid-cols-[1fr_390px]">
+          <section className="space-y-6">
+            {/* الباقات */}
+            <Card
+              icon={<PackageCheck size={21} />}
+              title="اختاري الباقة"
+              subtitle="اختاري الباقة المناسبة لك قبل السداد"
+            >
+              {packages.length === 0 ? (
+                <div className="rounded-xl bg-[#fff4df] p-4 text-sm font-bold text-[#ad772c]">
+                  لم تتم إضافة باقات لهذه الدورة بعد.
+                </div>
+              ) : (
+                <div className="grid gap-4 md:grid-cols-2">
+                  {packages.map((item) => {
+                    const selected =
+                      selectedPackageId === item.id;
+
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() =>
+                          setSelectedPackageId(item.id)
+                        }
+                        className={`rounded-2xl border p-5 text-right transition ${
+                          selected
+                            ? "border-[#b88739] bg-[#fffaf2] shadow-sm"
+                            : "border-[#eee3d3] bg-white hover:border-[#c9aa78]"
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <h3 className="text-lg font-bold">
+                              {item.name}
+                            </h3>
+
+                            {item.description && (
+                              <p className="mt-2 text-sm leading-6 text-[#758397]">
+                                {item.description}
+                              </p>
+                            )}
+                          </div>
+
+                          <span
+                            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${
+                              selected
+                                ? "border-[#b88739] bg-[#b88739] text-white"
+                                : "border-[#d6cfc5]"
+                            }`}
+                          >
+                            {selected && (
+                              <Check size={14} />
+                            )}
+                          </span>
+                        </div>
+
+                        <div className="mt-5 text-2xl font-bold text-[#102f4c]">
+                          {Number(item.price) === 0
+                            ? "مجانية"
+                            : `${Number(
+                                item.price
+                              ).toLocaleString()} ر.س`}
+                        </div>
+
+                        <div className="mt-4 space-y-2 text-sm text-[#657487]">
+                          {item.includes_certificate && (
+                            <Benefit text="تشمل الشهادة" />
+                          )}
+
+                          {item.includes_materials && (
+                            <Benefit text="تشمل الحقيبة التدريبية" />
+                          )}
+
+                          {item.includes_recordings && (
+                            <Benefit
+                              text={
+                                item.recordings_access_days
+                                  ? `تشمل التسجيلات لمدة ${item.recordings_access_days} يوم`
+                                  : "تشمل تسجيلات الدورة"
+                              }
+                            />
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </Card>
+
+            {/* التحويل */}
+            <Card
+              icon={<Banknote size={21} />}
+              title="بيانات التحويل البنكي"
+              subtitle="حوّلي قيمة الباقة ثم ارفعي الإيصال"
+            >
+              {bankAccount ? (
+                <div className="space-y-4">
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <Info
+                      label="البنك"
+                      value={bankAccount.bank_name}
+                    />
+
+                    <Info
+                      label="اسم المستفيد"
+                      value={bankAccount.beneficiary_name}
+                    />
+                  </div>
+
+                  <div className="rounded-2xl border border-[#eadfce] bg-[#fffaf2] p-5">
+                    <p className="text-xs text-[#7c8898]">
+                      رقم الآيبان
+                    </p>
+
+                    <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                      <p
+                        dir="ltr"
+                        className="break-all text-lg font-bold"
+                      >
+                        {bankAccount.iban}
+                      </p>
+
+                      <button
+                        type="button"
+                        onClick={copyIban}
+                        className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#b88739] px-4 py-2.5 text-sm font-bold text-[#9d6d2a]"
+                      >
+                        {copied ? (
+                          <>
+                            <Check size={16} />
+                            تم النسخ
+                          </>
+                        ) : (
+                          <>
+                            <Copy size={16} />
+                            نسخ الآيبان
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  {bankAccount.account_number && (
+                    <Info
+                      label="رقم الحساب"
+                      value={bankAccount.account_number}
+                    />
+                  )}
+
+                  {bankAccount.qr_code_url && (
+                    <div className="rounded-2xl bg-[#faf8f4] p-5 text-center">
+                      <p className="mb-4 text-sm font-bold">
+                        باركود التحويل
+                      </p>
+
+                      <img
+                        src={bankAccount.qr_code_url}
+                        alt="باركود التحويل"
+                        className="mx-auto max-h-56 rounded-xl object-contain"
+                      />
+                    </div>
+                  )}
+
+                  {settings?.payment_instructions && (
+                    <div className="rounded-xl bg-[#faf8f4] p-4 text-sm leading-7 text-[#657487]">
+                      {settings.payment_instructions}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="rounded-xl bg-[#fff4df] p-4 text-sm font-bold leading-7 text-[#ad772c]">
+                  لم تتم إضافة بيانات الحساب البنكي إلى
+                  إعدادات الأكاديمية حتى الآن.
+                </div>
+              )}
+            </Card>
+
+            {/* الإيصال */}
+            <Card
+              icon={<ReceiptText size={21} />}
+              title="رفع إيصال السداد"
+              subtitle="بعد التحويل ارفعي صورة الإيصال أو ملف PDF"
+            >
+              <div className="grid gap-5 md:grid-cols-2">
+                <div>
+                  <label className="mb-2 block text-sm font-bold">
+                    إيصال السداد *
+                  </label>
+
+                  <label className="flex min-h-44 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#ddccb5] bg-[#fcfaf6] p-5 text-center">
+                    <Upload
+                      size={32}
+                      className="text-[#b88739]"
+                    />
+
+                    <p className="mt-3 font-bold">
+                      اختيار الإيصال
+                    </p>
+
+                    <p className="mt-1 text-xs text-[#8a96a5]">
+                      JPG أو PNG أو PDF — بحد أقصى 10 MB
+                    </p>
+
+                    {receiptFile && (
+                      <div className="mt-4 flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-xs font-bold">
+                        <FileText size={15} />
+                        {receiptFile.name}
+                      </div>
+                    )}
+
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,application/pdf"
+                      onChange={handleReceiptFile}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+
+                <div>
+                  <label className="mb-2 block text-sm font-bold">
+                    تاريخ التحويل
+                  </label>
+
+                  <input
+                    type="date"
+                    value={paymentDate}
+                    onChange={(event) =>
+                      setPaymentDate(
+                        event.target.value
+                      )
+                    }
+                    className="input-style"
+                  />
+
+                  <div className="mt-4 rounded-xl bg-[#faf8f4] p-4">
+                    <p className="text-xs text-[#7c8898]">
+                      حالة الطلب بعد الإرسال
+                    </p>
+
+                    <div className="mt-2 flex items-center gap-2 font-bold text-[#ad772c]">
+                      <Clock3 size={17} />
+                      بانتظار اعتماد السداد
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </Card>
+
+            {/* تأكيد */}
+            <div className="rounded-2xl border border-[#eadfce] bg-white p-5 shadow-sm sm:p-6">
+              <div className="flex items-start gap-3">
+                <ShieldCheck
+                  size={22}
+                  className="mt-1 shrink-0 text-[#b88739]"
+                />
+
+                <div>
+                  <h3 className="font-bold">
+                    ماذا يحدث بعد إرسال الطلب؟
+                  </h3>
+
+                  <p className="mt-2 text-sm leading-7 text-[#657487]">
+                    سيتم إرسال طلب التسجيل وإيصال السداد
+                    إلى إدارة الأكاديمية للمراجعة. وبعد
+                    اعتماد السداد سيتم تفعيل البرنامج
+                    والمحتوى الذي تشمله باقتك.
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                disabled={
+                  submitting ||
+                  !selectedPackage ||
+                  !receiptFile
+                }
+                onClick={handleSubmit}
+                className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-5 py-4 font-bold text-white transition hover:bg-[#173e61] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {submitting ? (
+                  <>
+                    <Loader2
+                      size={19}
+                      className="animate-spin"
+                    />
+                    جاري إرسال الطلب...
+                  </>
+                ) : (
+                  <>
+                    <CreditCard size={19} />
+                    لقد سددت — إرسال الطلب
+                  </>
+                )}
+              </button>
+            </div>
+          </section>
+
+          {/* الجانب */}
+          <aside className="space-y-6">
+            <div className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6 xl:sticky xl:top-6">
+              <div className="flex items-center gap-3">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+                  <WalletCards size={23} />
+                </div>
+
+                <div>
+                  <p className="text-xs text-[#7c8898]">
+                    ملخص التسجيل
+                  </p>
+
+                  <p className="mt-1 font-bold">
+                    {course.title}
+                  </p>
+                </div>
+              </div>
+
+              {selectedPackage ? (
+                <div className="mt-6 space-y-4">
+                  <SummaryRow
+                    label="الباقة"
+                    value={selectedPackage.name}
+                  />
+
+                  <SummaryRow
+                    label="السعر"
+                    value={
+                      Number(selectedPackage.price) === 0
+                        ? "مجانية"
+                        : `${Number(
+                            selectedPackage.price
+                          ).toLocaleString()} ر.س`
+                    }
+                  />
+
+                  <SummaryRow
+                    label="الحقيبة"
+                    value={
+                      selectedPackage.includes_materials
+                        ? "مشمولة"
+                        : "غير مشمولة"
+                    }
+                  />
+
+                  <SummaryRow
+                    label="التسجيلات"
+                    value={
+                      selectedPackage.includes_recordings
+                        ? "مشمولة"
+                        : "غير مشمولة"
+                    }
+                  />
+
+                  <SummaryRow
+                    label="الشهادة"
+                    value={
+                      selectedPackage.includes_certificate
+                        ? "مشمولة"
+                        : "غير مشمولة"
+                    }
+                  />
+                </div>
+              ) : (
+                <p className="mt-5 text-sm text-[#7c8898]">
+                  اختاري إحدى الباقات لعرض الملخص.
+                </p>
+              )}
+            </div>
+
+            {(whatsappUrl || emailUrl) && (
+              <div className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
+                <h3 className="font-bold">
+                  تحتاجين مساعدة؟
+                </h3>
+
+                <p className="mt-2 text-sm leading-7 text-[#7c8898]">
+                  يمكنك التواصل معنا بخصوص التسجيل أو
+                  السداد.
+                </p>
+
+                <div className="mt-4 space-y-3">
+                  {whatsappUrl && (
+                    <a
+                      href={whatsappUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#eaf6ef] px-4 py-3 font-bold text-[#3d875f]"
+                    >
+                      <MessageCircle size={18} />
+                      تواصل عبر واتساب
+                    </a>
+                  )}
+
+                  {emailUrl && (
+                    <a
+                      href={emailUrl}
+                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#ded5c7] px-4 py-3 font-bold"
+                    >
+                      <Mail size={18} />
+                      تواصل عبر البريد
+                    </a>
+                  )}
+                </div>
+              </div>
+            )}
+
+            <div className="rounded-2xl border border-[#eadfce] bg-[#fffaf2] p-5">
+              <div className="flex items-start gap-3">
+                <BadgeCheck
+                  size={20}
+                  className="mt-1 shrink-0 text-[#b88739]"
+                />
+
+                <div>
+                  <h3 className="font-bold">
+                    تسجيل آمن
+                  </h3>
+
+                  <p className="mt-2 text-sm leading-7 text-[#657487]">
+                    لا يتم تفعيل الدورة المدفوعة إلا بعد
+                    مراجعة واعتماد إيصال السداد من إدارة
+                    الأكاديمية.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+function Card({
+  icon,
+  title,
+  subtitle,
+  children,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  subtitle: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
+      <div className="mb-6 flex items-start gap-3">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+          {icon}
+        </div>
+
+        <div>
+          <h2 className="text-lg font-bold sm:text-xl">
+            {title}
+          </h2>
+
+          <p className="mt-1 text-sm leading-6 text-[#7c8898]">
+            {subtitle}
+          </p>
+        </div>
+      </div>
+
+      {children}
+    </section>
+  );
+}
+
+function Benefit({
   text,
-  text,
-  date
-)
-to authenticated;
+}: {
+  text: string;
+}) {
+  return (
+    <div className="flex items-center gap-2">
+      <CheckCircle2
+        size={15}
+        className="shrink-0 text-[#3d875f]"
+      />
+      {text}
+    </div>
+  );
+}
+
+function Info({
+  label,
+  value,
+}: {
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="rounded-xl bg-[#faf8f4] p-4">
+      <p className="text-xs text-[#7c8898]">
+        {label}
+      </p>
+
+      <p className="mt-2 break-all font-bold">
+        {value}
+      </p>
+    </div>
+  );
+}
+
+function SummaryRow({
+  label,
+  value,
+}: {
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="flex items-start justify-between gap-4 border-b border-[#f0ebe3] pb-3 last:border-0 last:pb-0">
+      <span className="text-sm text-[#7c8898]">
+        {label}
+      </span>
+
+      <span className="text-left text-sm font-bold">
+        {value}
+      </span>
+    </div>
+  );
+}
