@@ -162,8 +162,19 @@ const menuItems = [
   },
 ];
 
-function formatArabicDate(date: Date) {
-  return new Intl.DateTimeFormat("ar-SA-u-ca-gregory", {
+/* التاريخ الميلادي */
+function formatGregorianDate(date: Date) {
+  return new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(date);
+}
+
+/* التاريخ الهجري - تقويم أم القرى */
+function formatHijriDate(date: Date) {
+  return new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-latn", {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -172,16 +183,24 @@ function formatArabicDate(date: Date) {
 }
 
 export default function TrainerPage() {
-  const [currentDate, setCurrentDate] = useState("");
+  const [gregorianDate, setGregorianDate] = useState("");
+  const [hijriDate, setHijriDate] = useState("");
 
   useEffect(() => {
-    function updateDate() {
-      setCurrentDate(formatArabicDate(new Date()));
+    function updateDates() {
+      const now = new Date();
+
+      setGregorianDate(formatGregorianDate(now));
+      setHijriDate(formatHijriDate(now));
     }
 
-    updateDate();
+    updateDates();
 
-    const interval = window.setInterval(updateDate, 60 * 1000);
+    /*
+      يتم التحقق كل دقيقة حتى يتغير التاريخ تلقائيًا
+      إذا بقيت الصفحة مفتوحة عند منتصف الليل.
+    */
+    const interval = window.setInterval(updateDates, 60 * 1000);
 
     return () => {
       window.clearInterval(interval);
@@ -259,15 +278,33 @@ export default function TrainerPage() {
         {/* محتوى الصفحة */}
         <section className="min-w-0 flex-1">
           {/* الشريط العلوي */}
-          <header className="flex h-20 items-center justify-between border-b border-[#eadfce] bg-white px-6 lg:px-10">
+          <header className="flex min-h-24 items-center justify-between border-b border-[#eadfce] bg-white px-6 py-3 lg:px-10">
             <div>
-              <p className="text-sm text-[#718096]">
+              <p className="mb-1 text-sm text-[#718096]">
                 لوحة المدرب
               </p>
 
-              <h2 className="font-bold">
-                {currentDate || "جاري تحميل التاريخ..."}
-              </h2>
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-bold text-[#b88739]">
+                    الميلادي
+                  </span>
+
+                  <span className="font-bold">
+                    {gregorianDate || "جاري تحميل التاريخ..."}
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-bold text-[#b88739]">
+                    الهجري
+                  </span>
+
+                  <span className="text-sm font-bold text-[#53677b]">
+                    {hijriDate || "جاري تحميل التاريخ..."}
+                  </span>
+                </div>
+              </div>
             </div>
 
             <div className="flex items-center gap-3">
@@ -414,13 +451,11 @@ export default function TrainerPage() {
                     <div className="mb-5 flex gap-5 text-sm text-[#6d7a89]">
                       <span className="flex items-center gap-1.5">
                         <Users size={15} />
-
                         {course.trainees} متدرب
                       </span>
 
                       <span className="flex items-center gap-1.5">
                         <CalendarDays size={15} />
-
                         {course.hours} ساعة
                       </span>
                     </div>
