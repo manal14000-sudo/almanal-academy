@@ -1,4 +1,8 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useState } from "react";
+
 import {
   Bell,
   BookOpen,
@@ -158,9 +162,37 @@ const menuItems = [
   },
 ];
 
+function formatArabicDate(date: Date) {
+  return new Intl.DateTimeFormat("ar-SA-u-ca-gregory", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(date);
+}
+
 export default function TrainerPage() {
+  const [currentDate, setCurrentDate] = useState("");
+
+  useEffect(() => {
+    function updateDate() {
+      setCurrentDate(formatArabicDate(new Date()));
+    }
+
+    updateDate();
+
+    const interval = window.setInterval(updateDate, 60 * 1000);
+
+    return () => {
+      window.clearInterval(interval);
+    };
+  }, []);
+
   return (
-    <main dir="rtl" className="min-h-screen bg-[#f8f5ef] text-[#102f4c]">
+    <main
+      dir="rtl"
+      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+    >
       <div className="flex min-h-screen">
         {/* القائمة الجانبية */}
         <aside className="hidden w-72 shrink-0 border-l border-[#eadfce] bg-white lg:block">
@@ -173,7 +205,10 @@ export default function TrainerPage() {
                 </div>
 
                 <div>
-                  <h1 className="text-xl font-bold">أكاديمية المنال</h1>
+                  <h1 className="text-xl font-bold">
+                    أكاديمية المنال
+                  </h1>
+
                   <p className="text-xs text-[#a77936]">
                     للتدريب والتطوير
                   </p>
@@ -197,6 +232,7 @@ export default function TrainerPage() {
                     }`}
                   >
                     <Icon size={19} strokeWidth={1.8} />
+
                     <span>{item.label}</span>
                   </Link>
                 );
@@ -225,8 +261,13 @@ export default function TrainerPage() {
           {/* الشريط العلوي */}
           <header className="flex h-20 items-center justify-between border-b border-[#eadfce] bg-white px-6 lg:px-10">
             <div>
-              <p className="text-sm text-[#718096]">لوحة المدرب</p>
-              <h2 className="font-bold">الأحد، 27 سبتمبر 2026</h2>
+              <p className="text-sm text-[#718096]">
+                لوحة المدرب
+              </p>
+
+              <h2 className="font-bold">
+                {currentDate || "جاري تحميل التاريخ..."}
+              </h2>
             </div>
 
             <div className="flex items-center gap-3">
@@ -247,6 +288,7 @@ export default function TrainerPage() {
                   <div className="text-sm font-bold">
                     أ. منال النمري
                   </div>
+
                   <div className="text-xs text-[#758397]">
                     مدربة
                   </div>
@@ -334,6 +376,7 @@ export default function TrainerPage() {
                 className="flex items-center gap-2 rounded-xl border border-[#b88739] px-4 py-2 text-sm font-bold text-[#9c6a28] transition hover:bg-[#fffaf2]"
               >
                 عرض جميع الدورات
+
                 <ChevronLeft size={16} />
               </Link>
             </div>
@@ -371,17 +414,20 @@ export default function TrainerPage() {
                     <div className="mb-5 flex gap-5 text-sm text-[#6d7a89]">
                       <span className="flex items-center gap-1.5">
                         <Users size={15} />
+
                         {course.trainees} متدرب
                       </span>
 
                       <span className="flex items-center gap-1.5">
                         <CalendarDays size={15} />
+
                         {course.hours} ساعة
                       </span>
                     </div>
 
                     <div className="mb-2 flex justify-between text-xs">
                       <span>التقدم</span>
+
                       <span className="font-bold">
                         {course.progress}%
                       </span>
@@ -431,6 +477,7 @@ export default function TrainerPage() {
                   className="flex items-center gap-1 text-sm font-bold text-[#a8752e]"
                 >
                   عرض الكل
+
                   <ChevronLeft size={15} />
                 </Link>
               </div>
@@ -442,15 +489,19 @@ export default function TrainerPage() {
                       <th className="px-6 py-4 text-right">
                         المتدرب
                       </th>
+
                       <th className="px-6 py-4 text-right">
                         الدورة
                       </th>
+
                       <th className="px-6 py-4 text-right">
                         نوع التدريب
                       </th>
+
                       <th className="px-6 py-4 text-right">
                         الرسوم
                       </th>
+
                       <th className="px-6 py-4 text-right">
                         الحالة
                       </th>
