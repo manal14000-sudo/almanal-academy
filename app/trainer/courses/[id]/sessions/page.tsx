@@ -270,7 +270,8 @@ export default function CourseSessionsPage() {
     try {
       const headers = {
         apikey: supabaseKey,
-        Authorization: `Bearer ${accessToken}`,
+        Authorization:
+          `Bearer ${accessToken}`,
       };
 
       const [
@@ -452,7 +453,8 @@ export default function CourseSessionsPage() {
     const currentRules = rules
       .filter(
         (rule) =>
-          rule.session_id === session.id &&
+          rule.session_id ===
+            session.id &&
           rule.is_enabled
       )
       .map(
@@ -497,7 +499,8 @@ export default function CourseSessionsPage() {
   }
 
   async function saveNotificationRules(
-    sessionId: string
+    sessionId: string,
+    notificationsAreEnabled: boolean
   ) {
     const supabaseUrl =
       process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -510,11 +513,17 @@ export default function CourseSessionsPage() {
 
     const headers = {
       apikey: supabaseKey,
-      Authorization: `Bearer ${accessToken}`,
+      Authorization:
+        `Bearer ${accessToken}`,
       "Content-Type":
         "application/json",
     };
 
+    /*
+      أولًا:
+      نعطّل جميع قواعد التنبيه الخاصة باللقاء.
+      بهذه الطريقة لا يبقى أي تذكير قديم مفعّل.
+    */
     const disableResponse =
       await fetch(
         `${supabaseUrl}/rest/v1/session_notification_rules?session_id=eq.${encodeURIComponent(
@@ -535,6 +544,19 @@ export default function CourseSessionsPage() {
       );
     }
 
+    /*
+      إذا كان خيار تشغيل التنبيهات مغلقًا:
+      نتوقف هنا.
+      جميع القواعد أصبحت معطلة ولن نعيد تفعيل أي منها.
+    */
+    if (!notificationsAreEnabled) {
+      return;
+    }
+
+    /*
+      إذا كانت التنبيهات مفعلة:
+      نعيد تفعيل الأوقات التي اختيرت فقط.
+    */
     for (const minutes of selectedReminders) {
       const existingResponse =
         await fetch(
@@ -543,8 +565,10 @@ export default function CourseSessionsPage() {
           )}&minutes_before=eq.${minutes}&select=id`,
           {
             headers: {
-              apikey: supabaseKey,
-              Authorization: `Bearer ${accessToken}`,
+              apikey:
+                supabaseKey,
+              Authorization:
+                `Bearer ${accessToken}`,
             },
           }
         );
@@ -608,6 +632,7 @@ export default function CourseSessionsPage() {
       setError(
         "يرجى كتابة عنوان اللقاء."
       );
+
       return;
     }
 
@@ -615,6 +640,7 @@ export default function CourseSessionsPage() {
       setError(
         "يرجى تحديد تاريخ ووقت بداية اللقاء."
       );
+
       return;
     }
 
@@ -626,6 +652,18 @@ export default function CourseSessionsPage() {
       setError(
         "وقت نهاية اللقاء يجب أن يكون بعد وقت البداية."
       );
+
+      return;
+    }
+
+    if (
+      notificationsEnabled &&
+      selectedReminders.length === 0
+    ) {
+      setError(
+        "التنبيهات مفعلة. يرجى اختيار وقت تذكير واحد على الأقل أو إغلاق التنبيهات."
+      );
+
       return;
     }
 
@@ -646,6 +684,7 @@ export default function CourseSessionsPage() {
       setError(
         "انتهت جلسة تسجيل الدخول."
       );
+
       return;
     }
 
@@ -721,6 +760,7 @@ export default function CourseSessionsPage() {
             )}`,
             {
               method: "PATCH",
+
               headers: {
                 apikey:
                   supabaseKey,
@@ -813,14 +853,23 @@ export default function CourseSessionsPage() {
       }
 
       await saveNotificationRules(
-        finalSessionId
+        finalSessionId,
+        notificationsEnabled
       );
 
-      setSuccess(
-        editingId
-          ? "تم تحديث اللقاء بنجاح."
-          : "تم إنشاء اللقاء وإعداد التنبيهات بنجاح."
-      );
+      if (editingId) {
+        setSuccess(
+          notificationsEnabled
+            ? "تم تحديث اللقاء وإعداد التنبيهات بنجاح."
+            : "تم تحديث اللقاء وإيقاف جميع تنبيهاته بنجاح."
+        );
+      } else {
+        setSuccess(
+          notificationsEnabled
+            ? "تم إنشاء اللقاء وإعداد التنبيهات بنجاح."
+            : "تم إنشاء اللقاء بدون تنبيهات."
+        );
+      }
 
       resetForm();
       setShowForm(false);
@@ -1030,15 +1079,17 @@ export default function CourseSessionsPage() {
       className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
     >
       <div className="mx-auto max-w-[1450px] px-4 py-6 sm:px-6 lg:px-10">
-        {/* العنوان */}
         <div className="mb-7 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <Link
-              href="/trainer/courses"
+              href={`/trainer/courses/${courseId}`}
               className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
             >
-              <ArrowRight size={16} />
-              العودة إلى الدورات
+              <ArrowRight
+                size={16}
+              />
+
+              العودة إلى إدارة الدورة
             </Link>
 
             <p className="text-sm font-bold text-[#b88739]">
@@ -1063,7 +1114,9 @@ export default function CourseSessionsPage() {
               showForm
                 ? () => {
                     resetForm();
-                    setShowForm(false);
+                    setShowForm(
+                      false
+                    );
                   }
                 : openNewForm
             }
@@ -1097,7 +1150,6 @@ export default function CourseSessionsPage() {
           </div>
         )}
 
-        {/* نموذج اللقاء */}
         {showForm && (
           <section className="mb-8 rounded-3xl border border-[#e9ddcb] bg-white p-5 shadow-sm sm:p-7">
             <div className="mb-6 flex items-center justify-between gap-3">
@@ -1180,7 +1232,6 @@ export default function CourseSessionsPage() {
               />
             </div>
 
-            {/* التنبيهات */}
             <div className="mt-7 rounded-2xl bg-[#faf8f4] p-5">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
@@ -1205,7 +1256,7 @@ export default function CourseSessionsPage() {
                 />
               </div>
 
-              {notificationsEnabled && (
+              {notificationsEnabled ? (
                 <div className="mt-5 flex flex-wrap gap-3">
                   {reminderOptions.map(
                     (item) => {
@@ -1240,9 +1291,7 @@ export default function CourseSessionsPage() {
                           >
                             {active && (
                               <Check
-                                size={
-                                  12
-                                }
+                                size={12}
                               />
                             )}
                           </span>
@@ -1253,10 +1302,14 @@ export default function CourseSessionsPage() {
                     }
                   )}
                 </div>
+              ) : (
+                <div className="mt-5 rounded-xl border border-[#e7ded0] bg-white p-4 text-sm leading-7 text-[#6f7e8f]">
+                  التنبيهات متوقفة لهذا اللقاء،
+                  ولن يتم إرسال تذكيرات قبل موعده.
+                </div>
               )}
             </div>
 
-            {/* التسجيل */}
             <div className="mt-7 rounded-2xl border border-[#eee3d3] p-5">
               <div className="mb-5">
                 <h3 className="font-bold">
@@ -1350,7 +1403,10 @@ export default function CourseSessionsPage() {
                 </>
               ) : (
                 <>
-                  <Save size={18} />
+                  <Save
+                    size={18}
+                  />
+
                   {editingId
                     ? "حفظ التعديلات"
                     : "حفظ اللقاء"}
@@ -1360,7 +1416,6 @@ export default function CourseSessionsPage() {
           </section>
         )}
 
-        {/* اللقاءات */}
         {sortedSessions.length ===
         0 ? (
           <div className="rounded-3xl border border-dashed border-[#d9ccb9] bg-white px-6 py-16 text-center">
@@ -1473,6 +1528,16 @@ function SessionCard({
                 >
                   {status.label}
                 </span>
+
+                {session.notifications_enabled ? (
+                  <span className="rounded-full bg-[#eef4ff] px-3 py-1 text-xs font-bold text-[#37689d]">
+                    التنبيهات مفعلة
+                  </span>
+                ) : (
+                  <span className="rounded-full bg-[#f1f1f1] px-3 py-1 text-xs font-bold text-[#6d6d6d]">
+                    التنبيهات متوقفة
+                  </span>
+                )}
               </div>
 
               <h2 className="mt-3 text-lg font-bold sm:text-xl">
