@@ -1,5 +1,3 @@
-
-        <div className="mt-5 grid grid-cols-2 gap-3 text-xs text-[#657487]">
           <div className="flex items-center gap-2">
             <CalendarDays
               size={15}
