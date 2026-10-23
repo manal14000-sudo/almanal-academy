@@ -11,14 +11,97 @@ import {
   Mail,
 } from "lucide-react";
 
-export default function LoginPage() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
+type Profile = {
+  id: string;
+  role: "admin" | "trainee" | string | null;
+  membership_status:
+    | "pending"
+    | "approved"
+    | "rejected"
+    | "suspended"
+    | string
+    | null;
+  profile_completed: boolean | null;
+};
 
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+function clearAcademySession() {
+  if (typeof window === "undefined") {
+    return;
+  }
+
+  localStorage.removeItem(
+    "academy_access_token"
+  );
+
+  localStorage.removeItem(
+    "academy_refresh_token"
+  );
+
+  localStorage.removeItem(
+    "academy_user"
+  );
+
+  localStorage.removeItem(
+    "academy_remember_me"
+  );
+
+  sessionStorage.removeItem(
+    "academy_access_token"
+  );
+
+  sessionStorage.removeItem(
+    "academy_refresh_token"
+  );
+
+  sessionStorage.removeItem(
+    "academy_user"
+  );
+
+  sessionStorage.removeItem(
+    "academy_remember_me"
+  );
+}
+
+function membershipMessage(
+  status: string | null
+) {
+  if (status === "pending") {
+    return "عضويتك ما زالت بانتظار موافقة الإدارة.";
+  }
+
+  if (status === "rejected") {
+    return "تعذر تسجيل الدخول لأن طلب العضوية غير معتمد.";
+  }
+
+  if (status === "suspended") {
+    return "هذه العضوية موقوفة حاليًا. يرجى التواصل مع إدارة الأكاديمية.";
+  }
+
+  return "هذه العضوية غير متاحة للدخول حاليًا.";
+}
+
+export default function LoginPage() {
+  const [email, setEmail] =
+    useState("");
+
+  const [password, setPassword] =
+    useState("");
+
+  const [
+    showPassword,
+    setShowPassword,
+  ] = useState(false);
+
+  const [
+    rememberMe,
+    setRememberMe,
+  ] = useState(true);
+
+  const [loading, setLoading] =
+    useState(false);
+
+  const [error, setError] =
+    useState("");
 
   async function handleSubmit(
     event: FormEvent<HTMLFormElement>
@@ -28,102 +111,236 @@ export default function LoginPage() {
     setError("");
 
     if (!email.trim()) {
-      setError("فضلاً اكتبي البريد الإلكتروني.");
+      setError(
+        "فضلاً اكتبي البريد الإلكتروني."
+      );
+
       return;
     }
 
     if (!password) {
-      setError("فضلاً اكتبي كلمة المرور.");
+      setError(
+        "فضلاً اكتبي كلمة المرور."
+      );
+
       return;
     }
 
     const supabaseUrl =
-      process.env.NEXT_PUBLIC_SUPABASE_URL;
+      process.env
+        .NEXT_PUBLIC_SUPABASE_URL;
 
     const supabaseKey =
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+      process.env
+        .NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-    if (!supabaseUrl || !supabaseKey) {
-      setError("إعدادات Supabase غير مكتملة.");
+    if (
+      !supabaseUrl ||
+      !supabaseKey
+    ) {
+      setError(
+        "إعدادات Supabase غير مكتملة."
+      );
+
       return;
     }
 
     setLoading(true);
 
-    try {
-      const response = await fetch(
-        `${supabaseUrl}/auth/v1/token?grant_type=password`,
-        {
-          method: "POST",
-          headers: {
-            apikey: supabaseKey,
-            Authorization: `Bearer ${supabaseKey}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            email: email.trim().toLowerCase(),
-            password,
-          }),
-        }
-      );
+    /*
+      نمسح أي جلسة قديمة قبل تسجيل
+      الحساب الجديد حتى لا تختلط
+      جلسة المدربة مع المتدربة.
+    */
+    clearAcademySession();
 
-      const result = await response.json();
+    try {
+      /*
+        1 ـ تسجيل الدخول في Supabase
+      */
+      const response =
+        await fetch(
+          `${supabaseUrl}/auth/v1/token?grant_type=password`,
+          {
+            method: "POST",
+
+            headers: {
+              apikey:
+                supabaseKey,
+
+              Authorization:
+                `Bearer ${supabaseKey}`,
+
+              "Content-Type":
+                "application/json",
+            },
+
+            body:
+              JSON.stringify({
+                email:
+                  email
+                    .trim()
+                    .toLowerCase(),
+
+                password,
+              }),
+          }
+        );
+
+      const result =
+        await response.json();
 
       if (!response.ok) {
         let message =
           "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
 
         if (
-          typeof result?.msg === "string" &&
+          typeof result?.msg ===
+            "string" &&
           result.msg
         ) {
-          message = result.msg;
+          message =
+            result.msg;
         }
 
         if (
-          typeof result?.message === "string" &&
+          typeof result?.message ===
+            "string" &&
           result.message
         ) {
-          message = result.message;
+          message =
+            result.message;
         }
 
-        throw new Error(message);
+        if (
+          message ===
+          "Invalid login credentials"
+        ) {
+          message =
+            "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+        }
+
+        throw new Error(
+          message
+        );
       }
 
-      if (!result?.access_token) {
+      if (
+        !result?.access_token
+      ) {
         throw new Error(
           "تعذر إنشاء جلسة تسجيل الدخول."
         );
       }
 
-      const storage = rememberMe
-        ? localStorage
-        : sessionStorage;
+      if (!result?.user?.id) {
+        throw new Error(
+          "تعذر التعرف على المستخدم."
+        );
+      }
 
-      localStorage.removeItem(
-        "academy_access_token"
-      );
-      localStorage.removeItem(
-        "academy_refresh_token"
-      );
-      localStorage.removeItem("academy_user");
+      /*
+        2 ـ قراءة نوع الحساب من profiles
+        قبل تحديد الصفحة التي سيدخل إليها.
+      */
+      const profileResponse =
+        await fetch(
+          `${supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(
+            result.user.id
+          )}&select=id,role,membership_status,profile_completed&limit=1`,
+          {
+            headers: {
+              apikey:
+                supabaseKey,
 
-      sessionStorage.removeItem(
-        "academy_access_token"
-      );
-      sessionStorage.removeItem(
-        "academy_refresh_token"
-      );
-      sessionStorage.removeItem(
-        "academy_user"
-      );
+              Authorization:
+                `Bearer ${result.access_token}`,
+            },
+
+            cache:
+              "no-store",
+          }
+        );
+
+      if (
+        !profileResponse.ok
+      ) {
+        throw new Error(
+          "تعذر قراءة بيانات الحساب."
+        );
+      }
+
+      const profiles: Profile[] =
+        await profileResponse.json();
+
+      if (!profiles.length) {
+        throw new Error(
+          "لم يتم العثور على الملف الشخصي لهذا الحساب."
+        );
+      }
+
+      const profile =
+        profiles[0];
+
+      /*
+        3 ـ نحدد الوجهة حسب الدور والحالة.
+      */
+      let destination =
+        "/student";
+
+      if (
+        profile.role === "admin"
+      ) {
+        destination =
+          "/trainer";
+      } else if (
+        profile.role ===
+        "trainee"
+      ) {
+        if (
+          profile.membership_status !==
+          "approved"
+        ) {
+          throw new Error(
+            membershipMessage(
+              profile.membership_status
+            )
+          );
+        }
+
+        if (
+          profile.profile_completed ===
+          false
+        ) {
+          destination =
+            "/profile/complete";
+        } else {
+          destination =
+            "/student";
+        }
+      } else {
+        throw new Error(
+          "نوع الحساب غير معروف. يرجى التواصل مع إدارة الأكاديمية."
+        );
+      }
+
+      /*
+        4 ـ بعد التأكد من الحساب
+        نحفظ جلسة المستخدم الجديدة.
+      */
+      const storage =
+        rememberMe
+          ? localStorage
+          : sessionStorage;
 
       storage.setItem(
         "academy_access_token",
         result.access_token
       );
 
-      if (result.refresh_token) {
+      if (
+        result.refresh_token
+      ) {
         storage.setItem(
           "academy_refresh_token",
           result.refresh_token
@@ -133,21 +350,43 @@ export default function LoginPage() {
       if (result.user) {
         storage.setItem(
           "academy_user",
-          JSON.stringify(result.user)
+          JSON.stringify(
+            result.user
+          )
         );
       }
 
       storage.setItem(
         "academy_remember_me",
-        rememberMe ? "true" : "false"
+        rememberMe
+          ? "true"
+          : "false"
       );
 
-      window.location.href = "/trainer";
+      /*
+        5 ـ التحويل الصحيح
+        admin   → /trainer
+        trainee → /student
+      */
+      window.location.href =
+        destination;
     } catch (err) {
-      if (err instanceof Error) {
-        setError(err.message);
+      /*
+        إذا حدث أي خطأ بعد محاولة الدخول
+        لا نترك جلسة ناقصة أو قديمة.
+      */
+      clearAcademySession();
+
+      if (
+        err instanceof Error
+      ) {
+        setError(
+          err.message
+        );
       } else {
-        setError("حدث خطأ أثناء تسجيل الدخول.");
+        setError(
+          "حدث خطأ أثناء تسجيل الدخول."
+        );
       }
     } finally {
       setLoading(false);
@@ -207,7 +446,10 @@ export default function LoginPage() {
               href="/"
               className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e] sm:mb-8"
             >
-              <ArrowRight size={16} />
+              <ArrowRight
+                size={16}
+              />
+
               العودة إلى الرئيسية
             </Link>
 
@@ -233,13 +475,16 @@ export default function LoginPage() {
             )}
 
             <form
-              onSubmit={handleSubmit}
+              onSubmit={
+                handleSubmit
+              }
               className="space-y-5"
             >
               {/* البريد */}
               <div>
                 <label className="mb-2 block text-sm font-bold">
                   البريد الإلكتروني
+
                   <span className="mr-1 text-red-500">
                     *
                   </span>
@@ -254,12 +499,19 @@ export default function LoginPage() {
                   <input
                     type="email"
                     value={email}
-                    onChange={(event) =>
-                      setEmail(event.target.value)
+                    onChange={(
+                      event
+                    ) =>
+                      setEmail(
+                        event.target
+                          .value
+                      )
                     }
                     placeholder="name@example.com"
                     className="input-style pr-12"
-                    disabled={loading}
+                    disabled={
+                      loading
+                    }
                     required
                     dir="ltr"
                   />
@@ -270,6 +522,7 @@ export default function LoginPage() {
               <div>
                 <label className="mb-2 block text-sm font-bold">
                   كلمة المرور
+
                   <span className="mr-1 text-red-500">
                     *
                   </span>
@@ -282,14 +535,27 @@ export default function LoginPage() {
                   />
 
                   <input
-                    type={showPassword ? "text" : "password"}
-                    value={password}
-                    onChange={(event) =>
-                      setPassword(event.target.value)
+                    type={
+                      showPassword
+                        ? "text"
+                        : "password"
+                    }
+                    value={
+                      password
+                    }
+                    onChange={(
+                      event
+                    ) =>
+                      setPassword(
+                        event.target
+                          .value
+                      )
                     }
                     placeholder="أدخلي كلمة المرور"
                     className="input-style px-12"
-                    disabled={loading}
+                    disabled={
+                      loading
+                    }
                     required
                   />
 
@@ -297,7 +563,10 @@ export default function LoginPage() {
                     type="button"
                     onClick={() =>
                       setShowPassword(
-                        (current) => !current
+                        (
+                          current
+                        ) =>
+                          !current
                       )
                     }
                     className="absolute left-4 top-1/2 -translate-y-1/2 text-[#7c8898]"
@@ -308,9 +577,13 @@ export default function LoginPage() {
                     }
                   >
                     {showPassword ? (
-                      <EyeOff size={18} />
+                      <EyeOff
+                        size={18}
+                      />
                     ) : (
-                      <Eye size={18} />
+                      <Eye
+                        size={18}
+                      />
                     )}
                   </button>
                 </div>
@@ -321,10 +594,15 @@ export default function LoginPage() {
                 <label className="inline-flex cursor-pointer items-center gap-3 text-sm font-bold text-[#3d4a5c]">
                   <input
                     type="checkbox"
-                    checked={rememberMe}
-                    onChange={(event) =>
+                    checked={
+                      rememberMe
+                    }
+                    onChange={(
+                      event
+                    ) =>
                       setRememberMe(
-                        event.target.checked
+                        event.target
+                          .checked
                       )
                     }
                     className="h-5 w-5 cursor-pointer accent-[#b88739]"
@@ -344,10 +622,14 @@ export default function LoginPage() {
               {/* الدخول */}
               <button
                 type="submit"
-                disabled={loading}
+                disabled={
+                  loading
+                }
                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-5 py-3.5 font-bold text-white transition hover:bg-[#173e61] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <LogIn size={18} />
+                <LogIn
+                  size={18}
+                />
 
                 {loading
                   ? "جاري تسجيل الدخول..."
@@ -356,6 +638,7 @@ export default function LoginPage() {
 
               <p className="text-center text-sm text-[#758397]">
                 ليس لديك عضوية؟
+
                 <Link
                   href="/register"
                   className="mr-1 font-bold text-[#a8752e]"
