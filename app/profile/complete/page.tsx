@@ -1,7 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useEffect, useState } from "react";
+import {
+  FormEvent,
+  useEffect,
+  useState,
+} from "react";
+
 import {
   ArrowRight,
   BriefcaseBusiness,
@@ -17,7 +22,9 @@ import {
   UsersRound,
 } from "lucide-react";
 
-type Gender = "male" | "female";
+type Gender =
+  | "male"
+  | "female";
 
 type Profile = {
   id: string;
@@ -29,156 +36,386 @@ type Profile = {
   gender: Gender | null;
   qualification: string | null;
   employer: string | null;
-  role: "admin" | "trainee";
-  membership_status:
-    | "pending"
-    | "approved"
-    | "rejected"
-    | "suspended";
-  profile_completed: boolean;
+  role: string | null;
+  membership_status: string | null;
+  profile_completed: boolean | null;
 };
 
 const qualificationOptions = [
-  { value: "primary", label: "ابتدائي" },
-  { value: "middle", label: "متوسط" },
-  { value: "secondary", label: "ثانوي" },
-  { value: "diploma", label: "دبلوم" },
-  { value: "bachelor", label: "بكالوريوس" },
-  { value: "master", label: "ماجستير" },
-  { value: "phd", label: "دكتوراه" },
+  {
+    value: "primary",
+    label: "ابتدائي",
+  },
+  {
+    value: "middle",
+    label: "متوسط",
+  },
+  {
+    value: "secondary",
+    label: "ثانوي",
+  },
+  {
+    value: "diploma",
+    label: "دبلوم",
+  },
+  {
+    value: "bachelor",
+    label: "بكالوريوس",
+  },
+  {
+    value: "master",
+    label: "ماجستير",
+  },
+  {
+    value: "phd",
+    label: "دكتوراه",
+  },
 ];
 
+function getAccessToken() {
+  if (
+    typeof window ===
+    "undefined"
+  ) {
+    return null;
+  }
+
+  return (
+    localStorage.getItem(
+      "academy_access_token"
+    ) ||
+    sessionStorage.getItem(
+      "academy_access_token"
+    )
+  );
+}
+
+function clearSession() {
+  if (
+    typeof window ===
+    "undefined"
+  ) {
+    return;
+  }
+
+  localStorage.removeItem(
+    "academy_access_token"
+  );
+
+  localStorage.removeItem(
+    "academy_refresh_token"
+  );
+
+  localStorage.removeItem(
+    "academy_user"
+  );
+
+  sessionStorage.removeItem(
+    "academy_access_token"
+  );
+
+  sessionStorage.removeItem(
+    "academy_refresh_token"
+  );
+
+  sessionStorage.removeItem(
+    "academy_user"
+  );
+}
+
 export default function CompleteProfilePage() {
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
+  const [loading, setLoading] =
+    useState(true);
 
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const [saving, setSaving] =
+    useState(false);
 
-  const [profileId, setProfileId] = useState("");
+  const [error, setError] =
+    useState("");
 
-  const [fullName, setFullName] = useState("");
-  const [nationalId, setNationalId] = useState("");
-  const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
-  const [birthDate, setBirthDate] = useState("");
-  const [gender, setGender] = useState<Gender>("female");
-  const [qualification, setQualification] = useState("");
-  const [employer, setEmployer] = useState("");
+  const [success, setSuccess] =
+    useState("");
+
+  const [fullName, setFullName] =
+    useState("");
+
+  const [
+    nationalId,
+    setNationalId,
+  ] = useState("");
+
+  const [phone, setPhone] =
+    useState("");
+
+  const [email, setEmail] =
+    useState("");
+
+  const [
+    birthDate,
+    setBirthDate,
+  ] = useState("");
+
+  const [gender, setGender] =
+    useState<Gender>(
+      "female"
+    );
+
+  const [
+    qualification,
+    setQualification,
+  ] = useState("");
+
+  const [employer, setEmployer] =
+    useState("");
 
   useEffect(() => {
-    async function loadProfile() {
-      setLoading(true);
-      setError("");
-
-      try {
-        const supabaseUrl =
-          process.env.NEXT_PUBLIC_SUPABASE_URL;
-
-        const supabaseKey =
-          process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-        const accessToken = getAccessToken();
-
-        if (!supabaseUrl || !supabaseKey) {
-          throw new Error(
-            "إعدادات Supabase غير مكتملة."
-          );
-        }
-
-        if (!accessToken) {
-          window.location.href = "/login";
-          return;
-        }
-
-        const userResponse = await fetch(
-          `${supabaseUrl}/auth/v1/user`,
-          {
-            method: "GET",
-            headers: {
-              apikey: supabaseKey,
-              Authorization: `Bearer ${accessToken}`,
-            },
-          }
-        );
-
-        if (userResponse.status === 401) {
-          clearSession();
-          window.location.href = "/login";
-          return;
-        }
-
-        if (!userResponse.ok) {
-          throw new Error(
-            "تعذر التحقق من حساب المستخدم."
-          );
-        }
-
-        const user = await userResponse.json();
-
-        if (!user?.id) {
-          throw new Error(
-            "تعذر العثور على بيانات الحساب."
-          );
-        }
-
-        const profileResponse = await fetch(
-          `${supabaseUrl}/rest/v1/profiles?id=eq.${user.id}&select=*`,
-          {
-            method: "GET",
-            headers: {
-              apikey: supabaseKey,
-              Authorization: `Bearer ${accessToken}`,
-              "Content-Type": "application/json",
-            },
-            cache: "no-store",
-          }
-        );
-
-        if (!profileResponse.ok) {
-          const result = await profileResponse.json();
-
-          throw new Error(
-            result?.message ||
-              "تعذر تحميل الملف الشخصي."
-          );
-        }
-
-        const data =
-          (await profileResponse.json()) as Profile[];
-
-        if (!data.length) {
-          throw new Error(
-            "لم يتم العثور على الملف الشخصي."
-          );
-        }
-
-        const profile = data[0];
-
-        setProfileId(profile.id);
-        setFullName(profile.full_name ?? "");
-        setNationalId(profile.national_id ?? "");
-        setPhone(profile.phone ?? "");
-        setEmail(profile.email ?? user.email ?? "");
-        setBirthDate(profile.birth_date ?? "");
-        setGender(profile.gender ?? "female");
-        setQualification(profile.qualification ?? "");
-        setEmployer(profile.employer ?? "");
-      } catch (err) {
-        if (err instanceof Error) {
-          setError(err.message);
-        } else {
-          setError(
-            "حدث خطأ أثناء تحميل البيانات."
-          );
-        }
-      } finally {
-        setLoading(false);
-      }
-    }
-
     loadProfile();
   }, []);
+
+  async function loadProfile() {
+    setLoading(true);
+    setError("");
+
+    const supabaseUrl =
+      process.env
+        .NEXT_PUBLIC_SUPABASE_URL;
+
+    const supabaseKey =
+      process.env
+        .NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+    const accessToken =
+      getAccessToken();
+
+    if (
+      !supabaseUrl ||
+      !supabaseKey
+    ) {
+      setError(
+        "إعدادات Supabase غير مكتملة."
+      );
+
+      setLoading(false);
+
+      return;
+    }
+
+    if (!accessToken) {
+      window.location.href =
+        "/login";
+
+      return;
+    }
+
+    try {
+      /*
+        معرفة المستخدم الحالي
+      */
+      const userResponse =
+        await fetch(
+          `${supabaseUrl}/auth/v1/user`,
+          {
+            headers: {
+              apikey:
+                supabaseKey,
+
+              Authorization:
+                `Bearer ${accessToken}`,
+            },
+
+            cache:
+              "no-store",
+          }
+        );
+
+      if (
+        userResponse.status ===
+        401
+      ) {
+        clearSession();
+
+        window.location.href =
+          "/login";
+
+        return;
+      }
+
+      if (
+        !userResponse.ok
+      ) {
+        throw new Error(
+          "تعذر التحقق من حساب المستخدم."
+        );
+      }
+
+      const user =
+        await userResponse.json();
+
+      if (!user?.id) {
+        throw new Error(
+          "تعذر العثور على بيانات الحساب."
+        );
+      }
+
+      /*
+        قراءة الملف الشخصي
+      */
+      const profileResponse =
+        await fetch(
+          `${supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(
+            user.id
+          )}&select=id,full_name,email,phone,national_id,birth_date,gender,qualification,employer,role,membership_status,profile_completed&limit=1`,
+          {
+            headers: {
+              apikey:
+                supabaseKey,
+
+              Authorization:
+                `Bearer ${accessToken}`,
+            },
+
+            cache:
+              "no-store",
+          }
+        );
+
+      if (
+        !profileResponse.ok
+      ) {
+        throw new Error(
+          "تعذر تحميل الملف الشخصي."
+        );
+      }
+
+      const profiles: Profile[] =
+        await profileResponse.json();
+
+      if (!profiles.length) {
+        throw new Error(
+          "لم يتم العثور على الملف الشخصي."
+        );
+      }
+
+      const profile =
+        profiles[0];
+
+      /*
+        حماية الصفحة
+      */
+      if (
+        profile.role ===
+        "admin"
+      ) {
+        window.location.href =
+          "/trainer";
+
+        return;
+      }
+
+      if (
+        profile.membership_status ===
+        "pending"
+      ) {
+        setError(
+          "عضويتك ما زالت بانتظار موافقة الإدارة."
+        );
+
+        return;
+      }
+
+      if (
+        profile.membership_status ===
+        "rejected"
+      ) {
+        setError(
+          "تعذر استكمال الحساب لأن العضوية غير معتمدة."
+        );
+
+        return;
+      }
+
+      if (
+        profile.membership_status ===
+        "suspended"
+      ) {
+        setError(
+          "هذه العضوية موقوفة حاليًا."
+        );
+
+        return;
+      }
+
+      if (
+        profile.membership_status !==
+        "approved"
+      ) {
+        setError(
+          "تعذر التحقق من حالة العضوية."
+        );
+
+        return;
+      }
+
+      /*
+        إذا كانت البيانات مكتملة بالفعل
+        لا نطلبها مرة أخرى.
+      */
+      if (
+        profile.profile_completed
+      ) {
+        window.location.href =
+          "/student";
+
+        return;
+      }
+
+      setFullName(
+        profile.full_name || ""
+      );
+
+      setNationalId(
+        profile.national_id ||
+          ""
+      );
+
+      setPhone(
+        profile.phone || ""
+      );
+
+      setEmail(
+        profile.email ||
+          user.email ||
+          ""
+      );
+
+      setBirthDate(
+        profile.birth_date ||
+          ""
+      );
+
+      setGender(
+        profile.gender ||
+          "female"
+      );
+
+      setQualification(
+        profile.qualification ||
+          ""
+      );
+
+      setEmployer(
+        profile.employer || ""
+      );
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "حدث خطأ أثناء تحميل البيانات."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
 
   async function handleSubmit(
     event: FormEvent<HTMLFormElement>
@@ -189,37 +426,63 @@ export default function CompleteProfilePage() {
     setSuccess("");
 
     if (!fullName.trim()) {
-      setError("فضلاً أدخلي الاسم الرباعي.");
+      setError(
+        "فضلاً أدخلي الاسم الرباعي."
+      );
+
       return;
     }
 
     if (!nationalId.trim()) {
-      setError("فضلاً أدخلي رقم الهوية.");
+      setError(
+        "فضلاً أدخلي رقم الهوية / السجل المدني."
+      );
+
+      return;
+    }
+
+    if (!phone.trim()) {
+      setError(
+        "فضلاً أدخلي رقم الجوال."
+      );
+
       return;
     }
 
     if (!birthDate) {
-      setError("فضلاً اختاري تاريخ الميلاد.");
+      setError(
+        "فضلاً اختاري تاريخ الميلاد."
+      );
+
+      return;
+    }
+
+    if (!gender) {
+      setError(
+        "فضلاً اختاري النوع."
+      );
+
       return;
     }
 
     if (!qualification) {
-      setError("فضلاً اختاري المؤهل العلمي.");
-      return;
-    }
+      setError(
+        "فضلاً اختاري المؤهل العلمي."
+      );
 
-    if (!profileId) {
-      setError("تعذر تحديد الملف الشخصي.");
       return;
     }
 
     const supabaseUrl =
-      process.env.NEXT_PUBLIC_SUPABASE_URL;
+      process.env
+        .NEXT_PUBLIC_SUPABASE_URL;
 
     const supabaseKey =
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+      process.env
+        .NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-    const accessToken = getAccessToken();
+    const accessToken =
+      getAccessToken();
 
     if (
       !supabaseUrl ||
@@ -229,74 +492,171 @@ export default function CompleteProfilePage() {
       setError(
         "انتهت جلسة الدخول. فضلاً سجلي الدخول مرة أخرى."
       );
+
       return;
     }
 
     setSaving(true);
 
     try {
-      const response = await fetch(
-        `${supabaseUrl}/rest/v1/profiles?id=eq.${profileId}`,
-        {
-          method: "PATCH",
-          headers: {
-            apikey: supabaseKey,
-            Authorization: `Bearer ${accessToken}`,
-            "Content-Type": "application/json",
-            Prefer: "return=representation",
-          },
-          body: JSON.stringify({
-            full_name: fullName.trim(),
-            national_id: nationalId.trim(),
-            phone: phone.trim() || null,
-            birth_date: birthDate,
-            gender,
-            qualification,
-            employer: employer.trim() || null,
-            profile_completed: true,
-          }),
-        }
-      );
+      /*
+        نستخدم RPC آمنة بدل تعديل
+        profiles مباشرة من المتصفح.
+      */
+      const response =
+        await fetch(
+          `${supabaseUrl}/rest/v1/rpc/complete_my_profile`,
+          {
+            method: "POST",
 
-      if (response.status === 401) {
+            headers: {
+              apikey:
+                supabaseKey,
+
+              Authorization:
+                `Bearer ${accessToken}`,
+
+              "Content-Type":
+                "application/json",
+            },
+
+            body:
+              JSON.stringify({
+                p_full_name:
+                  fullName.trim(),
+
+                p_national_id:
+                  nationalId.trim(),
+
+                p_phone:
+                  phone.trim(),
+
+                p_birth_date:
+                  birthDate,
+
+                p_gender:
+                  gender,
+
+                p_qualification:
+                  qualification,
+
+                p_employer:
+                  employer.trim() ||
+                  null,
+              }),
+          }
+        );
+
+      if (
+        response.status ===
+        401
+      ) {
         clearSession();
-        window.location.href = "/login";
+
+        window.location.href =
+          "/login";
+
         return;
       }
 
       if (!response.ok) {
-        const result = await response.json();
+        const result =
+          await response
+            .json()
+            .catch(() => null);
 
         let message =
           result?.message ||
           "تعذر حفظ البيانات.";
 
         if (
-          typeof result?.message === "string" &&
-          result.message.includes("profiles_national_id_unique")
+          message.includes(
+            "رقم الهوية"
+          )
         ) {
           message =
             "رقم الهوية مسجل مسبقًا في حساب آخر.";
         }
 
-        throw new Error(message);
+        throw new Error(
+          message
+        );
+      }
+
+      /*
+        نتأكد بعد الحفظ أن البيانات
+        تغيرت فعلًا في قاعدة البيانات.
+      */
+      const verifyResponse =
+        await fetch(
+          `${supabaseUrl}/rest/v1/profiles?select=full_name,phone,national_id,birth_date,gender,qualification,employer,membership_status,profile_completed&limit=1`,
+          {
+            headers: {
+              apikey:
+                supabaseKey,
+
+              Authorization:
+                `Bearer ${accessToken}`,
+            },
+
+            cache:
+              "no-store",
+          }
+        );
+
+      if (
+        !verifyResponse.ok
+      ) {
+        throw new Error(
+          "تم إرسال البيانات، لكن تعذر التحقق من اكتمال الملف."
+        );
+      }
+
+      const verifyData: Profile[] =
+        await verifyResponse.json();
+
+      const savedProfile =
+        verifyData[0];
+
+      if (
+        !savedProfile ||
+        savedProfile
+          .profile_completed !==
+          true
+      ) {
+        throw new Error(
+          "لم يتم تأكيد حفظ البيانات. يرجى المحاولة مرة أخرى."
+        );
+      }
+
+      if (
+        savedProfile
+          .membership_status !==
+        "approved"
+      ) {
+        throw new Error(
+          "تم حفظ البيانات ولكن العضوية غير معتمدة حاليًا."
+        );
       }
 
       setSuccess(
         "تم حفظ بياناتك واستكمال الملف بنجاح."
       );
 
+      /*
+        المتدربة تذهب إلى لوحة المتدربة
+        وليس لوحة المدربة.
+      */
       setTimeout(() => {
-        window.location.href = "/trainer";
-      }, 1200);
+        window.location.href =
+          "/student";
+      }, 700);
     } catch (err) {
-      if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError(
-          "حدث خطأ أثناء حفظ البيانات."
-        );
-      }
+      setError(
+        err instanceof Error
+          ? err.message
+          : "حدث خطأ أثناء حفظ البيانات."
+      );
     } finally {
       setSaving(false);
     }
@@ -333,7 +693,10 @@ export default function CompleteProfilePage() {
             href="/"
             className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
           >
-            <ArrowRight size={16} />
+            <ArrowRight
+              size={16}
+            />
+
             العودة إلى الرئيسية
           </Link>
 
@@ -342,8 +705,8 @@ export default function CompleteProfilePage() {
           </h1>
 
           <p className="mt-3 leading-7 text-[#758397]">
-            بعد اعتماد العضوية، يرجى استكمال البيانات المطلوبة لإتمام الملف
-            التدريبي والتسجيل في الدورات.
+            بعد اعتماد العضوية، يرجى استكمال البيانات المطلوبة
+            لإتمام ملفك التدريبي والتسجيل في الدورات.
           </p>
         </div>
 
@@ -359,12 +722,15 @@ export default function CompleteProfilePage() {
               size={20}
               className="mt-1 shrink-0"
             />
+
             {success}
           </div>
         )}
 
         <form
-          onSubmit={handleSubmit}
+          onSubmit={
+            handleSubmit
+          }
           className="rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6 lg:p-8"
         >
           <div className="mb-8 rounded-2xl bg-[#fff8ed] p-5">
@@ -373,12 +739,16 @@ export default function CompleteProfilePage() {
             </h2>
 
             <p className="mt-2 text-sm leading-7 text-[#80683e]">
-              البريد الإلكتروني ورقم الجوال مسجلان مسبقًا من طلب العضوية.
+              استكملي البيانات التالية مرة واحدة، وستُحفظ
+              في ملفك التدريبي بالأكاديمية.
             </p>
           </div>
 
           <div className="grid gap-6 md:grid-cols-2">
-            <Field label="الاسم الرباعي" required>
+            <Field
+              label="الاسم الرباعي"
+              required
+            >
               <div className="relative">
                 <UserRound
                   size={18}
@@ -387,9 +757,16 @@ export default function CompleteProfilePage() {
 
                 <input
                   type="text"
-                  value={fullName}
-                  onChange={(event) =>
-                    setFullName(event.target.value)
+                  value={
+                    fullName
+                  }
+                  onChange={(
+                    event
+                  ) =>
+                    setFullName(
+                      event.target
+                        .value
+                    )
                   }
                   placeholder="اكتب الاسم الرباعي"
                   className="input-style pr-12"
@@ -410,19 +787,30 @@ export default function CompleteProfilePage() {
 
                 <input
                   type="text"
-                  value={nationalId}
-                  onChange={(event) =>
-                    setNationalId(event.target.value)
+                  value={
+                    nationalId
+                  }
+                  onChange={(
+                    event
+                  ) =>
+                    setNationalId(
+                      event.target
+                        .value
+                    )
                   }
                   placeholder="أدخل رقم الهوية"
                   className="input-style pr-12"
                   required
                   inputMode="numeric"
+                  dir="ltr"
                 />
               </div>
             </Field>
 
-            <Field label="رقم الجوال">
+            <Field
+              label="رقم الجوال"
+              required
+            >
               <div className="relative">
                 <Phone
                   size={18}
@@ -432,8 +820,17 @@ export default function CompleteProfilePage() {
                 <input
                   type="tel"
                   value={phone}
+                  onChange={(
+                    event
+                  ) =>
+                    setPhone(
+                      event.target
+                        .value
+                    )
+                  }
+                  placeholder="05xxxxxxxx"
                   className="input-style pr-12"
-                  readOnly
+                  required
                   dir="ltr"
                 />
               </div>
@@ -449,14 +846,17 @@ export default function CompleteProfilePage() {
                 <input
                   type="email"
                   value={email}
-                  className="input-style pr-12"
+                  className="input-style pr-12 opacity-70"
                   readOnly
                   dir="ltr"
                 />
               </div>
             </Field>
 
-            <Field label="تاريخ الميلاد" required>
+            <Field
+              label="تاريخ الميلاد"
+              required
+            >
               <div className="relative">
                 <CalendarDays
                   size={18}
@@ -465,9 +865,16 @@ export default function CompleteProfilePage() {
 
                 <input
                   type="date"
-                  value={birthDate}
-                  onChange={(event) =>
-                    setBirthDate(event.target.value)
+                  value={
+                    birthDate
+                  }
+                  onChange={(
+                    event
+                  ) =>
+                    setBirthDate(
+                      event.target
+                        .value
+                    )
                   }
                   className="input-style pr-12"
                   required
@@ -475,7 +882,10 @@ export default function CompleteProfilePage() {
               </div>
             </Field>
 
-            <Field label="المؤهل العلمي" required>
+            <Field
+              label="المؤهل العلمي"
+              required
+            >
               <div className="relative">
                 <GraduationCap
                   size={18}
@@ -483,10 +893,15 @@ export default function CompleteProfilePage() {
                 />
 
                 <select
-                  value={qualification}
-                  onChange={(event) =>
+                  value={
+                    qualification
+                  }
+                  onChange={(
+                    event
+                  ) =>
                     setQualification(
-                      event.target.value
+                      event.target
+                        .value
                     )
                   }
                   className="input-style pr-12"
@@ -497,12 +912,20 @@ export default function CompleteProfilePage() {
                   </option>
 
                   {qualificationOptions.map(
-                    (option) => (
+                    (
+                      option
+                    ) => (
                       <option
-                        key={option.value}
-                        value={option.value}
+                        key={
+                          option.value
+                        }
+                        value={
+                          option.value
+                        }
                       >
-                        {option.label}
+                        {
+                          option.label
+                        }
                       </option>
                     )
                   )}
@@ -511,21 +934,32 @@ export default function CompleteProfilePage() {
             </Field>
 
             <div className="md:col-span-2">
-              <Field label="النوع" required>
+              <Field
+                label="النوع"
+                required
+              >
                 <div className="grid gap-4 sm:grid-cols-2">
                   <button
                     type="button"
                     onClick={() =>
-                      setGender("female")
+                      setGender(
+                        "female"
+                      )
                     }
                     className={`rounded-2xl border p-5 text-right transition ${
-                      gender === "female"
+                      gender ===
+                      "female"
                         ? "border-[#b88739] bg-[#fff8ed]"
                         : "border-[#e7ded0] bg-white"
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      <UsersRound size={20} />
+                      <UsersRound
+                        size={
+                          20
+                        }
+                      />
+
                       <span className="font-bold">
                         أنثى
                       </span>
@@ -535,16 +969,24 @@ export default function CompleteProfilePage() {
                   <button
                     type="button"
                     onClick={() =>
-                      setGender("male")
+                      setGender(
+                        "male"
+                      )
                     }
                     className={`rounded-2xl border p-5 text-right transition ${
-                      gender === "male"
+                      gender ===
+                      "male"
                         ? "border-[#b88739] bg-[#fff8ed]"
                         : "border-[#e7ded0] bg-white"
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      <UsersRound size={20} />
+                      <UsersRound
+                        size={
+                          20
+                        }
+                      />
+
                       <span className="font-bold">
                         ذكر
                       </span>
@@ -564,9 +1006,16 @@ export default function CompleteProfilePage() {
 
                   <input
                     type="text"
-                    value={employer}
-                    onChange={(event) =>
-                      setEmployer(event.target.value)
+                    value={
+                      employer
+                    }
+                    onChange={(
+                      event
+                    ) =>
+                      setEmployer(
+                        event.target
+                          .value
+                      )
                     }
                     placeholder="اختياري"
                     className="input-style pr-12"
@@ -588,12 +1037,14 @@ export default function CompleteProfilePage() {
                   className="animate-spin"
                 />
               ) : (
-                <Save size={18} />
+                <Save
+                  size={18}
+                />
               )}
 
               {saving
                 ? "جاري حفظ البيانات..."
-                : "حفظ واستكمال الدخول للمنصة"}
+                : "حفظ والدخول إلى حسابي"}
             </button>
           </div>
         </form>
@@ -609,7 +1060,8 @@ function Field({
 }: {
   label: string;
   required?: boolean;
-  children: React.ReactNode;
+  children:
+    React.ReactNode;
 }) {
   return (
     <label className="block">
@@ -625,38 +1077,5 @@ function Field({
 
       {children}
     </label>
-  );
-}
-
-function getAccessToken() {
-  return (
-    localStorage.getItem(
-      "academy_access_token"
-    ) ||
-    sessionStorage.getItem(
-      "academy_access_token"
-    )
-  );
-}
-
-function clearSession() {
-  localStorage.removeItem(
-    "academy_access_token"
-  );
-  localStorage.removeItem(
-    "academy_refresh_token"
-  );
-  localStorage.removeItem(
-    "academy_user"
-  );
-
-  sessionStorage.removeItem(
-    "academy_access_token"
-  );
-  sessionStorage.removeItem(
-    "academy_refresh_token"
-  );
-  sessionStorage.removeItem(
-    "academy_user"
   );
 }
