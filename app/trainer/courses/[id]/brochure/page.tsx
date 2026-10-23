@@ -51,19 +51,31 @@ function encodeStoragePath(path: string) {
     .join("/");
 }
 
-function safeFileName(name: string) {
-  const parts = name.split(".");
+/*
+  ننشئ اسمًا آمنًا تمامًا للتخزين،
+  ولا نستخدم اسم الملف الأصلي حتى لو كان عربيًا.
+*/
+function safeFileName(file: File) {
+  let extension = "";
 
-  const extension =
-    parts.length > 1
-      ? parts.pop()?.toLowerCase() || ""
-      : "";
+  if (file.type === "image/jpeg") {
+    extension = "jpg";
+  } else if (file.type === "image/png") {
+    extension = "png";
+  } else if (file.type === "image/webp") {
+    extension = "webp";
+  } else if (file.type === "application/pdf") {
+    extension = "pdf";
+  } else {
+    const originalExtension =
+      file.name
+        .split(".")
+        .pop()
+        ?.toLowerCase()
+        .replace(/[^a-z0-9]/g, "") || "";
 
-  const baseName = parts
-    .join(".")
-    .replace(/[^\u0600-\u06FFa-zA-Z0-9-_]/g, "-")
-    .replace(/-+/g, "-")
-    .slice(0, 70);
+    extension = originalExtension || "file";
+  }
 
   const unique =
     typeof crypto !== "undefined" && crypto.randomUUID
@@ -72,9 +84,7 @@ function safeFileName(name: string) {
           .toString(36)
           .slice(2)}`;
 
-  return extension
-    ? `${baseName || "brochure"}-${unique}.${extension}`
-    : `${baseName || "brochure"}-${unique}`;
+  return `brochure-${unique}.${extension}`;
 }
 
 function formatFileSize(bytes: number) {
@@ -93,9 +103,18 @@ function getStoragePathFromPublicUrl(url: string) {
 
   if (index === -1) return null;
 
-  return decodeURIComponent(
-    url.substring(index + marker.length)
+  const encodedPath = url.substring(
+    index + marker.length
   );
+
+  try {
+    return encodedPath
+      .split("/")
+      .map((part) => decodeURIComponent(part))
+      .join("/");
+  } catch {
+    return encodedPath;
+  }
 }
 
 export default function CourseBrochurePage() {
@@ -197,15 +216,13 @@ export default function CourseBrochurePage() {
           )}&select=id,title,brochure_url,brochure_type,brochure_download_allowed&limit=1`,
           {
             headers: {
-              apikey:
-                supabaseKey,
+              apikey: supabaseKey,
 
               Authorization:
                 `Bearer ${accessToken}`,
             },
 
-            cache:
-              "no-store",
+            cache: "no-store",
           }
         );
 
@@ -224,14 +241,15 @@ export default function CourseBrochurePage() {
         );
       }
 
-      const currentCourse =
-        data[0];
+      const currentCourse = data[0];
 
       setCourse(currentCourse);
 
       setDownloadAllowed(
-        currentCourse
-          .brochure_download_allowed
+        Boolean(
+          currentCourse
+            .brochure_download_allowed
+        )
       );
 
       if (
@@ -337,8 +355,11 @@ export default function CourseBrochurePage() {
     const accessToken =
       getAccessToken()!;
 
+    /*
+      اسم التخزين لا يعتمد على الاسم الأصلي نهائيًا.
+    */
     const fileName =
-      safeFileName(file.name);
+      safeFileName(file);
 
     const storagePath =
       `${courseId}/${fileName}`;
@@ -349,12 +370,10 @@ export default function CourseBrochurePage() {
           storagePath
         )}`,
         {
-          method:
-            "POST",
+          method: "POST",
 
           headers: {
-            apikey:
-              supabaseKey,
+            apikey: supabaseKey,
 
             Authorization:
               `Bearer ${accessToken}`,
@@ -366,8 +385,7 @@ export default function CourseBrochurePage() {
               "false",
           },
 
-          body:
-            file,
+          body: file,
         }
       );
 
@@ -375,9 +393,7 @@ export default function CourseBrochurePage() {
       const result =
         await response
           .json()
-          .catch(
-            () => null
-          );
+          .catch(() => null);
 
       throw new Error(
         result?.message ||
@@ -418,23 +434,28 @@ export default function CourseBrochurePage() {
       return;
     }
 
-    await fetch(
-      `${supabaseUrl}/storage/v1/object/course-brochures/${encodeStoragePath(
-        storagePath
-      )}`,
-      {
-        method:
-          "DELETE",
+    const response =
+      await fetch(
+        `${supabaseUrl}/storage/v1/object/course-brochures/${encodeStoragePath(
+          storagePath
+        )}`,
+        {
+          method: "DELETE",
 
-        headers: {
-          apikey:
-            supabaseKey,
+          headers: {
+            apikey: supabaseKey,
 
-          Authorization:
-            `Bearer ${accessToken}`,
-        },
-      }
-    );
+            Authorization:
+              `Bearer ${accessToken}`,
+          },
+        }
+      );
+
+    if (!response.ok) {
+      throw new Error(
+        "تعذر حذف ملف البروشور من التخزين."
+      );
+    }
   }
 
   async function handleSave() {
@@ -512,12 +533,10 @@ export default function CourseBrochurePage() {
             courseId
           )}`,
           {
-            method:
-              "PATCH",
+            method: "PATCH",
 
             headers: {
-              apikey:
-                supabaseKey,
+              apikey: supabaseKey,
 
               Authorization:
                 `Bearer ${accessToken}`,
@@ -639,12 +658,10 @@ export default function CourseBrochurePage() {
             courseId
           )}`,
           {
-            method:
-              "PATCH",
+            method: "PATCH",
 
             headers: {
-              apikey:
-                supabaseKey,
+              apikey: supabaseKey,
 
               Authorization:
                 `Bearer ${accessToken}`,
@@ -735,12 +752,10 @@ export default function CourseBrochurePage() {
             courseId
           )}`,
           {
-            method:
-              "PATCH",
+            method: "PATCH",
 
             headers: {
-              apikey:
-                supabaseKey,
+              apikey: supabaseKey,
 
               Authorization:
                 `Bearer ${accessToken}`,
@@ -834,7 +849,9 @@ export default function CourseBrochurePage() {
             href={`/trainer/courses/${courseId}`}
             className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
           >
-            <ArrowRight size={16} />
+            <ArrowRight
+              size={16}
+            />
 
             العودة إلى إدارة الدورة
           </Link>
