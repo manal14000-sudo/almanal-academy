@@ -1,118 +1,96 @@
-          <div className="flex items-center gap-2">
-            <CalendarDays
-              size={15}
-              className="text-[#b88739]"
-            />
+"use client";
 
-            {formatDate(
-              course.start_at
-            )}
-          </div>
+import Link from "next/link";
+import {
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+import { useRouter } from "next/navigation";
+import {
+  Award,
+  Bell,
+  BookOpen,
+  CalendarDays,
+  CheckCircle2,
+  ChevronLeft,
+  Clock3,
+  FileText,
+  GraduationCap,
+  LayoutDashboard,
+  Loader2,
+  LogOut,
+  Medal,
+  PlayCircle,
+  Star,
+  UserRound,
+  Video,
+} from "lucide-react";
 
-          <div className="flex items-center gap-2">
-            <Clock3
-              size={15}
-              className="text-[#b88739]"
-            />
+type Profile = {
+  id: string;
+  full_name: string | null;
+  email: string | null;
+  phone: string | null;
+  role: string | null;
+  membership_status: string | null;
+  profile_completed: boolean | null;
 
-            {course.training_hours
-              ? `${course.training_hours} ساعة`
-              : "—"}
-          </div>
-        </div>
+  /*
+    سنضيف لاحقًا:
+    training_record_number
+    loyalty_points
+    loyalty_stars
+  */
+};
 
-        <div className="mt-5">
-          <div className="mb-2 flex items-center justify-between text-xs">
-            <span>
-              نسبة الإنجاز
-            </span>
+type Registration = {
+  id: string;
+  course_id: string;
+  trainee_id: string;
+  package_id: string | null;
 
-            <span className="font-bold text-[#a8752e]">
-              {progress}%
-            </span>
-          </div>
+  registration_status:
+    | "pending_payment"
+    | "payment_uploaded"
+    | "under_review"
+    | "approved"
+    | "rejected"
+    | "cancelled";
 
-          <div className="h-2 overflow-hidden rounded-full bg-[#eee8df]">
-            <div
-              className="h-full rounded-full bg-[#b88739]"
-              style={{
-                width: `${Math.min(
-                  100,
-                  Math.max(
-                    0,
-                    progress
-                  )
-                )}%`,
-              }}
-            />
-          </div>
-        </div>
+  payment_status:
+    | "unpaid"
+    | "receipt_uploaded"
+    | "paid"
+    | "rejected"
+    | "refunded";
 
-        <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          <Link
-            href={`/courses/${course.id}/content`}
-            className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-4 py-3 text-sm font-bold text-white"
-          >
-            <PlayCircle
-              size={17}
-            />
+  amount_due: number | string | null;
 
-            متابعة الدورة
-          </Link>
+  created_at: string;
+};
 
-          <Link
-            href={`/courses/${course.id}`}
-            className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#ded5c7] px-4 py-3 text-sm font-bold"
-          >
-            التفاصيل
-          </Link>
-        </div>
-
-        {course.certificate_enabled &&
-          progress >= 100 && (
-            <div className="mt-4 flex items-center gap-2 rounded-xl bg-[#eaf6ef] px-4 py-3 text-sm font-bold text-[#34825d]">
-              <CheckCircle2
-                size={17}
-              />
-
-              مكتملة — مؤهلة لمراجعة الشهادة
-            </div>
-          )}
-
-        <input
-          type="hidden"
-          value={
-            registration.id
-          }
-          readOnly
-        />
-      </div>
-    </article>
-  );
-}
-
-function FutureFeature({
-  icon,
-  title,
-  text,
-}: {
-  icon: React.ReactNode;
+type Course = {
+  id: string;
   title: string;
-  text: string;
-}) {
-  return (
-    <div className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm">
-      <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
-        {icon}
-      </span>
 
-      <h3 className="mt-4 font-bold">
-        {title}
-      </h3>
+  short_description: string | null;
 
-      <p className="mt-2 text-sm leading-7 text-[#758397]">
-        {text}
-      </p>
-    </div>
-  );
-}
+  training_type:
+    | "live_remote"
+    | "in_person"
+    | "asynchronous";
+
+  image_url: string | null;
+
+  start_at: string | null;
+  end_at: string | null;
+
+  training_hours: number | string | null;
+
+  certificate_enabled: boolean;
+
+  status:
+    | "draft"
+    | "published"
+    | "archived";
