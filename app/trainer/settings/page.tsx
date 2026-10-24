@@ -41,6 +41,11 @@ type BankAccountRow = {
   is_active: boolean;
 };
 
+type SaveSettingsResult = {
+  settings_id: string;
+  bank_account_id: string;
+};
+
 function getAccessToken() {
   if (typeof window === "undefined") return null;
 
@@ -189,10 +194,6 @@ export default function SettingsPage() {
           );
         }
       } else {
-        /*
-          إذا لم توجد إعدادات بعد،
-          نبحث عن حساب بنكي افتراضي إن كان موجودًا.
-        */
         const bankResponse = await fetch(
           `${supabaseUrl}/rest/v1/bank_accounts?is_default=eq.true&is_active=eq.true&select=*&limit=1`,
           {
@@ -371,7 +372,8 @@ export default function SettingsPage() {
     const supabaseKey =
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-    const accessToken = getAccessToken();
+    const accessToken =
+      getAccessToken();
 
     if (
       !supabaseUrl ||
@@ -384,237 +386,108 @@ export default function SettingsPage() {
       return;
     }
 
+    setSaving(true);
+
     try {
-      setSaving(true);
+      const response = await fetch(
+        `${supabaseUrl}/rest/v1/rpc/save_academy_settings`,
+        {
+          method: "POST",
+          headers: {
+            apikey: supabaseKey,
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type":
+              "application/json",
+          },
+          body: JSON.stringify({
+            p_academy_name:
+              academyName.trim(),
 
-      let finalBankAccountId =
-        bankAccountId;
+            p_whatsapp_number:
+              normalizeWhatsapp(
+                whatsappNumber
+              ) || null,
 
-      const bankPayload = {
-        account_name:
-          accountName.trim() ||
-          "الحساب الرئيسي",
+            p_contact_email:
+              contactEmail
+                .trim()
+                .toLowerCase() ||
+              null,
 
-        bank_name:
-          bankName.trim(),
+            p_account_name:
+              accountName.trim() ||
+              "الحساب الرئيسي",
 
-        beneficiary_name:
-          beneficiaryName.trim(),
+            p_bank_name:
+              bankName.trim(),
 
-        iban:
-          iban.trim(),
+            p_beneficiary_name:
+              beneficiaryName.trim(),
 
-        account_number:
-          accountNumber.trim() || null,
+            p_iban:
+              iban.trim(),
 
-        qr_code_url:
-          qrCodeUrl.trim() || null,
+            p_account_number:
+              accountNumber.trim() ||
+              null,
 
-        is_default: true,
-        is_active: true,
-      };
+            p_qr_code_url:
+              qrCodeUrl.trim() ||
+              null,
 
-      if (finalBankAccountId) {
-        const updateBankResponse =
-          await fetch(
-            `${supabaseUrl}/rest/v1/bank_accounts?id=eq.${encodeURIComponent(
-              finalBankAccountId
-            )}`,
-            {
-              method: "PATCH",
-              headers: {
-                apikey: supabaseKey,
-                Authorization: `Bearer ${accessToken}`,
-                "Content-Type":
-                  "application/json",
-                Prefer:
-                  "return=representation",
-              },
-              body: JSON.stringify(
-                bankPayload
-              ),
-            }
-          );
-
-        if (!updateBankResponse.ok) {
-          let message =
-            "تعذر تحديث بيانات الحساب البنكي.";
-
-          try {
-            const result =
-              await updateBankResponse.json();
-
-            if (result?.message) {
-              message =
-                result.message;
-            }
-          } catch {}
-
-          throw new Error(message);
+            p_payment_instructions:
+              paymentInstructions.trim() ||
+              null,
+          }),
         }
-      } else {
-        const createBankResponse =
-          await fetch(
-            `${supabaseUrl}/rest/v1/bank_accounts`,
-            {
-              method: "POST",
-              headers: {
-                apikey: supabaseKey,
-                Authorization: `Bearer ${accessToken}`,
-                "Content-Type":
-                  "application/json",
-                Prefer:
-                  "return=representation",
-              },
-              body: JSON.stringify(
-                bankPayload
-              ),
-            }
-          );
+      );
 
-        if (!createBankResponse.ok) {
-          let message =
-            "تعذر حفظ بيانات الحساب البنكي.";
+      if (!response.ok) {
+        let message =
+          "تعذر حفظ إعدادات الأكاديمية.";
 
-          try {
-            const result =
-              await createBankResponse.json();
+        try {
+          const result =
+            await response.json();
 
-            if (result?.message) {
-              message =
-                result.message;
-            }
-          } catch {}
+          if (result?.message) {
+            message =
+              result.message;
+          }
+        } catch {}
 
-          throw new Error(message);
-        }
+        throw new Error(message);
+      }
 
-        const createdBanks: BankAccountRow[] =
-          await createBankResponse.json();
+      const result =
+        (await response.json()) as SaveSettingsResult[];
 
-        if (!createdBanks.length) {
-          throw new Error(
-            "لم يتم إنشاء الحساب البنكي."
-          );
-        }
-
-        finalBankAccountId =
-          createdBanks[0].id;
-
-        setBankAccountId(
-          finalBankAccountId
+      if (
+        !result.length ||
+        !result[0]
+      ) {
+        throw new Error(
+          "تم تنفيذ الحفظ ولكن لم يتم استلام بيانات الإعدادات."
         );
       }
 
-      const settingsPayload = {
-        academy_name:
-          academyName.trim(),
+      const saved =
+        result[0];
 
-        whatsapp_number:
-          normalizeWhatsapp(
-            whatsappNumber
-          ) || null,
+      setSettingsId(
+        saved.settings_id
+      );
 
-        contact_email:
-          contactEmail
-            .trim()
-            .toLowerCase() || null,
-
-        bank_account_id:
-          finalBankAccountId,
-
-        payment_instructions:
-          paymentInstructions.trim() ||
-          null,
-      };
-
-      if (settingsId) {
-        const updateSettingsResponse =
-          await fetch(
-            `${supabaseUrl}/rest/v1/academy_settings?id=eq.${encodeURIComponent(
-              settingsId
-            )}`,
-            {
-              method: "PATCH",
-              headers: {
-                apikey: supabaseKey,
-                Authorization: `Bearer ${accessToken}`,
-                "Content-Type":
-                  "application/json",
-                Prefer:
-                  "return=representation",
-              },
-              body: JSON.stringify(
-                settingsPayload
-              ),
-            }
-          );
-
-        if (!updateSettingsResponse.ok) {
-          let message =
-            "تعذر تحديث إعدادات الأكاديمية.";
-
-          try {
-            const result =
-              await updateSettingsResponse.json();
-
-            if (result?.message) {
-              message =
-                result.message;
-            }
-          } catch {}
-
-          throw new Error(message);
-        }
-      } else {
-        const createSettingsResponse =
-          await fetch(
-            `${supabaseUrl}/rest/v1/academy_settings`,
-            {
-              method: "POST",
-              headers: {
-                apikey: supabaseKey,
-                Authorization: `Bearer ${accessToken}`,
-                "Content-Type":
-                  "application/json",
-                Prefer:
-                  "return=representation",
-              },
-              body: JSON.stringify(
-                settingsPayload
-              ),
-            }
-          );
-
-        if (!createSettingsResponse.ok) {
-          let message =
-            "تعذر حفظ إعدادات الأكاديمية.";
-
-          try {
-            const result =
-              await createSettingsResponse.json();
-
-            if (result?.message) {
-              message =
-                result.message;
-            }
-          } catch {}
-
-          throw new Error(message);
-        }
-
-        const createdSettings: AcademySettingsRow[] =
-          await createSettingsResponse.json();
-
-        if (createdSettings.length > 0) {
-          setSettingsId(
-            createdSettings[0].id
-          );
-        }
-      }
+      setBankAccountId(
+        saved.bank_account_id
+      );
 
       setSuccess(
         "تم حفظ بيانات الأكاديمية والحساب البنكي والتواصل بنجاح."
+      );
+
+      await loadBankAccount(
+        saved.bank_account_id
       );
     } catch (err) {
       setError(
@@ -663,14 +536,16 @@ export default function SettingsPage() {
       className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
     >
       <div className="mx-auto max-w-[1450px] px-4 py-6 sm:px-5 sm:py-8 lg:px-10">
-        {/* رأس الصفحة */}
         <div className="mb-7 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <Link
               href="/trainer"
               className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
             >
-              <ArrowRight size={16} />
+              <ArrowRight
+                size={16}
+              />
+
               العودة إلى لوحة المدرب
             </Link>
 
@@ -687,7 +562,9 @@ export default function SettingsPage() {
 
           <button
             type="button"
-            onClick={handleSave}
+            onClick={
+              handleSave
+            }
             disabled={saving}
             className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-5 py-3 font-bold text-white transition hover:bg-[#173e61] disabled:opacity-60 sm:w-auto"
           >
@@ -697,7 +574,9 @@ export default function SettingsPage() {
                 className="animate-spin"
               />
             ) : (
-              <Save size={18} />
+              <Save
+                size={18}
+              />
             )}
 
             {saving
@@ -725,38 +604,54 @@ export default function SettingsPage() {
 
         <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
           <section className="space-y-6">
-            {/* الأكاديمية */}
             <SettingsCard
-              icon={<Building2 size={21} />}
+              icon={
+                <Building2
+                  size={21}
+                />
+              }
               title="بيانات الأكاديمية"
               description="الاسم الذي سيظهر داخل المنصة."
             >
               <Field
                 label="اسم الأكاديمية"
                 value={academyName}
-                onChange={setAcademyName}
+                onChange={
+                  setAcademyName
+                }
                 placeholder="أكاديمية المنال"
               />
             </SettingsCard>
 
-            {/* التواصل */}
             <SettingsCard
-              icon={<MessageCircle size={21} />}
+              icon={
+                <MessageCircle
+                  size={21}
+                />
+              }
               title="التواصل"
               description="تظهر هذه الوسائل للمتدرب أثناء التسجيل أو عند طلب المساعدة."
             >
               <div className="grid gap-5 md:grid-cols-2">
                 <Field
                   label="رقم واتساب الأكاديمية"
-                  value={whatsappNumber}
-                  onChange={setWhatsappNumber}
+                  value={
+                    whatsappNumber
+                  }
+                  onChange={
+                    setWhatsappNumber
+                  }
                   placeholder="مثال: 05xxxxxxxx"
                 />
 
                 <Field
                   label="بريد التواصل"
-                  value={contactEmail}
-                  onChange={setContactEmail}
+                  value={
+                    contactEmail
+                  }
+                  onChange={
+                    setContactEmail
+                  }
                   placeholder="example@email.com"
                   type="email"
                 />
@@ -770,12 +665,17 @@ export default function SettingsPage() {
                 <div className="mt-3 flex flex-wrap gap-3">
                   {whatsappLink && (
                     <a
-                      href={whatsappLink}
+                      href={
+                        whatsappLink
+                      }
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex items-center gap-2 rounded-xl bg-[#eaf6ef] px-4 py-2.5 text-sm font-bold text-[#3d875f]"
                     >
-                      <MessageCircle size={17} />
+                      <MessageCircle
+                        size={17}
+                      />
+
                       واتساب
                     </a>
                   )}
@@ -785,7 +685,10 @@ export default function SettingsPage() {
                       href={`mailto:${contactEmail}`}
                       className="inline-flex items-center gap-2 rounded-xl border border-[#ded5c7] px-4 py-2.5 text-sm font-bold"
                     >
-                      <Mail size={17} />
+                      <Mail
+                        size={17}
+                      />
+
                       البريد الإلكتروني
                     </a>
                   )}
@@ -793,38 +696,57 @@ export default function SettingsPage() {
               </div>
             </SettingsCard>
 
-            {/* الحساب البنكي */}
             <SettingsCard
-              icon={<Banknote size={21} />}
+              icon={
+                <Banknote
+                  size={21}
+                />
+              }
               title="الحساب البنكي"
               description="يظهر للمتدرب عند التسجيل في البرامج المدفوعة."
             >
               <div className="grid gap-5 md:grid-cols-2">
                 <Field
                   label="اسم الحساب داخل المنصة"
-                  value={accountName}
-                  onChange={setAccountName}
+                  value={
+                    accountName
+                  }
+                  onChange={
+                    setAccountName
+                  }
                   placeholder="الحساب الرئيسي"
                 />
 
                 <Field
                   label="اسم البنك"
-                  value={bankName}
-                  onChange={setBankName}
+                  value={
+                    bankName
+                  }
+                  onChange={
+                    setBankName
+                  }
                   placeholder="مثال: مصرف الراجحي"
                 />
 
                 <Field
                   label="اسم المستفيد"
-                  value={beneficiaryName}
-                  onChange={setBeneficiaryName}
+                  value={
+                    beneficiaryName
+                  }
+                  onChange={
+                    setBeneficiaryName
+                  }
                   placeholder="اسم صاحب الحساب"
                 />
 
                 <Field
                   label="رقم الحساب"
-                  value={accountNumber}
-                  onChange={setAccountNumber}
+                  value={
+                    accountNumber
+                  }
+                  onChange={
+                    setAccountNumber
+                  }
                   placeholder="اختياري"
                 />
               </div>
@@ -832,6 +754,7 @@ export default function SettingsPage() {
               <div className="mt-5">
                 <label className="mb-2 block text-sm font-bold">
                   رقم الآيبان
+
                   <span className="mr-1 text-red-500">
                     *
                   </span>
@@ -840,8 +763,13 @@ export default function SettingsPage() {
                 <div className="flex flex-col gap-3 sm:flex-row">
                   <input
                     value={iban}
-                    onChange={(event) =>
-                      setIban(event.target.value)
+                    onChange={(
+                      event
+                    ) =>
+                      setIban(
+                        event.target
+                          .value
+                      )
                     }
                     placeholder="SA..."
                     dir="ltr"
@@ -850,18 +778,28 @@ export default function SettingsPage() {
 
                   <button
                     type="button"
-                    onClick={copyIban}
-                    disabled={!iban.trim()}
+                    onClick={
+                      copyIban
+                    }
+                    disabled={
+                      !iban.trim()
+                    }
                     className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#b88739] px-5 py-3 font-bold text-[#9d6d2a] disabled:opacity-40"
                   >
                     {copied ? (
                       <>
-                        <CheckCircle2 size={17} />
+                        <CheckCircle2
+                          size={17}
+                        />
+
                         تم النسخ
                       </>
                     ) : (
                       <>
-                        <Copy size={17} />
+                        <Copy
+                          size={17}
+                        />
+
                         نسخ الآيبان
                       </>
                     )}
@@ -870,16 +808,23 @@ export default function SettingsPage() {
               </div>
             </SettingsCard>
 
-            {/* QR */}
             <SettingsCard
-              icon={<QrCode size={21} />}
+              icon={
+                <QrCode
+                  size={21}
+                />
+              }
               title="باركود التحويل"
               description="يمكن إضافة رابط صورة QR للحساب البنكي."
             >
               <Field
                 label="رابط صورة الباركود"
-                value={qrCodeUrl}
-                onChange={setQrCodeUrl}
+                value={
+                  qrCodeUrl
+                }
+                onChange={
+                  setQrCodeUrl
+                }
                 placeholder="https://..."
               />
 
@@ -904,17 +849,25 @@ export default function SettingsPage() {
               </p>
             </SettingsCard>
 
-            {/* تعليمات السداد */}
             <SettingsCard
-              icon={<CreditCard size={21} />}
+              icon={
+                <CreditCard
+                  size={21}
+                />
+              }
               title="تعليمات السداد"
               description="رسالة تظهر للمتدرب قبل رفع الإيصال."
             >
               <textarea
-                value={paymentInstructions}
-                onChange={(event) =>
+                value={
+                  paymentInstructions
+                }
+                onChange={(
+                  event
+                ) =>
                   setPaymentInstructions(
-                    event.target.value
+                    event.target
+                      .value
                   )
                 }
                 rows={5}
@@ -924,12 +877,13 @@ export default function SettingsPage() {
             </SettingsCard>
           </section>
 
-          {/* الجانب */}
           <aside className="space-y-6">
             <div className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6 xl:sticky xl:top-6">
               <div className="flex items-center gap-3">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
-                  <Settings size={22} />
+                  <Settings
+                    size={22}
+                  />
                 </div>
 
                 <div>
@@ -946,7 +900,11 @@ export default function SettingsPage() {
 
               <div className="mt-6 space-y-4">
                 <SummaryRow
-                  icon={<Smartphone size={16} />}
+                  icon={
+                    <Smartphone
+                      size={16}
+                    />
+                  }
                   label="واتساب"
                   value={
                     whatsappNumber ||
@@ -955,7 +913,11 @@ export default function SettingsPage() {
                 />
 
                 <SummaryRow
-                  icon={<Mail size={16} />}
+                  icon={
+                    <Mail
+                      size={16}
+                    />
+                  }
                   label="البريد"
                   value={
                     contactEmail ||
@@ -964,7 +926,11 @@ export default function SettingsPage() {
                 />
 
                 <SummaryRow
-                  icon={<Banknote size={16} />}
+                  icon={
+                    <Banknote
+                      size={16}
+                    />
+                  }
                   label="البنك"
                   value={
                     bankName ||
@@ -973,7 +939,11 @@ export default function SettingsPage() {
                 />
 
                 <SummaryRow
-                  icon={<Clipboard size={16} />}
+                  icon={
+                    <Clipboard
+                      size={16}
+                    />
+                  }
                   label="الآيبان"
                   value={
                     iban ||
@@ -1054,7 +1024,9 @@ function Field({
 }: {
   label: string;
   value: string;
-  onChange: (value: string) => void;
+  onChange: (
+    value: string
+  ) => void;
   placeholder: string;
   type?: string;
 }) {
@@ -1067,10 +1039,17 @@ function Field({
       <input
         type={type}
         value={value}
-        onChange={(event) =>
-          onChange(event.target.value)
+        onChange={(
+          event
+        ) =>
+          onChange(
+            event.target
+              .value
+          )
         }
-        placeholder={placeholder}
+        placeholder={
+          placeholder
+        }
         className="input-style"
       />
     </div>
