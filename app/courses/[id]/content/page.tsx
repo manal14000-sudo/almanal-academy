@@ -886,7 +886,8 @@ export default function CourseContentPage() {
       "general";
 
     /*
-      storageName لا يحتوي أي حروف عربية.
+      الاسم الداخلي في Supabase Storage آمن ولا يحتوي أحرفًا عربية.
+      الاسم العربي الأصلي يبقى محفوظًا لاحقًا في file_name للعرض داخل المنصة.
     */
     const storageName =
       safeFileName(
@@ -895,6 +896,23 @@ export default function CourseContentPage() {
 
     const storagePath =
       `${courseId}/${folder}/${storageName}`;
+
+    /*
+      ننشئ نسخة من الملف نفسه باسم آمن قبل إرسالها إلى Supabase.
+      هذا يمنع اسم الملف العربي الأصلي من الوصول إلى Storage كمفتاح للملف.
+    */
+    const safeFile =
+      new File(
+        [file],
+        storageName,
+        {
+          type:
+            file.type ||
+            "application/octet-stream",
+          lastModified:
+            file.lastModified,
+        }
+      );
 
     const response =
       await fetch(
@@ -912,14 +930,14 @@ export default function CourseContentPage() {
               `Bearer ${accessToken}`,
 
             "Content-Type":
-              file.type ||
+              safeFile.type ||
               "application/octet-stream",
 
             "x-upsert":
               "false",
           },
 
-          body: file,
+          body: safeFile,
         }
       );
 
