@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 import {
   Bell,
@@ -15,6 +16,7 @@ import {
   Home,
   LayoutDashboard,
   Library,
+  LogOut,
   Medal,
   Plus,
   Settings,
@@ -183,6 +185,8 @@ function formatHijriDate(date: Date) {
 }
 
 export default function TrainerPage() {
+  const router = useRouter();
+
   const [gregorianDate, setGregorianDate] = useState("");
   const [hijriDate, setHijriDate] = useState("");
 
@@ -206,6 +210,33 @@ export default function TrainerPage() {
       window.clearInterval(interval);
     };
   }, []);
+
+  function handleLogout() {
+    const clearAuthStorage = (storage: Storage) => {
+      const keysToRemove: string[] = [];
+
+      for (let index = 0; index < storage.length; index += 1) {
+        const key = storage.key(index);
+
+        if (!key) continue;
+
+        if (
+          key.startsWith("academy_") ||
+          (key.startsWith("sb-") && key.includes("auth-token"))
+        ) {
+          keysToRemove.push(key);
+        }
+      }
+
+      keysToRemove.forEach((key) => storage.removeItem(key));
+    };
+
+    clearAuthStorage(localStorage);
+    clearAuthStorage(sessionStorage);
+
+    router.replace("/login");
+    router.refresh();
+  }
 
   return (
     <main
@@ -257,6 +288,19 @@ export default function TrainerPage() {
                 );
               })}
             </nav>
+
+            {/* تسجيل الخروج */}
+            <div className="px-5 pb-2">
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="flex w-full items-center gap-4 rounded-xl border border-red-100 px-4 py-3 text-right font-bold text-red-600 transition hover:bg-red-50"
+              >
+                <LogOut size={19} strokeWidth={1.8} />
+
+                <span>تسجيل الخروج</span>
+              </button>
+            </div>
 
             {/* المساعدة */}
             <div className="m-5 rounded-2xl bg-[#102f4c] p-5 text-white">
