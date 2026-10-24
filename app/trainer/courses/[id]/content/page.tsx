@@ -62,14 +62,14 @@ type ContentItem = {
   file_name: string | null;
   mime_type: string | null;
   file_size: number | null;
-  video_duration_seconds: number | null;
   downloadable: boolean;
   visibility_rule: VisibilityRule;
   is_visible: boolean;
   sort_order: number;
 };
 
-const MAX_FILE_SIZE = 50 * 1024 * 1024;
+const MAX_FILE_SIZE =
+  50 * 1024 * 1024;
 
 const allowedMimeTypes = [
   "application/pdf",
@@ -84,38 +84,141 @@ const allowedMimeTypes = [
 ];
 
 function getAccessToken() {
-  if (typeof window === "undefined") return null;
+  if (
+    typeof window ===
+    "undefined"
+  ) {
+    return null;
+  }
 
   return (
-    localStorage.getItem("academy_access_token") ||
-    sessionStorage.getItem("academy_access_token")
+    localStorage.getItem(
+      "academy_access_token"
+    ) ||
+    sessionStorage.getItem(
+      "academy_access_token"
+    )
   );
 }
 
-function getContentIcon(type: ContentType) {
+function encodeStoragePath(
+  path: string
+) {
+  return path
+    .split("/")
+    .map((part) =>
+      encodeURIComponent(part)
+    )
+    .join("/");
+}
+
+/*
+  اسم الملف داخل Storage سيكون آمنًا.
+  الاسم العربي الأصلي يبقى محفوظًا في file_name.
+*/
+function safeFileName(
+  originalName: string
+) {
+  const extensionPart =
+    originalName.includes(".")
+      ? originalName
+          .split(".")
+          .pop() || ""
+      : "";
+
+  const extension =
+    extensionPart
+      .toLowerCase()
+      .replace(
+        /[^a-z0-9]/g,
+        ""
+      );
+
+  const uniqueId =
+    typeof crypto !==
+      "undefined" &&
+    typeof crypto.randomUUID ===
+      "function"
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random()
+          .toString(36)
+          .slice(2)}`;
+
+  return extension
+    ? `file-${uniqueId}.${extension}`
+    : `file-${uniqueId}`;
+}
+
+function formatFileSize(
+  bytes: number | null
+) {
+  if (!bytes) {
+    return "";
+  }
+
+  if (bytes < 1024) {
+    return `${bytes} B`;
+  }
+
+  if (
+    bytes <
+    1024 * 1024
+  ) {
+    return `${(
+      bytes / 1024
+    ).toFixed(1)} KB`;
+  }
+
+  return `${(
+    bytes /
+    (1024 * 1024)
+  ).toFixed(1)} MB`;
+}
+
+function getContentIcon(
+  type: ContentType
+) {
   switch (type) {
     case "video":
-      return <Video size={20} />;
+      return (
+        <Video size={20} />
+      );
 
     case "pdf":
     case "word":
-      return <FileText size={20} />;
+      return (
+        <FileText size={20} />
+      );
 
     case "powerpoint":
-      return <Presentation size={20} />;
+      return (
+        <Presentation
+          size={20}
+        />
+      );
 
     case "image":
-      return <FileImage size={20} />;
+      return (
+        <FileImage size={20} />
+      );
 
     case "zip":
-      return <FileArchive size={20} />;
+      return (
+        <FileArchive
+          size={20}
+        />
+      );
 
     default:
-      return <Link2 size={20} />;
+      return (
+        <Link2 size={20} />
+      );
   }
 }
 
-function getTypeLabel(type: ContentType) {
+function getTypeLabel(
+  type: ContentType
+) {
   switch (type) {
     case "video":
       return "فيديو";
@@ -143,7 +246,9 @@ function getTypeLabel(type: ContentType) {
   }
 }
 
-function getVisibilityLabel(rule: VisibilityRule) {
+function getVisibilityLabel(
+  rule: VisibilityRule
+) {
   switch (rule) {
     case "immediate":
       return "متاح الآن";
@@ -162,192 +267,250 @@ function getVisibilityLabel(rule: VisibilityRule) {
   }
 }
 
-function getTypeFromFile(file: File): ContentType {
-  if (file.type === "application/pdf") {
+function getTypeFromFile(
+  file: File
+): ContentType {
+  const mime =
+    file.type;
+
+  if (
+    mime ===
+    "application/pdf"
+  ) {
     return "pdf";
   }
 
   if (
-    file.type === "application/msword" ||
-    file.type ===
+    mime ===
+      "application/msword" ||
+    mime ===
       "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
   ) {
     return "word";
   }
 
   if (
-    file.type === "application/vnd.ms-powerpoint" ||
-    file.type ===
+    mime ===
+      "application/vnd.ms-powerpoint" ||
+    mime ===
       "application/vnd.openxmlformats-officedocument.presentationml.presentation"
   ) {
     return "powerpoint";
   }
 
   if (
-    file.type === "image/jpeg" ||
-    file.type === "image/png" ||
-    file.type === "image/webp"
+    mime ===
+      "image/jpeg" ||
+    mime ===
+      "image/png" ||
+    mime ===
+      "image/webp"
   ) {
     return "image";
   }
 
-  if (file.type === "application/zip") {
+  if (
+    mime ===
+    "application/zip"
+  ) {
     return "zip";
   }
 
   return "external_link";
 }
 
-function safeFileName(name: string) {
-  const parts = name.split(".");
-
-  const extension =
-    parts.length > 1
-      ? parts.pop()?.toLowerCase() || ""
-      : "";
-
-  const baseName = parts
-    .join(".")
-    .replace(/[^\u0600-\u06FFa-zA-Z0-9-_]/g, "-")
-    .replace(/-+/g, "-")
-    .slice(0, 80);
-
-  const unique =
-    typeof crypto !== "undefined" &&
-    crypto.randomUUID
-      ? crypto.randomUUID()
-      : `${Date.now()}-${Math.random()
-          .toString(36)
-          .slice(2)}`;
-
-  return extension
-    ? `${baseName || "file"}-${unique}.${extension}`
-    : `${baseName || "file"}-${unique}`;
-}
-
-function encodeStoragePath(path: string) {
-  return path
-    .split("/")
-    .map((part) => encodeURIComponent(part))
-    .join("/");
-}
-
-function formatFileSize(bytes: number | null) {
-  if (!bytes) return "";
-
-  if (bytes < 1024) {
-    return `${bytes} B`;
-  }
-
-  if (bytes < 1024 * 1024) {
-    return `${(bytes / 1024).toFixed(1)} KB`;
-  }
-
-  return `${(bytes / (1024 * 1024)).toFixed(
-    1
-  )} MB`;
-}
-
 export default function CourseContentPage() {
-  const params = useParams();
+  const params =
+    useParams();
 
-  const rawId = Array.isArray(params?.id)
-    ? params.id[0]
-    : params?.id;
+  const rawId =
+    Array.isArray(
+      params?.id
+    )
+      ? params.id[0]
+      : params?.id;
 
-  const courseId = String(rawId || "");
-
-  const [course, setCourse] =
-    useState<Course | null>(null);
-
-  const [sessions, setSessions] =
-    useState<Session[]>([]);
-
-  const [items, setItems] =
-    useState<ContentItem[]>([]);
-
-  const [loading, setLoading] =
-    useState(true);
-
-  const [saving, setSaving] =
-    useState(false);
-
-  const [actionId, setActionId] =
-    useState<string | null>(null);
-
-  const [error, setError] =
-    useState("");
-
-  const [success, setSuccess] =
-    useState("");
-
-  const [showForm, setShowForm] =
-    useState(false);
-
-  const [editingId, setEditingId] =
-    useState<string | null>(null);
-
-  const [title, setTitle] =
-    useState("");
-
-  const [description, setDescription] =
-    useState("");
-
-  const [sessionId, setSessionId] =
-    useState("");
-
-  const [contentType, setContentType] =
-    useState<ContentType>("pdf");
-
-  const [sourceMode, setSourceMode] =
-    useState<"upload" | "external">(
-      "upload"
+  const courseId =
+    String(
+      rawId || ""
     );
 
-  const [selectedFile, setSelectedFile] =
-    useState<File | null>(null);
+  const [
+    course,
+    setCourse,
+  ] =
+    useState<Course | null>(
+      null
+    );
 
-  const [externalUrl, setExternalUrl] =
+  const [
+    sessions,
+    setSessions,
+  ] =
+    useState<Session[]>([]);
+
+  const [
+    items,
+    setItems,
+  ] =
+    useState<ContentItem[]>(
+      []
+    );
+
+  const [
+    loading,
+    setLoading,
+  ] =
+    useState(true);
+
+  const [
+    saving,
+    setSaving,
+  ] =
+    useState(false);
+
+  const [
+    actionId,
+    setActionId,
+  ] =
+    useState<
+      string | null
+    >(null);
+
+  const [
+    error,
+    setError,
+  ] =
+    useState("");
+
+  const [
+    success,
+    setSuccess,
+  ] =
+    useState("");
+
+  const [
+    showForm,
+    setShowForm,
+  ] =
+    useState(false);
+
+  const [
+    editingId,
+    setEditingId,
+  ] =
+    useState<
+      string | null
+    >(null);
+
+  const [
+    title,
+    setTitle,
+  ] =
+    useState("");
+
+  const [
+    description,
+    setDescription,
+  ] =
+    useState("");
+
+  const [
+    sessionId,
+    setSessionId,
+  ] =
+    useState("");
+
+  const [
+    contentType,
+    setContentType,
+  ] =
+    useState<ContentType>(
+      "pdf"
+    );
+
+  const [
+    sourceMode,
+    setSourceMode,
+  ] =
+    useState<
+      "upload" | "external"
+    >("upload");
+
+  const [
+    selectedFile,
+    setSelectedFile,
+  ] =
+    useState<
+      File | null
+    >(null);
+
+  const [
+    externalUrl,
+    setExternalUrl,
+  ] =
     useState("");
 
   const [
     existingStoragePath,
     setExistingStoragePath,
-  ] = useState<string | null>(null);
+  ] =
+    useState<
+      string | null
+    >(null);
 
   const [
     existingFileName,
     setExistingFileName,
-  ] = useState<string | null>(null);
+  ] =
+    useState<
+      string | null
+    >(null);
 
-  const [downloadable, setDownloadable] =
+  const [
+    downloadable,
+    setDownloadable,
+  ] =
     useState(false);
 
   const [
     visibilityRule,
     setVisibilityRule,
-  ] = useState<VisibilityRule>(
-    "immediate"
-  );
+  ] =
+    useState<VisibilityRule>(
+      "immediate"
+    );
 
-  const [isVisible, setIsVisible] =
+  const [
+    isVisible,
+    setIsVisible,
+  ] =
     useState(true);
 
-  const [sortOrder, setSortOrder] =
+  const [
+    sortOrder,
+    setSortOrder,
+  ] =
     useState("1");
 
   useEffect(() => {
-    if (!courseId) return;
+    if (!courseId) {
+      return;
+    }
 
     loadPage();
   }, [courseId]);
 
-  const sortedItems = useMemo(() => {
-    return [...items].sort(
-      (a, b) =>
-        a.sort_order - b.sort_order
-    );
-  }, [items]);
+  const sortedItems =
+    useMemo(() => {
+      return [
+        ...items,
+      ].sort(
+        (a, b) =>
+          a.sort_order -
+          b.sort_order
+      );
+    }, [items]);
 
   async function loadPage() {
     setLoading(true);
@@ -378,8 +541,11 @@ export default function CourseContentPage() {
     }
 
     const headers = {
-      apikey: supabaseKey,
-      Authorization: `Bearer ${accessToken}`,
+      apikey:
+        supabaseKey,
+
+      Authorization:
+        `Bearer ${accessToken}`,
     };
 
     try {
@@ -387,74 +553,97 @@ export default function CourseContentPage() {
         courseResponse,
         sessionsResponse,
         contentResponse,
-      ] = await Promise.all([
-        fetch(
-          `${supabaseUrl}/rest/v1/courses?id=eq.${encodeURIComponent(
-            courseId
-          )}&select=id,title&limit=1`,
-          {
-            headers,
-            cache: "no-store",
-          }
-        ),
+      ] =
+        await Promise.all([
+          fetch(
+            `${supabaseUrl}/rest/v1/courses?id=eq.${encodeURIComponent(
+              courseId
+            )}&select=id,title&limit=1`,
+            {
+              headers,
+              cache:
+                "no-store",
+            }
+          ),
 
-        fetch(
-          `${supabaseUrl}/rest/v1/course_sessions?course_id=eq.${encodeURIComponent(
-            courseId
-          )}&select=id,title,session_number&order=sort_order.asc`,
-          {
-            headers,
-            cache: "no-store",
-          }
-        ),
+          fetch(
+            `${supabaseUrl}/rest/v1/course_sessions?course_id=eq.${encodeURIComponent(
+              courseId
+            )}&select=id,title,session_number&order=sort_order.asc`,
+            {
+              headers,
+              cache:
+                "no-store",
+            }
+          ),
 
-        fetch(
-          `${supabaseUrl}/rest/v1/course_content_items?course_id=eq.${encodeURIComponent(
-            courseId
-          )}&select=*&order=sort_order.asc`,
-          {
-            headers,
-            cache: "no-store",
-          }
-        ),
-      ]);
+          fetch(
+            `${supabaseUrl}/rest/v1/course_content_items?course_id=eq.${encodeURIComponent(
+              courseId
+            )}&select=*&order=sort_order.asc`,
+            {
+              headers,
+              cache:
+                "no-store",
+            }
+          ),
+        ]);
 
-      if (!courseResponse.ok) {
+      if (
+        !courseResponse.ok
+      ) {
         throw new Error(
           "تعذر تحميل بيانات الدورة."
         );
       }
 
-      if (!sessionsResponse.ok) {
+      if (
+        !sessionsResponse.ok
+      ) {
         throw new Error(
           "تعذر تحميل محاضرات الدورة."
         );
       }
 
-      if (!contentResponse.ok) {
+      if (
+        !contentResponse.ok
+      ) {
         throw new Error(
           "تعذر تحميل محتوى الدورة."
         );
       }
 
-      const courseData: Course[] =
+      const courseData:
+        Course[] =
         await courseResponse.json();
 
-      const sessionsData: Session[] =
+      const sessionsData:
+        Session[] =
         await sessionsResponse.json();
 
-      const contentData: ContentItem[] =
+      const contentData:
+        ContentItem[] =
         await contentResponse.json();
 
-      if (!courseData.length) {
+      if (
+        !courseData.length
+      ) {
         throw new Error(
           "لم يتم العثور على الدورة."
         );
       }
 
-      setCourse(courseData[0]);
-      setSessions(sessionsData);
-      setItems(contentData);
+      setCourse(
+        courseData[0]
+      );
+
+      setSessions(
+        sessionsData
+      );
+
+      setItems(
+        contentData
+      );
     } catch (err) {
       setError(
         err instanceof Error
@@ -471,18 +660,43 @@ export default function CourseContentPage() {
     setTitle("");
     setDescription("");
     setSessionId("");
-    setContentType("pdf");
-    setSourceMode("upload");
-    setSelectedFile(null);
+
+    setContentType(
+      "pdf"
+    );
+
+    setSourceMode(
+      "upload"
+    );
+
+    setSelectedFile(
+      null
+    );
+
     setExternalUrl("");
-    setExistingStoragePath(null);
-    setExistingFileName(null);
-    setDownloadable(false);
-    setVisibilityRule("immediate");
+
+    setExistingStoragePath(
+      null
+    );
+
+    setExistingFileName(
+      null
+    );
+
+    setDownloadable(
+      false
+    );
+
+    setVisibilityRule(
+      "immediate"
+    );
+
     setIsVisible(true);
 
     setSortOrder(
-      String(items.length + 1)
+      String(
+        items.length + 1
+      )
     );
   }
 
@@ -493,23 +707,30 @@ export default function CourseContentPage() {
 
     window.scrollTo({
       top: 0,
-      behavior: "smooth",
+      behavior:
+        "smooth",
     });
   }
 
   function editItem(
     item: ContentItem
   ) {
-    setEditingId(item.id);
+    setEditingId(
+      item.id
+    );
 
-    setTitle(item.title);
+    setTitle(
+      item.title
+    );
 
     setDescription(
-      item.description || ""
+      item.description ||
+        ""
     );
 
     setSessionId(
-      item.session_id || ""
+      item.session_id ||
+        ""
     );
 
     setContentType(
@@ -522,10 +743,13 @@ export default function CourseContentPage() {
         : "external"
     );
 
-    setSelectedFile(null);
+    setSelectedFile(
+      null
+    );
 
     setExternalUrl(
-      item.external_url || ""
+      item.external_url ||
+        ""
     );
 
     setExistingStoragePath(
@@ -549,24 +773,31 @@ export default function CourseContentPage() {
     );
 
     setSortOrder(
-      String(item.sort_order)
+      String(
+        item.sort_order
+      )
     );
 
     setShowForm(true);
 
     window.scrollTo({
       top: 0,
-      behavior: "smooth",
+      behavior:
+        "smooth",
     });
   }
 
   function handleFileChange(
-    event: React.ChangeEvent<HTMLInputElement>
+    event:
+      React.ChangeEvent<HTMLInputElement>
   ) {
     const file =
-      event.target.files?.[0];
+      event.target
+        .files?.[0];
 
-    if (!file) return;
+    if (!file) {
+      return;
+    }
 
     setError("");
     setSuccess("");
@@ -576,7 +807,9 @@ export default function CourseContentPage() {
         file.type
       )
     ) {
-      setSelectedFile(null);
+      setSelectedFile(
+        null
+      );
 
       setError(
         "نوع الملف غير مسموح. الملفات المدعومة: PDF وWord وPowerPoint والصور وZIP."
@@ -586,9 +819,12 @@ export default function CourseContentPage() {
     }
 
     if (
-      file.size > MAX_FILE_SIZE
+      file.size >
+      MAX_FILE_SIZE
     ) {
-      setSelectedFile(null);
+      setSelectedFile(
+        null
+      );
 
       setError(
         "حجم الملف يجب ألا يتجاوز 50 MB."
@@ -597,13 +833,14 @@ export default function CourseContentPage() {
       return;
     }
 
-    const detectedType =
-      getTypeFromFile(file);
-
-    setSelectedFile(file);
+    setSelectedFile(
+      file
+    );
 
     setContentType(
-      detectedType
+      getTypeFromFile(
+        file
+      )
     );
 
     if (!title.trim()) {
@@ -624,48 +861,79 @@ export default function CourseContentPage() {
   ) {
     const supabaseUrl =
       process.env
-        .NEXT_PUBLIC_SUPABASE_URL!;
+        .NEXT_PUBLIC_SUPABASE_URL;
 
     const supabaseKey =
       process.env
-        .NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+        .NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
     const accessToken =
-      getAccessToken()!;
+      getAccessToken();
+
+    if (
+      !supabaseUrl ||
+      !supabaseKey ||
+      !accessToken
+    ) {
+      throw new Error(
+        "انتهت جلسة تسجيل الدخول."
+      );
+    }
 
     const folder =
-      sessionId || "general";
+      sessionId ||
+      "general";
 
-    const fileName =
-      safeFileName(file.name);
+    const storageName =
+      safeFileName(
+        file.name
+      );
 
     const storagePath =
-      `${courseId}/${folder}/${fileName}`;
+      `${courseId}/${folder}/${storageName}`;
 
-    const response = await fetch(
-      `${supabaseUrl}/storage/v1/object/course-materials/${encodeStoragePath(
-        storagePath
-      )}`,
-      {
-        method: "POST",
+    /*
+      لا نرسل File نفسه.
+      نرسل البيانات فقط حتى لا يصل اسم الملف العربي
+      إلى Supabase Storage.
+    */
+    const fileBuffer =
+      await file.arrayBuffer();
 
-        headers: {
-          apikey: supabaseKey,
-          Authorization: `Bearer ${accessToken}`,
-          "Content-Type":
-            file.type,
-          "x-upsert": "false",
-        },
+    const response =
+      await fetch(
+        `${supabaseUrl}/storage/v1/object/course-materials/${encodeStoragePath(
+          storagePath
+        )}`,
+        {
+          method: "POST",
 
-        body: file,
-      }
-    );
+          headers: {
+            apikey:
+              supabaseKey,
+
+            Authorization:
+              `Bearer ${accessToken}`,
+
+            "Content-Type":
+              file.type ||
+              "application/octet-stream",
+
+            "x-upsert":
+              "false",
+          },
+
+          body: fileBuffer,
+        }
+      );
 
     if (!response.ok) {
       const result =
         await response
           .json()
-          .catch(() => null);
+          .catch(
+            () => null
+          );
 
       throw new Error(
         result?.message ||
@@ -703,11 +971,15 @@ export default function CourseContentPage() {
         storagePath
       )}`,
       {
-        method: "DELETE",
+        method:
+          "DELETE",
 
         headers: {
-          apikey: supabaseKey,
-          Authorization: `Bearer ${accessToken}`,
+          apikey:
+            supabaseKey,
+
+          Authorization:
+            `Bearer ${accessToken}`,
         },
       }
     );
@@ -737,25 +1009,32 @@ export default function CourseContentPage() {
       );
     }
 
-    const response = await fetch(
-      `${supabaseUrl}/storage/v1/object/sign/course-materials/${encodeStoragePath(
-        storagePath
-      )}`,
-      {
-        method: "POST",
+    const response =
+      await fetch(
+        `${supabaseUrl}/storage/v1/object/sign/course-materials/${encodeStoragePath(
+          storagePath
+        )}`,
+        {
+          method: "POST",
 
-        headers: {
-          apikey: supabaseKey,
-          Authorization: `Bearer ${accessToken}`,
-          "Content-Type":
-            "application/json",
-        },
+          headers: {
+            apikey:
+              supabaseKey,
 
-        body: JSON.stringify({
-          expiresIn: 3600,
-        }),
-      }
-    );
+            Authorization:
+              `Bearer ${accessToken}`,
+
+            "Content-Type":
+              "application/json",
+          },
+
+          body:
+            JSON.stringify({
+              expiresIn:
+                3600,
+            }),
+        }
+      );
 
     if (!response.ok) {
       throw new Error(
@@ -792,10 +1071,14 @@ export default function CourseContentPage() {
     item: ContentItem
   ) {
     setError("");
-    setActionId(item.id);
+    setActionId(
+      item.id
+    );
 
     try {
-      if (item.external_url) {
+      if (
+        item.external_url
+      ) {
         window.open(
           item.external_url,
           "_blank",
@@ -805,7 +1088,9 @@ export default function CourseContentPage() {
         return;
       }
 
-      if (item.storage_path) {
+      if (
+        item.storage_path
+      ) {
         const url =
           await createSignedUrl(
             item.storage_path
@@ -847,7 +1132,8 @@ export default function CourseContentPage() {
     }
 
     if (
-      sourceMode === "external" &&
+      sourceMode ===
+        "external" &&
       !externalUrl.trim()
     ) {
       setError(
@@ -858,7 +1144,8 @@ export default function CourseContentPage() {
     }
 
     if (
-      sourceMode === "upload" &&
+      sourceMode ===
+        "upload" &&
       !selectedFile &&
       !existingStoragePath
     ) {
@@ -870,11 +1157,13 @@ export default function CourseContentPage() {
     }
 
     if (
-      sourceMode === "upload" &&
-      contentType === "video"
+      sourceMode ===
+        "upload" &&
+      contentType ===
+        "video"
     ) {
       setError(
-        "رفع الفيديو المباشر غير مفعّل هنا. سنخصص للفيديو نظام مشاهدة آمن."
+        "رفع الفيديو كملف غير مفعّل هنا حاليًا. استخدمي رابطًا خارجيًا للفيديو."
       );
 
       return;
@@ -945,7 +1234,8 @@ export default function CourseContentPage() {
         | null = null;
 
       if (
-        sourceMode === "upload"
+        sourceMode ===
+        "upload"
       ) {
         finalStoragePath =
           newlyUploadedPath ||
@@ -956,7 +1246,8 @@ export default function CourseContentPage() {
             selectedFile.name;
 
           finalMimeType =
-            selectedFile.type;
+            selectedFile.type ||
+            null;
 
           finalFileSize =
             selectedFile.size;
@@ -987,10 +1278,12 @@ export default function CourseContentPage() {
       }
 
       const payload = {
-        course_id: courseId,
+        course_id:
+          courseId,
 
         session_id:
-          sessionId || null,
+          sessionId ||
+          null,
 
         title:
           title.trim(),
@@ -1038,7 +1331,8 @@ export default function CourseContentPage() {
               editingId
             )}`,
             {
-              method: "PATCH",
+              method:
+                "PATCH",
 
               headers: {
                 apikey:
@@ -1061,7 +1355,9 @@ export default function CourseContentPage() {
             }
           );
 
-        if (!response.ok) {
+        if (
+          !response.ok
+        ) {
           const result =
             await response
               .json()
@@ -1100,7 +1396,8 @@ export default function CourseContentPage() {
           await fetch(
             `${supabaseUrl}/rest/v1/course_content_items`,
             {
-              method: "POST",
+              method:
+                "POST",
 
               headers: {
                 apikey:
@@ -1123,7 +1420,9 @@ export default function CourseContentPage() {
             }
           );
 
-        if (!response.ok) {
+        if (
+          !response.ok
+        ) {
           const result =
             await response
               .json()
@@ -1144,16 +1443,22 @@ export default function CourseContentPage() {
 
       resetForm();
 
-      setShowForm(false);
+      setShowForm(
+        false
+      );
 
       await loadPage();
     } catch (err) {
-      if (newlyUploadedPath) {
+      if (
+        newlyUploadedPath
+      ) {
         try {
           await deleteStorageFile(
             newlyUploadedPath
           );
-        } catch {}
+        } catch {
+          // تجاهل فشل التنظيف
+        }
       }
 
       setError(
@@ -1174,9 +1479,14 @@ export default function CourseContentPage() {
         `هل تريدين حذف "${item.title}"؟`
       );
 
-    if (!confirmed) return;
+    if (!confirmed) {
+      return;
+    }
 
-    setActionId(item.id);
+    setActionId(
+      item.id
+    );
+
     setError("");
     setSuccess("");
 
@@ -1211,7 +1521,8 @@ export default function CourseContentPage() {
             item.id
           )}`,
           {
-            method: "DELETE",
+            method:
+              "DELETE",
 
             headers: {
               apikey:
@@ -1223,7 +1534,9 @@ export default function CourseContentPage() {
           }
         );
 
-      if (!response.ok) {
+      if (
+        !response.ok
+      ) {
         const result =
           await response
             .json()
@@ -1237,12 +1550,16 @@ export default function CourseContentPage() {
         );
       }
 
-      if (item.storage_path) {
+      if (
+        item.storage_path
+      ) {
         try {
           await deleteStorageFile(
             item.storage_path
           );
-        } catch {}
+        } catch {
+          // تم حذف السجل حتى لو تعذر حذف الملف.
+        }
       }
 
       setSuccess(
@@ -1312,14 +1629,14 @@ export default function CourseContentPage() {
         <div className="mb-7 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <Link
-              href={`/trainer/courses/${courseId}`}
+              href="/trainer/courses"
               className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
             >
               <ArrowRight
                 size={16}
               />
 
-              العودة إلى إدارة الدورة
+              العودة إلى الدورات
             </Link>
 
             <p className="text-sm font-bold text-[#b88739]">
@@ -1332,11 +1649,7 @@ export default function CourseContentPage() {
             </h1>
 
             <p className="mt-2 max-w-3xl text-sm leading-7 text-[#758397]">
-              أضيفي الحقيبة التدريبية
-              وملفات كل محاضرة أو
-              الروابط الخارجية، وحددي
-              ما إذا كان المحتوى يسمح
-              بالتحميل أم للمشاهدة فقط.
+              أضيفي الحقيبة التدريبية وملفات كل محاضرة أو الروابط الخارجية، وحددي ما إذا كان المحتوى يسمح بالتحميل أم للمشاهدة فقط.
             </p>
           </div>
 
@@ -1346,6 +1659,7 @@ export default function CourseContentPage() {
               showForm
                 ? () => {
                     resetForm();
+
                     setShowForm(
                       false
                     );
@@ -1364,6 +1678,7 @@ export default function CourseContentPage() {
                 <CirclePlus
                   size={18}
                 />
+
                 إضافة محتوى
               </>
             )}
@@ -1396,9 +1711,7 @@ export default function CourseContentPage() {
               </h2>
 
               <p className="mt-1 text-sm leading-6 text-[#7c8898]">
-                يمكنك ربط المحتوى
-                بالدورة كاملة أو
-                بمحاضرة محددة.
+                يمكنك ربط المحتوى بالدورة كاملة أو بمحاضرة محددة.
               </p>
             </div>
 
@@ -1562,6 +1875,7 @@ export default function CourseContentPage() {
                   <Upload
                     size={18}
                   />
+
                   رفع ملف من الجهاز
                 </button>
 
@@ -1582,6 +1896,7 @@ export default function CourseContentPage() {
                   <Link2
                     size={18}
                   />
+
                   رابط خارجي
                 </button>
               </div>
@@ -1600,9 +1915,7 @@ export default function CourseContentPage() {
                     </p>
 
                     <p className="mt-2 text-xs leading-6 text-[#8a96a5]">
-                      PDF، Word،
-                      PowerPoint، JPG،
-                      PNG، WebP أو ZIP
+                      PDF، Word، PowerPoint، JPG، PNG، WebP أو ZIP
                     </p>
 
                     <p className="text-xs text-[#8a96a5]">
@@ -1612,9 +1925,7 @@ export default function CourseContentPage() {
                     {selectedFile && (
                       <div className="mt-4 rounded-xl bg-white px-4 py-3 text-sm">
                         <p className="font-bold">
-                          {
-                            selectedFile.name
-                          }
+                          {selectedFile.name}
                         </p>
 
                         <p className="mt-1 text-xs text-[#7c8898]">
@@ -1633,15 +1944,11 @@ export default function CourseContentPage() {
                           </p>
 
                           <p className="mt-1 font-bold">
-                            {
-                              existingFileName
-                            }
+                            {existingFileName}
                           </p>
 
                           <p className="mt-1 text-xs text-[#a8752e]">
-                            اختاري ملفًا
-                            جديدًا فقط إذا
-                            أردتِ استبداله.
+                            اختاري ملفًا جديدًا فقط إذا أردتِ استبداله.
                           </p>
                         </div>
                       )}
@@ -1655,13 +1962,6 @@ export default function CourseContentPage() {
                       className="hidden"
                     />
                   </label>
-
-                  <div className="mt-4 rounded-xl bg-[#fff7ea] p-4 text-sm leading-7 text-[#916324]">
-                    الفيديو لن نرفعه
-                    كملف MP4 هنا. سنخصص
-                    له نظام مشاهدة آمن
-                    داخل المنصة لاحقًا.
-                  </div>
                 </div>
               ) : (
                 <div className="mt-5">
@@ -1675,13 +1975,6 @@ export default function CourseContentPage() {
                     }
                     placeholder="https://..."
                   />
-
-                  <p className="mt-2 text-xs leading-6 text-[#8a96a5]">
-                    يمكن إضافة رابط
-                    فيديو أو Google Drive
-                    أو أي مصدر خارجي
-                    مناسب.
-                  </p>
                 </div>
               )}
             </div>
@@ -1710,9 +2003,14 @@ export default function CourseContentPage() {
                     "يدويًا",
                   ],
                 ].map(
-                  ([value, label]) => (
+                  ([
+                    value,
+                    label,
+                  ]) => (
                     <button
-                      key={value}
+                      key={
+                        value
+                      }
                       type="button"
                       onClick={() =>
                         setVisibilityRule(
@@ -1763,7 +2061,7 @@ export default function CourseContentPage() {
               disabled={
                 saving
               }
-              className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-5 py-4 font-bold text-white disabled:opacity-60 sm:w-auto"
+              className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#b88739] px-5 py-3 font-bold text-white disabled:opacity-60 sm:w-auto"
             >
               {saving ? (
                 <>
@@ -1802,9 +2100,7 @@ export default function CourseContentPage() {
             </h2>
 
             <p className="mt-2 text-sm text-[#7c8898]">
-              أضيفي الحقيبة
-              التدريبية أو ملفات
-              المحاضرات أو الروابط.
+              أضيفي الحقيبة التدريبية أو ملفات المحاضرات أو الروابط.
             </p>
           </div>
         ) : (
@@ -1812,7 +2108,9 @@ export default function CourseContentPage() {
             {sortedItems.map(
               (item) => (
                 <article
-                  key={item.id}
+                  key={
+                    item.id
+                  }
                   className="rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6"
                 >
                   <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
@@ -1857,16 +2155,12 @@ export default function CourseContentPage() {
                         </div>
 
                         <h2 className="mt-3 text-lg font-bold sm:text-xl">
-                          {
-                            item.title
-                          }
+                          {item.title}
                         </h2>
 
                         {item.description && (
                           <p className="mt-2 max-w-3xl text-sm leading-7 text-[#748295]">
-                            {
-                              item.description
-                            }
+                            {item.description}
                           </p>
                         )}
 
@@ -1877,9 +2171,7 @@ export default function CourseContentPage() {
                             />
 
                             <span>
-                              {
-                                item.file_name
-                              }
+                              {item.file_name}
                             </span>
 
                             {item.file_size && (
@@ -1919,22 +2211,16 @@ export default function CourseContentPage() {
                           {actionId ===
                           item.id ? (
                             <Loader2
-                              size={
-                                15
-                              }
+                              size={15}
                               className="animate-spin"
                             />
                           ) : item.downloadable ? (
                             <Download
-                              size={
-                                15
-                              }
+                              size={15}
                             />
                           ) : (
                             <ExternalLink
-                              size={
-                                15
-                              }
+                              size={15}
                             />
                           )}
 
@@ -1967,23 +2253,19 @@ export default function CourseContentPage() {
                         }
                         disabled={
                           actionId ===
-                          item.id
+                            item.id
                         }
                         className="inline-flex items-center gap-2 rounded-xl border border-red-200 px-3 py-2 text-sm font-bold text-red-600 disabled:opacity-50"
                       >
                         {actionId ===
                         item.id ? (
                           <Loader2
-                            size={
-                              15
-                            }
+                            size={15}
                             className="animate-spin"
                           />
                         ) : (
                           <Trash2
-                            size={
-                              15
-                            }
+                            size={15}
                           />
                         )}
 
@@ -2025,9 +2307,12 @@ function Field({
       <input
         type={type}
         value={value}
-        onChange={(event) =>
+        onChange={(
+          event
+        ) =>
           onChange(
-            event.target.value
+            event.target
+              .value
           )
         }
         placeholder={
@@ -2054,7 +2339,9 @@ function Toggle({
     <button
       type="button"
       onClick={() =>
-        onChange(!checked)
+        onChange(
+          !checked
+        )
       }
       className="inline-flex items-center gap-3 text-right"
     >
