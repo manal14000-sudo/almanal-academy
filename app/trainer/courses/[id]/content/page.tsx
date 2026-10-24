@@ -72,6 +72,9 @@ const MAX_FILE_SIZE =
   50 * 1024 * 1024;
 
 const allowedMimeTypes = [
+  "video/mp4",
+  "video/webm",
+  "video/quicktime",
   "application/pdf",
   "application/msword",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -113,7 +116,8 @@ function encodeStoragePath(
 }
 
 /*
-  اسم الملف داخل Storage سيكون آمنًا.
+  مهم:
+  اسم الملف داخل Storage سيكون إنجليزي/رقمي فقط.
   الاسم العربي الأصلي يبقى محفوظًا في file_name.
 */
 function safeFileName(
@@ -272,6 +276,14 @@ function getTypeFromFile(
 ): ContentType {
   const mime =
     file.type;
+
+  if (
+    mime === "video/mp4" ||
+    mime === "video/webm" ||
+    mime === "video/quicktime"
+  ) {
+    return "video";
+  }
 
   if (
     mime ===
@@ -812,7 +824,7 @@ export default function CourseContentPage() {
       );
 
       setError(
-        "نوع الملف غير مسموح. الملفات المدعومة: PDF وWord وPowerPoint والصور وZIP."
+        "نوع الملف غير مسموح. الملفات المدعومة: MP4 وWebM وMOV وPDF وWord وPowerPoint والصور وZIP."
       );
 
       return;
@@ -893,9 +905,8 @@ export default function CourseContentPage() {
       `${courseId}/${folder}/${storageName}`;
 
     /*
-      لا نرسل File نفسه.
-      نرسل البيانات فقط حتى لا يصل اسم الملف العربي
-      إلى Supabase Storage.
+      لا نرسل File نفسه حتى لا يصل الاسم العربي إلى Supabase Storage.
+      نرسل محتوى الملف فقط.
     */
     const fileBuffer =
       await file.arrayBuffer();
@@ -1156,19 +1167,6 @@ export default function CourseContentPage() {
       return;
     }
 
-    if (
-      sourceMode ===
-        "upload" &&
-      contentType ===
-        "video"
-    ) {
-      setError(
-        "رفع الفيديو كملف غير مفعّل هنا حاليًا. استخدمي رابطًا خارجيًا للفيديو."
-      );
-
-      return;
-    }
-
     const supabaseUrl =
       process.env
         .NEXT_PUBLIC_SUPABASE_URL;
@@ -1242,6 +1240,9 @@ export default function CourseContentPage() {
           existingStoragePath;
 
         if (selectedFile) {
+          /*
+            الاسم العربي يبقى هنا فقط.
+          */
           finalFileName =
             selectedFile.name;
 
@@ -1915,7 +1916,7 @@ export default function CourseContentPage() {
                     </p>
 
                     <p className="mt-2 text-xs leading-6 text-[#8a96a5]">
-                      PDF، Word، PowerPoint، JPG، PNG، WebP أو ZIP
+                      MP4، WebM، MOV، PDF، Word، PowerPoint، JPG، PNG، WebP أو ZIP
                     </p>
 
                     <p className="text-xs text-[#8a96a5]">
@@ -1955,7 +1956,7 @@ export default function CourseContentPage() {
 
                     <input
                       type="file"
-                      accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.webp,.zip"
+                      accept=".mp4,.webm,.mov,.pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.webp,.zip"
                       onChange={
                         handleFileChange
                       }
@@ -2253,7 +2254,7 @@ export default function CourseContentPage() {
                         }
                         disabled={
                           actionId ===
-                            item.id
+                          item.id
                         }
                         className="inline-flex items-center gap-2 rounded-xl border border-red-200 px-3 py-2 text-sm font-bold text-red-600 disabled:opacity-50"
                       >
