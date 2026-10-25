@@ -6,7 +6,6 @@ import Link from "next/link";
 import {
   ArrowRight,
   Bell,
-  BookOpen,
   CheckCircle2,
   Clock3,
   Loader2,
@@ -509,7 +508,7 @@ export default function StudentProposedProgramsPage() {
           form.preferredTrainingType,
 
         preferred_time:
-          form.preferredTime.trim() ||
+          form.preferredTime ||
           null,
 
         notes:
@@ -1040,11 +1039,10 @@ export default function StudentProposedProgramsPage() {
 
                         <div>
                           <label className="mb-2 block text-sm font-bold">
-                            الوقت المناسب
+                            الوقت المناسب للتدريب
                           </label>
 
-                          <input
-                            type="text"
+                          <select
                             value={
                               form.preferredTime
                             }
@@ -1060,9 +1058,20 @@ export default function StudentProposedProgramsPage() {
                                 }
                               )
                             }
-                            placeholder="مثال: الفترة المسائية أو نهاية الأسبوع"
                             className="input-style"
-                          />
+                          >
+                            <option value="">
+                              اختر الوقت
+                            </option>
+
+                            <option value="صباحي">
+                              صباحي
+                            </option>
+
+                            <option value="مسائي">
+                              مسائي
+                            </option>
+                          </select>
                         </div>
                       </div>
 
@@ -1088,7 +1097,7 @@ export default function StudentProposedProgramsPage() {
                               }
                             )
                           }
-                          placeholder="اختياري — اكتب أي ملاحظة عن البرنامج أو الوقت أو المحتوى..."
+                          placeholder="اختياري — اكتب أي ملاحظة عن البرنامج أو المحتوى..."
                           className="input-style resize-none"
                         />
                       </div>
@@ -1231,6 +1240,17 @@ export default function StudentProposedProgramsPage() {
                           )}
                         </strong>
                       </p>
+
+                      {vote.preferred_time && (
+                        <p className="mt-2 text-sm text-[#758397]">
+                          الوقت المناسب:{" "}
+                          <strong className="text-[#102f4c]">
+                            {
+                              vote.preferred_time
+                            }
+                          </strong>
+                        </p>
+                      )}
 
                       {vote.notify_if_launched && (
                         <p className="mt-3 text-xs font-bold text-green-700">
