@@ -20,6 +20,7 @@ import {
   Medal,
   Plus,
   Settings,
+  Target,
   Users,
   Video,
   WalletCards,
@@ -148,6 +149,11 @@ const menuItems = [
     icon: Library,
   },
   {
+    label: "الاحتياج التدريبي",
+    href: "/trainer/training-needs",
+    icon: Target,
+  },
+  {
     label: "الشهادات",
     href: "/trainer/certificates",
     icon: GraduationCap,
@@ -166,36 +172,50 @@ const menuItems = [
 
 /* التاريخ الميلادي */
 function formatGregorianDate(date: Date) {
-  return new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(date);
+  return new Intl.DateTimeFormat(
+    "ar-SA-u-ca-gregory-nu-latn",
+    {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }
+  ).format(date);
 }
 
 /* التاريخ الهجري - تقويم أم القرى */
 function formatHijriDate(date: Date) {
-  return new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-latn", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(date);
+  return new Intl.DateTimeFormat(
+    "ar-SA-u-ca-islamic-umalqura-nu-latn",
+    {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }
+  ).format(date);
 }
 
 export default function TrainerPage() {
   const router = useRouter();
 
-  const [gregorianDate, setGregorianDate] = useState("");
-  const [hijriDate, setHijriDate] = useState("");
+  const [gregorianDate, setGregorianDate] =
+    useState("");
+
+  const [hijriDate, setHijriDate] =
+    useState("");
 
   useEffect(() => {
     function updateDates() {
       const now = new Date();
 
-      setGregorianDate(formatGregorianDate(now));
-      setHijriDate(formatHijriDate(now));
+      setGregorianDate(
+        formatGregorianDate(now)
+      );
+
+      setHijriDate(
+        formatHijriDate(now)
+      );
     }
 
     updateDates();
@@ -204,35 +224,58 @@ export default function TrainerPage() {
       يتم التحقق كل دقيقة حتى يتغير التاريخ تلقائيًا
       إذا بقيت الصفحة مفتوحة عند منتصف الليل.
     */
-    const interval = window.setInterval(updateDates, 60 * 1000);
+    const interval =
+      window.setInterval(
+        updateDates,
+        60 * 1000
+      );
 
     return () => {
-      window.clearInterval(interval);
+      window.clearInterval(
+        interval
+      );
     };
   }, []);
 
   function handleLogout() {
-    const clearAuthStorage = (storage: Storage) => {
-      const keysToRemove: string[] = [];
+    const clearAuthStorage = (
+      storage: Storage
+    ) => {
+      const keysToRemove: string[] =
+        [];
 
-      for (let index = 0; index < storage.length; index += 1) {
-        const key = storage.key(index);
+      for (
+        let index = 0;
+        index < storage.length;
+        index += 1
+      ) {
+        const key =
+          storage.key(index);
 
         if (!key) continue;
 
         if (
           key.startsWith("academy_") ||
-          (key.startsWith("sb-") && key.includes("auth-token"))
+          (key.startsWith("sb-") &&
+            key.includes("auth-token"))
         ) {
           keysToRemove.push(key);
         }
       }
 
-      keysToRemove.forEach((key) => storage.removeItem(key));
+      keysToRemove.forEach(
+        (key) =>
+          storage.removeItem(key)
+      );
     };
 
-    clearAuthStorage(localStorage);
-    clearAuthStorage(sessionStorage);
+    clearAuthStorage(
+      localStorage
+    );
+
+    clearAuthStorage(
+      sessionStorage
+    );
 
     router.replace("/login");
     router.refresh();
@@ -251,7 +294,10 @@ export default function TrainerPage() {
             <div className="border-b border-[#eee5d7] px-7 py-7">
               <div className="flex items-center gap-3">
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#b88739] text-white shadow-sm">
-                  <BookOpen size={25} strokeWidth={1.7} />
+                  <BookOpen
+                    size={25}
+                    strokeWidth={1.7}
+                  />
                 </div>
 
                 <div>
@@ -268,37 +314,60 @@ export default function TrainerPage() {
 
             {/* روابط القائمة */}
             <nav className="flex-1 space-y-2 p-5">
-              {menuItems.map((item) => {
-                const Icon = item.icon;
+              {menuItems.map(
+                (item) => {
+                  const Icon =
+                    item.icon;
 
-                return (
-                  <Link
-                    href={item.href}
-                    key={item.label}
-                    className={`flex w-full items-center gap-4 rounded-xl px-4 py-3 text-right transition ${
-                      item.active
-                        ? "bg-[#f4eadb] font-bold text-[#a46f26]"
-                        : "text-[#40556b] hover:bg-[#faf6ef]"
-                    }`}
-                  >
-                    <Icon size={19} strokeWidth={1.8} />
+                  return (
+                    <Link
+                      href={
+                        item.href
+                      }
+                      key={
+                        item.label
+                      }
+                      className={`flex w-full items-center gap-4 rounded-xl px-4 py-3 text-right transition ${
+                        item.active
+                          ? "bg-[#f4eadb] font-bold text-[#a46f26]"
+                          : "text-[#40556b] hover:bg-[#faf6ef]"
+                      }`}
+                    >
+                      <Icon
+                        size={19}
+                        strokeWidth={
+                          1.8
+                        }
+                      />
 
-                    <span>{item.label}</span>
-                  </Link>
-                );
-              })}
+                      <span>
+                        {
+                          item.label
+                        }
+                      </span>
+                    </Link>
+                  );
+                }
+              )}
             </nav>
 
             {/* تسجيل الخروج */}
             <div className="px-5 pb-2">
               <button
                 type="button"
-                onClick={handleLogout}
+                onClick={
+                  handleLogout
+                }
                 className="flex w-full items-center gap-4 rounded-xl border border-red-100 px-4 py-3 text-right font-bold text-red-600 transition hover:bg-red-50"
               >
-                <LogOut size={19} strokeWidth={1.8} />
+                <LogOut
+                  size={19}
+                  strokeWidth={1.8}
+                />
 
-                <span>تسجيل الخروج</span>
+                <span>
+                  تسجيل الخروج
+                </span>
               </button>
             </div>
 
@@ -335,7 +404,8 @@ export default function TrainerPage() {
                   </span>
 
                   <span className="font-bold">
-                    {gregorianDate || "جاري تحميل التاريخ..."}
+                    {gregorianDate ||
+                      "جاري تحميل التاريخ..."}
                   </span>
                 </div>
 
@@ -345,7 +415,8 @@ export default function TrainerPage() {
                   </span>
 
                   <span className="text-sm font-bold text-[#53677b]">
-                    {hijriDate || "جاري تحميل التاريخ..."}
+                    {hijriDate ||
+                      "جاري تحميل التاريخ..."}
                   </span>
                 </div>
               </div>
@@ -353,7 +424,10 @@ export default function TrainerPage() {
 
             <div className="flex items-center gap-3">
               <button className="relative flex h-11 w-11 items-center justify-center rounded-full border border-[#e4dacb] bg-white">
-                <Bell size={19} strokeWidth={1.8} />
+                <Bell
+                  size={19}
+                  strokeWidth={1.8}
+                />
 
                 <span className="absolute -left-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] text-white">
                   3
@@ -403,41 +477,62 @@ export default function TrainerPage() {
                 </div>
 
                 <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-3xl border border-white/10 bg-white/10">
-                  <LayoutDashboard size={42} strokeWidth={1.4} />
+                  <LayoutDashboard
+                    size={42}
+                    strokeWidth={1.4}
+                  />
                 </div>
               </div>
             </section>
 
             {/* الإحصائيات */}
             <section className="mb-9 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {stats.map((stat) => {
-                const Icon = stat.icon;
+              {stats.map(
+                (stat) => {
+                  const Icon =
+                    stat.icon;
 
-                return (
-                  <div
-                    key={stat.title}
-                    className="rounded-2xl border border-[#eee5d8] bg-white p-6 shadow-sm"
-                  >
-                    <div className="mb-5 flex items-center justify-between">
-                      <span className="text-sm text-[#728196]">
-                        {stat.title}
-                      </span>
+                  return (
+                    <div
+                      key={
+                        stat.title
+                      }
+                      className="rounded-2xl border border-[#eee5d8] bg-white p-6 shadow-sm"
+                    >
+                      <div className="mb-5 flex items-center justify-between">
+                        <span className="text-sm text-[#728196]">
+                          {
+                            stat.title
+                          }
+                        </span>
 
-                      <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
-                        <Icon size={22} strokeWidth={1.7} />
-                      </span>
+                        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+                          <Icon
+                            size={
+                              22
+                            }
+                            strokeWidth={
+                              1.7
+                            }
+                          />
+                        </span>
+                      </div>
+
+                      <div className="text-3xl font-bold">
+                        {
+                          stat.value
+                        }
+                      </div>
+
+                      <p className="mt-2 text-xs text-[#8a96a5]">
+                        {
+                          stat.subtitle
+                        }
+                      </p>
                     </div>
-
-                    <div className="text-3xl font-bold">
-                      {stat.value}
-                    </div>
-
-                    <p className="mt-2 text-xs text-[#8a96a5]">
-                      {stat.subtitle}
-                    </p>
-                  </div>
-                );
-              })}
+                  );
+                }
+              )}
             </section>
 
             {/* عنوان الدورات الحالية */}
@@ -458,84 +553,122 @@ export default function TrainerPage() {
               >
                 عرض جميع الدورات
 
-                <ChevronLeft size={16} />
+                <ChevronLeft
+                  size={16}
+                />
               </Link>
             </div>
 
             {/* بطاقات الدورات */}
             <section className="mb-10 grid gap-5 xl:grid-cols-3">
-              {currentCourses.map((course) => (
-                <article
-                  key={course.title}
-                  className="overflow-hidden rounded-2xl border border-[#eee3d3] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md"
-                >
-                  <div className="h-2 bg-[#b88739]" />
+              {currentCourses.map(
+                (course) => (
+                  <article
+                    key={
+                      course.title
+                    }
+                    className="overflow-hidden rounded-2xl border border-[#eee3d3] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+                  >
+                    <div className="h-2 bg-[#b88739]" />
 
-                  <div className="p-6">
-                    <div className="mb-4 flex items-start justify-between gap-4">
-                      <span
-                        className={`rounded-full px-3 py-1 text-xs font-bold ${
-                          course.type === "متزامن"
-                            ? "bg-[#eef4ff] text-[#315f9d]"
-                            : "bg-[#edf6f1] text-[#34825d]"
-                        }`}
-                      >
-                        {course.type}
-                      </span>
+                    <div className="p-6">
+                      <div className="mb-4 flex items-start justify-between gap-4">
+                        <span
+                          className={`rounded-full px-3 py-1 text-xs font-bold ${
+                            course.type ===
+                            "متزامن"
+                              ? "bg-[#eef4ff] text-[#315f9d]"
+                              : "bg-[#edf6f1] text-[#34825d]"
+                          }`}
+                        >
+                          {
+                            course.type
+                          }
+                        </span>
 
-                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
-                        <BookOpen size={20} strokeWidth={1.7} />
-                      </span>
+                        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+                          <BookOpen
+                            size={
+                              20
+                            }
+                            strokeWidth={
+                              1.7
+                            }
+                          />
+                        </span>
+                      </div>
+
+                      <h3 className="mb-5 min-h-14 text-lg font-bold leading-7">
+                        {
+                          course.title
+                        }
+                      </h3>
+
+                      <div className="mb-5 flex gap-5 text-sm text-[#6d7a89]">
+                        <span className="flex items-center gap-1.5">
+                          <Users
+                            size={
+                              15
+                            }
+                          />
+                          {
+                            course.trainees
+                          }{" "}
+                          متدرب
+                        </span>
+
+                        <span className="flex items-center gap-1.5">
+                          <CalendarDays
+                            size={
+                              15
+                            }
+                          />
+                          {
+                            course.hours
+                          }{" "}
+                          ساعة
+                        </span>
+                      </div>
+
+                      <div className="mb-2 flex justify-between text-xs">
+                        <span>
+                          التقدم
+                        </span>
+
+                        <span className="font-bold">
+                          {
+                            course.progress
+                          }
+                          %
+                        </span>
+                      </div>
+
+                      <div className="mb-6 h-2 overflow-hidden rounded-full bg-[#eee8df]">
+                        <div
+                          className="h-full rounded-full bg-[#b88739]"
+                          style={{
+                            width:
+                              `${course.progress}%`,
+                          }}
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3">
+                        <button className="rounded-xl bg-[#102f4c] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#173e61]">
+                          إدارة الدورة
+                        </button>
+
+                        <Link
+                          href="/trainer/trainees"
+                          className="flex items-center justify-center rounded-xl border border-[#ded5c7] px-4 py-3 text-sm font-bold transition hover:bg-[#faf7f1]"
+                        >
+                          المتدربون
+                        </Link>
+                      </div>
                     </div>
-
-                    <h3 className="mb-5 min-h-14 text-lg font-bold leading-7">
-                      {course.title}
-                    </h3>
-
-                    <div className="mb-5 flex gap-5 text-sm text-[#6d7a89]">
-                      <span className="flex items-center gap-1.5">
-                        <Users size={15} />
-                        {course.trainees} متدرب
-                      </span>
-
-                      <span className="flex items-center gap-1.5">
-                        <CalendarDays size={15} />
-                        {course.hours} ساعة
-                      </span>
-                    </div>
-
-                    <div className="mb-2 flex justify-between text-xs">
-                      <span>التقدم</span>
-
-                      <span className="font-bold">
-                        {course.progress}%
-                      </span>
-                    </div>
-
-                    <div className="mb-6 h-2 overflow-hidden rounded-full bg-[#eee8df]">
-                      <div
-                        className="h-full rounded-full bg-[#b88739]"
-                        style={{
-                          width: `${course.progress}%`,
-                        }}
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3">
-                      <button className="rounded-xl bg-[#102f4c] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#173e61]">
-                        إدارة الدورة
-                      </button>
-
-                      <Link
-                        href="/trainer/trainees"
-                        className="flex items-center justify-center rounded-xl border border-[#ded5c7] px-4 py-3 text-sm font-bold transition hover:bg-[#faf7f1]"
-                      >
-                        المتدربون
-                      </Link>
-                    </div>
-                  </div>
-                </article>
-              ))}
+                  </article>
+                )
+              )}
             </section>
 
             {/* آخر التسجيلات */}
@@ -557,7 +690,11 @@ export default function TrainerPage() {
                 >
                   عرض الكل
 
-                  <ChevronLeft size={15} />
+                  <ChevronLeft
+                    size={
+                      15
+                    }
+                  />
                 </Link>
               </div>
 
@@ -588,40 +725,55 @@ export default function TrainerPage() {
                   </thead>
 
                   <tbody>
-                    {registrations.map((item) => (
-                      <tr
-                        key={item.name}
-                        className="border-t border-[#f0ebe3]"
-                      >
-                        <td className="px-6 py-4 font-bold">
-                          {item.name}
-                        </td>
+                    {registrations.map(
+                      (item) => (
+                        <tr
+                          key={
+                            item.name
+                          }
+                          className="border-t border-[#f0ebe3]"
+                        >
+                          <td className="px-6 py-4 font-bold">
+                            {
+                              item.name
+                            }
+                          </td>
 
-                        <td className="px-6 py-4">
-                          {item.course}
-                        </td>
+                          <td className="px-6 py-4">
+                            {
+                              item.course
+                            }
+                          </td>
 
-                        <td className="px-6 py-4 text-[#68788a]">
-                          {item.type}
-                        </td>
+                          <td className="px-6 py-4 text-[#68788a]">
+                            {
+                              item.type
+                            }
+                          </td>
 
-                        <td className="px-6 py-4">
-                          {item.amount}
-                        </td>
+                          <td className="px-6 py-4">
+                            {
+                              item.amount
+                            }
+                          </td>
 
-                        <td className="px-6 py-4">
-                          <span
-                            className={`rounded-full px-3 py-1 text-xs font-bold ${
-                              item.status === "مسدد"
-                                ? "bg-[#eaf6ef] text-[#3d875f]"
-                                : "bg-[#fff4df] text-[#ad772c]"
-                            }`}
-                          >
-                            {item.status}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
+                          <td className="px-6 py-4">
+                            <span
+                              className={`rounded-full px-3 py-1 text-xs font-bold ${
+                                item.status ===
+                                "مسدد"
+                                  ? "bg-[#eaf6ef] text-[#3d875f]"
+                                  : "bg-[#fff4df] text-[#ad772c]"
+                              }`}
+                            >
+                              {
+                                item.status
+                              }
+                            </span>
+                          </td>
+                        </tr>
+                      )
+                    )}
                   </tbody>
                 </table>
               </div>
