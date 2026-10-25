@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import {
+  BarChart3,
   Bell,
   BookOpen,
   CalendarDays,
@@ -152,6 +153,11 @@ const menuItems = [
     label: "الاحتياج التدريبي",
     href: "/trainer/training-needs",
     icon: Target,
+  },
+  {
+    label: "البرامج المقترحة والتصويت",
+    href: "/trainer/proposed-programs",
+    icon: BarChart3,
   },
   {
     label: "الشهادات",
