@@ -15,6 +15,7 @@ import {
   Clock3,
   CheckCircle2,
   Circle,
+  Copy,
   Download,
   ExternalLink,
   FileArchive,
@@ -24,6 +25,7 @@ import {
   Link2,
   Loader2,
   LockKeyhole,
+  KeyRound,
   PlayCircle,
   Presentation,
   Radio,
@@ -57,6 +59,7 @@ type Session = {
   starts_at: string | null;
   ends_at: string | null;
   meeting_url: string | null;
+  meeting_password: string | null;
   join_button_text: string | null;
   status:
     | "scheduled"
@@ -789,7 +792,7 @@ export default function StudentCourseContentPage() {
           fetch(
             `${supabaseUrl}/rest/v1/course_sessions?course_id=eq.${encodeURIComponent(
               courseId
-            )}&select=id,course_id,title,description,session_number,sort_order,starts_at,ends_at,meeting_url,join_button_text,status,recording_url,recording_source,recording_available&order=sort_order.asc`,
+            )}&select=id,course_id,title,description,session_number,sort_order,starts_at,ends_at,meeting_url,meeting_password,join_button_text,status,recording_url,recording_source,recording_available&order=sort_order.asc`,
             {
               headers,
               cache:
@@ -2059,6 +2062,27 @@ function StudentLiveSessionCard({
 }: {
   session: Session;
 }) {
+  const [copiedPassword, setCopiedPassword] =
+    useState(false);
+
+  async function copyMeetingPassword() {
+    if (!session.meeting_password) return;
+
+    try {
+      await navigator.clipboard.writeText(
+        session.meeting_password
+      );
+
+      setCopiedPassword(true);
+
+      window.setTimeout(() => {
+        setCopiedPassword(false);
+      }, 1800);
+    } catch {
+      setCopiedPassword(false);
+    }
+  }
+
   const isLive =
     session.status === "live";
 
@@ -2216,6 +2240,46 @@ function StudentLiveSessionCard({
           "scheduled" && (
           <div className="mt-5 rounded-2xl bg-[#fff8ea] p-4 text-sm leading-7 text-[#8d6931]">
             رابط الدخول سيظهر هنا عند بدء اللقاء.
+          </div>
+        )}
+
+        {isLive && session.meeting_password && (
+          <div className="mt-5 rounded-2xl border border-[#eadfce] bg-[#fffaf1] p-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#b88739] shadow-sm">
+                  <KeyRound size={19} />
+                </div>
+
+                <div>
+                  <p className="text-xs font-bold text-[#8b7350]">
+                    كلمة مرور القاعة
+                  </p>
+
+                  <p className="mt-1 break-all text-lg font-bold tracking-wide text-[#102f4c]">
+                    {session.meeting_password}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={copyMeetingPassword}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#d8c49f] bg-white px-4 py-2.5 text-sm font-bold text-[#9a6d2a] transition hover:bg-[#fff7e8] sm:w-auto"
+              >
+                {copiedPassword ? (
+                  <>
+                    <Check size={16} />
+                    تم النسخ
+                  </>
+                ) : (
+                  <>
+                    <Copy size={16} />
+                    نسخ كلمة المرور
+                  </>
+                )}
+              </button>
+            </div>
           </div>
         )}
 
