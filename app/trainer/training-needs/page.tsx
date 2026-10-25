@@ -2,27 +2,20 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+
 import {
   ArrowRight,
-  BarChart3,
-  BookOpenCheck,
+  Bell,
+  BookOpen,
+  Check,
   CheckCircle2,
-  ChevronDown,
-  CircleDot,
-  Eye,
-  EyeOff,
-  FilePlus2,
-  Filter,
+  ClipboardList,
   Lightbulb,
   Loader2,
-  Pencil,
   Plus,
   Save,
-  Search,
   Sparkles,
   Target,
-  Trash2,
-  Users,
   X,
 } from "lucide-react";
 
@@ -47,15 +40,15 @@ type TrainingType =
   | "live_remote"
   | "asynchronous";
 
+type ResponseType =
+  | "catalog"
+  | "suggestion";
+
 type NeedStatus =
   | "active"
   | "reviewed"
   | "converted_to_program"
   | "archived";
-
-type ResponseType =
-  | "catalog"
-  | "suggestion";
 
 type CatalogItem = {
   id: string;
@@ -87,13 +80,14 @@ type TrainingNeedResponse = {
   updated_at: string;
 };
 
-type Profile = {
-  id: string;
-  full_name: string | null;
-  email: string | null;
-  phone: string | null;
-  gender: string | null;
-  qualification: string | null;
+type SelectedNeed = {
+  catalogItemId: string;
+  needLevel: NeedLevel;
+  experienceLevel: ExperienceLevel;
+  preferredTrainingType: TrainingType;
+  preferredTime: string;
+  notes: string;
+  notifyWhenAvailable: boolean;
 };
 
 function getAccessToken() {
@@ -107,10 +101,12 @@ function getAccessToken() {
   );
 }
 
-function getItemTypeLabel(value: CatalogItemType) {
+function getItemTypeLabel(
+  value: CatalogItemType
+) {
   switch (value) {
     case "program":
-      return "برنامج";
+      return "برنامج تدريبي";
 
     case "skill":
       return "مهارة";
@@ -123,7 +119,9 @@ function getItemTypeLabel(value: CatalogItemType) {
   }
 }
 
-function getNeedLevelLabel(value: NeedLevel) {
+function getNeedLabel(
+  value: NeedLevel
+) {
   switch (value) {
     case "low":
       return "منخفض";
@@ -178,28 +176,9 @@ function getTrainingTypeLabel(
   }
 }
 
-function getStatusLabel(
-  value: NeedStatus
+function formatDate(
+  value: string
 ) {
-  switch (value) {
-    case "active":
-      return "نشط";
-
-    case "reviewed":
-      return "تمت المراجعة";
-
-    case "converted_to_program":
-      return "تحوّل إلى برنامج";
-
-    case "archived":
-      return "مؤرشف";
-
-    default:
-      return value;
-  }
-}
-
-function formatDate(value: string) {
   try {
     return new Intl.DateTimeFormat(
       "ar-SA-u-ca-gregory-nu-latn",
@@ -207,29 +186,28 @@ function formatDate(value: string) {
         dateStyle: "medium",
         timeStyle: "short",
       }
-    ).format(new Date(value));
+    ).format(
+      new Date(value)
+    );
   } catch {
     return "";
   }
 }
 
-export default function TrainerTrainingNeedsPage() {
+export default function TrainingNeedsPage() {
   const [loading, setLoading] =
     useState(true);
 
-  const [savingCatalog, setSavingCatalog] =
+  const [saving, setSaving] =
     useState(false);
-
-  const [savingId, setSavingId] =
-    useState<string | null>(null);
-
-  const [deletingId, setDeletingId] =
-    useState<string | null>(null);
 
   const [error, setError] =
     useState("");
 
   const [success, setSuccess] =
+    useState("");
+
+  const [userId, setUserId] =
     useState("");
 
   const [catalog, setCatalog] =
@@ -238,50 +216,64 @@ export default function TrainerTrainingNeedsPage() {
   const [responses, setResponses] =
     useState<TrainingNeedResponse[]>([]);
 
-  const [profiles, setProfiles] =
-    useState<Profile[]>([]);
+  const [selectedNeeds, setSelectedNeeds] =
+    useState<SelectedNeed[]>([]);
 
-  const [showCatalogForm, setShowCatalogForm] =
+  const [showSuggestion, setShowSuggestion] =
     useState(false);
 
-  const [editingCatalogId, setEditingCatalogId] =
-    useState<string | null>(null);
-
-  const [catalogTitle, setCatalogTitle] =
+  const [suggestedTitle, setSuggestedTitle] =
     useState("");
 
-  const [catalogType, setCatalogType] =
-    useState<CatalogItemType>("program");
+  const [
+    suggestedItemType,
+    setSuggestedItemType,
+  ] =
+    useState<CatalogItemType>(
+      "program"
+    );
 
-  const [catalogCategory, setCatalogCategory] =
+  const [
+    suggestionNeedLevel,
+    setSuggestionNeedLevel,
+  ] =
+    useState<NeedLevel>(
+      "high"
+    );
+
+  const [
+    suggestionExperienceLevel,
+    setSuggestionExperienceLevel,
+  ] =
+    useState<ExperienceLevel>(
+      "beginner"
+    );
+
+  const [
+    suggestionTrainingType,
+    setSuggestionTrainingType,
+  ] =
+    useState<TrainingType>(
+      "live_remote"
+    );
+
+  const [
+    suggestionPreferredTime,
+    setSuggestionPreferredTime,
+  ] =
     useState("");
 
-  const [catalogDescription, setCatalogDescription] =
+  const [
+    suggestionNotes,
+    setSuggestionNotes,
+  ] =
     useState("");
 
-  const [catalogSortOrder, setCatalogSortOrder] =
-    useState("1");
-
-  const [catalogIsActive, setCatalogIsActive] =
+  const [
+    suggestionNotify,
+    setSuggestionNotify,
+  ] =
     useState(true);
-
-  const [search, setSearch] =
-    useState("");
-
-  const [fieldFilter, setFieldFilter] =
-    useState("all");
-
-  const [levelFilter, setLevelFilter] =
-    useState("all");
-
-  const [typeFilter, setTypeFilter] =
-    useState("all");
-
-  const [statusFilter, setStatusFilter] =
-    useState("all");
-
-  const [responseTypeFilter, setResponseTypeFilter] =
-    useState("all");
 
   useEffect(() => {
     loadPage();
@@ -306,83 +298,87 @@ export default function TrainerTrainingNeedsPage() {
       !accessToken
     ) {
       setError(
-        "تعذر الوصول إلى الحساب. يرجى تسجيل الدخول من جديد."
+        "يجب تسجيل الدخول أولًا."
       );
 
       setLoading(false);
       return;
     }
 
-    const headers = {
-      apikey: supabaseKey,
-      Authorization: `Bearer ${accessToken}`,
-    };
-
     try {
+      const userResponse =
+        await fetch(
+          `${supabaseUrl}/auth/v1/user`,
+          {
+            headers: {
+              apikey:
+                supabaseKey,
+
+              Authorization:
+                `Bearer ${accessToken}`,
+            },
+
+            cache:
+              "no-store",
+          }
+        );
+
+      if (!userResponse.ok) {
+        throw new Error(
+          "انتهت جلسة تسجيل الدخول. يرجى تسجيل الدخول من جديد."
+        );
+      }
+
+      const user =
+        await userResponse.json();
+
+      setUserId(
+        user.id
+      );
+
+      const headers = {
+        apikey:
+          supabaseKey,
+
+        Authorization:
+          `Bearer ${accessToken}`,
+      };
+
       const [
         catalogResponse,
         responsesResponse,
-        profilesResponse,
       ] =
         await Promise.all([
           fetch(
-            `${supabaseUrl}/rest/v1/training_need_catalog?select=*&order=sort_order.asc,created_at.asc`,
+            `${supabaseUrl}/rest/v1/training_need_catalog?is_active=eq.true&select=*&order=sort_order.asc,created_at.asc`,
             {
               headers,
-              cache: "no-store",
+              cache:
+                "no-store",
             }
           ),
 
           fetch(
-            `${supabaseUrl}/rest/v1/training_need_responses?select=*&order=created_at.desc`,
+            `${supabaseUrl}/rest/v1/training_need_responses?trainee_id=eq.${encodeURIComponent(
+              user.id
+            )}&select=*&order=created_at.desc`,
             {
               headers,
-              cache: "no-store",
-            }
-          ),
-
-          fetch(
-            `${supabaseUrl}/rest/v1/profiles?select=id,full_name,email,phone,gender,qualification`,
-            {
-              headers,
-              cache: "no-store",
+              cache:
+                "no-store",
             }
           ),
         ]);
 
       if (!catalogResponse.ok) {
-        const result =
-          await catalogResponse
-            .json()
-            .catch(() => null);
-
         throw new Error(
-          result?.message ||
-            "تعذر تحميل قائمة الاحتياجات التدريبية."
+          "تعذر تحميل قائمة الاحتياجات التدريبية."
         );
       }
 
       if (!responsesResponse.ok) {
-        const result =
-          await responsesResponse
-            .json()
-            .catch(() => null);
-
         throw new Error(
-          result?.message ||
-            "تعذر تحميل استجابات المتدربين."
-        );
-      }
-
-      if (!profilesResponse.ok) {
-        const result =
-          await profilesResponse
-            .json()
-            .catch(() => null);
-
-        throw new Error(
-          result?.message ||
-            "تعذر تحميل بيانات المتدربين."
+          "تعذر تحميل احتياجاتك التدريبية السابقة."
         );
       }
 
@@ -394,13 +390,13 @@ export default function TrainerTrainingNeedsPage() {
         TrainingNeedResponse[] =
         await responsesResponse.json();
 
-      const profilesData:
-        Profile[] =
-        await profilesResponse.json();
+      setCatalog(
+        catalogData
+      );
 
-      setCatalog(catalogData);
-      setResponses(responsesData);
-      setProfiles(profilesData);
+      setResponses(
+        responsesData
+      );
     } catch (err) {
       setError(
         err instanceof Error
@@ -412,489 +408,121 @@ export default function TrainerTrainingNeedsPage() {
     }
   }
 
-  function resetCatalogForm() {
-    setEditingCatalogId(null);
-    setCatalogTitle("");
-    setCatalogType("program");
-    setCatalogCategory("");
-    setCatalogDescription("");
-    setCatalogSortOrder(
-      String(catalog.length + 1)
+  const alreadySelectedIds =
+    useMemo(() => {
+      return new Set(
+        responses
+          .filter(
+            (response) =>
+              response.response_type ===
+                "catalog" &&
+              response.catalog_item_id
+          )
+          .map(
+            (response) =>
+              response.catalog_item_id as string
+          )
+      );
+    }, [responses]);
+
+  function isSelected(
+    catalogItemId: string
+  ) {
+    return selectedNeeds.some(
+      (item) =>
+        item.catalogItemId ===
+        catalogItemId
     );
-    setCatalogIsActive(true);
   }
 
-  function openNewCatalogForm() {
-    resetCatalogForm();
-
-    setCatalogSortOrder(
-      String(catalog.length + 1)
-    );
-
-    setShowCatalogForm(true);
-
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
-  }
-
-  function editCatalogItem(
+  function toggleCatalogItem(
     item: CatalogItem
   ) {
-    setEditingCatalogId(
-      item.id
-    );
-
-    setCatalogTitle(
-      item.title
-    );
-
-    setCatalogType(
-      item.item_type
-    );
-
-    setCatalogCategory(
-      item.category || ""
-    );
-
-    setCatalogDescription(
-      item.description || ""
-    );
-
-    setCatalogSortOrder(
-      String(item.sort_order)
-    );
-
-    setCatalogIsActive(
-      item.is_active
-    );
-
-    setShowCatalogForm(true);
-
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
-  }
-
-  async function saveCatalogItem() {
-    setError("");
-    setSuccess("");
-
-    if (!catalogTitle.trim()) {
-      setError(
-        "يرجى كتابة عنوان البرنامج أو المهارة أو المعرفة."
-      );
+    if (
+      alreadySelectedIds.has(
+        item.id
+      )
+    ) {
       return;
     }
-
-    const supabaseUrl =
-      process.env.NEXT_PUBLIC_SUPABASE_URL;
-
-    const supabaseKey =
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-    const accessToken =
-      getAccessToken();
 
     if (
-      !supabaseUrl ||
-      !supabaseKey ||
-      !accessToken
+      isSelected(
+        item.id
+      )
     ) {
-      setError(
-        "انتهت جلسة تسجيل الدخول."
-      );
-      return;
-    }
-
-    setSavingCatalog(true);
-
-    try {
-      const payload = {
-        title:
-          catalogTitle.trim(),
-
-        item_type:
-          catalogType,
-
-        category:
-          catalogCategory.trim() ||
-          null,
-
-        description:
-          catalogDescription.trim() ||
-          null,
-
-        is_active:
-          catalogIsActive,
-
-        sort_order:
-          Number(
-            catalogSortOrder
-          ) || 0,
-      };
-
-      if (editingCatalogId) {
-        const response =
-          await fetch(
-            `${supabaseUrl}/rest/v1/training_need_catalog?id=eq.${encodeURIComponent(
-              editingCatalogId
-            )}`,
-            {
-              method: "PATCH",
-
-              headers: {
-                apikey:
-                  supabaseKey,
-
-                Authorization:
-                  `Bearer ${accessToken}`,
-
-                "Content-Type":
-                  "application/json",
-
-                Prefer:
-                  "return=representation",
-              },
-
-              body:
-                JSON.stringify(
-                  payload
-                ),
-            }
-          );
-
-        if (!response.ok) {
-          const result =
-            await response
-              .json()
-              .catch(() => null);
-
-          throw new Error(
-            result?.message ||
-              "تعذر تحديث البند."
-          );
-        }
-
-        const data:
-          CatalogItem[] =
-          await response.json();
-
-        if (data[0]) {
-          setCatalog(
-            (current) =>
-              current
-                .map(
-                  (item) =>
-                    item.id ===
-                    editingCatalogId
-                      ? data[0]
-                      : item
-                )
-                .sort(
-                  (a, b) =>
-                    a.sort_order -
-                    b.sort_order
-                )
-          );
-        }
-
-        setSuccess(
-          "تم تحديث البند بنجاح."
-        );
-      } else {
-        const response =
-          await fetch(
-            `${supabaseUrl}/rest/v1/training_need_catalog`,
-            {
-              method: "POST",
-
-              headers: {
-                apikey:
-                  supabaseKey,
-
-                Authorization:
-                  `Bearer ${accessToken}`,
-
-                "Content-Type":
-                  "application/json",
-
-                Prefer:
-                  "return=representation",
-              },
-
-              body:
-                JSON.stringify(
-                  payload
-                ),
-            }
-          );
-
-        if (!response.ok) {
-          const result =
-            await response
-              .json()
-              .catch(() => null);
-
-          throw new Error(
-            result?.message ||
-              "تعذر إضافة البند."
-          );
-        }
-
-        const data:
-          CatalogItem[] =
-          await response.json();
-
-        if (data[0]) {
-          setCatalog(
-            (current) =>
-              [
-                ...current,
-                data[0],
-              ].sort(
-                (a, b) =>
-                  a.sort_order -
-                  b.sort_order
-              )
-          );
-        }
-
-        setSuccess(
-          "تم إضافة البند بنجاح."
-        );
-      }
-
-      resetCatalogForm();
-      setShowCatalogForm(false);
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "حدث خطأ أثناء الحفظ."
-      );
-    } finally {
-      setSavingCatalog(false);
-    }
-  }
-
-  async function toggleCatalogActive(
-    item: CatalogItem
-  ) {
-    setError("");
-    setSuccess("");
-    setSavingId(
-      item.id
-    );
-
-    const supabaseUrl =
-      process.env.NEXT_PUBLIC_SUPABASE_URL;
-
-    const supabaseKey =
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-    const accessToken =
-      getAccessToken();
-
-    if (
-      !supabaseUrl ||
-      !supabaseKey ||
-      !accessToken
-    ) {
-      setError(
-        "انتهت جلسة تسجيل الدخول."
-      );
-
-      setSavingId(null);
-      return;
-    }
-
-    try {
-      const response =
-        await fetch(
-          `${supabaseUrl}/rest/v1/training_need_catalog?id=eq.${encodeURIComponent(
-            item.id
-          )}`,
-          {
-            method: "PATCH",
-
-            headers: {
-              apikey:
-                supabaseKey,
-
-              Authorization:
-                `Bearer ${accessToken}`,
-
-              "Content-Type":
-                "application/json",
-
-              Prefer:
-                "return=representation",
-            },
-
-            body:
-              JSON.stringify({
-                is_active:
-                  !item.is_active,
-              }),
-          }
-        );
-
-      if (!response.ok) {
-        throw new Error(
-          "تعذر تحديث حالة البند."
-        );
-      }
-
-      const data:
-        CatalogItem[] =
-        await response.json();
-
-      if (data[0]) {
-        setCatalog(
-          (current) =>
-            current.map(
-              (currentItem) =>
-                currentItem.id ===
-                item.id
-                  ? data[0]
-                  : currentItem
-            )
-        );
-      }
-
-      setSuccess(
-        item.is_active
-          ? "تم إخفاء البند عن المتدربين."
-          : "تم تفعيل البند للمتدربين."
-      );
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "حدث خطأ أثناء تحديث البند."
-      );
-    } finally {
-      setSavingId(null);
-    }
-  }
-
-  async function deleteCatalogItem(
-    item: CatalogItem
-  ) {
-    const confirmed =
-      window.confirm(
-        `هل تريدين حذف "${item.title}"؟`
-      );
-
-    if (!confirmed) {
-      return;
-    }
-
-    setError("");
-    setSuccess("");
-    setDeletingId(
-      item.id
-    );
-
-    const supabaseUrl =
-      process.env.NEXT_PUBLIC_SUPABASE_URL;
-
-    const supabaseKey =
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-    const accessToken =
-      getAccessToken();
-
-    if (
-      !supabaseUrl ||
-      !supabaseKey ||
-      !accessToken
-    ) {
-      setError(
-        "انتهت جلسة تسجيل الدخول."
-      );
-
-      setDeletingId(null);
-      return;
-    }
-
-    try {
-      const response =
-        await fetch(
-          `${supabaseUrl}/rest/v1/training_need_catalog?id=eq.${encodeURIComponent(
-            item.id
-          )}`,
-          {
-            method: "DELETE",
-
-            headers: {
-              apikey:
-                supabaseKey,
-
-              Authorization:
-                `Bearer ${accessToken}`,
-            },
-          }
-        );
-
-      if (!response.ok) {
-        throw new Error(
-          "تعذر حذف البند."
-        );
-      }
-
-      setCatalog(
+      setSelectedNeeds(
         (current) =>
           current.filter(
-            (currentItem) =>
-              currentItem.id !==
+            (selected) =>
+              selected.catalogItemId !==
               item.id
           )
       );
 
-      setSuccess(
-        "تم حذف البند."
-      );
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "حدث خطأ أثناء الحذف."
-      );
-    } finally {
-      setDeletingId(null);
+      return;
     }
+
+    setSelectedNeeds(
+      (current) => [
+        ...current,
+        {
+          catalogItemId:
+            item.id,
+
+          needLevel:
+            "high",
+
+          experienceLevel:
+            "beginner",
+
+          preferredTrainingType:
+            "live_remote",
+
+          preferredTime:
+            "",
+
+          notes:
+            "",
+
+          notifyWhenAvailable:
+            true,
+        },
+      ]
+    );
   }
 
-  function getProfile(
-    traineeId: string
+  function updateSelectedNeed(
+    catalogItemId: string,
+    patch:
+      Partial<SelectedNeed>
   ) {
-    return (
-      profiles.find(
-        (profile) =>
-          profile.id ===
-          traineeId
-      ) || null
+    setSelectedNeeds(
+      (current) =>
+        current.map(
+          (item) =>
+            item.catalogItemId ===
+            catalogItemId
+              ? {
+                  ...item,
+                  ...patch,
+                }
+              : item
+        )
     );
   }
 
   function getCatalogItem(
-    catalogItemId:
-      | string
-      | null
+    id: string | null
   ) {
-    if (!catalogItemId) {
+    if (!id) {
       return null;
     }
 
     return (
       catalog.find(
         (item) =>
-          item.id ===
-          catalogItemId
+          item.id === id
       ) || null
     );
   }
@@ -909,7 +537,7 @@ export default function TrainerTrainingNeedsPage() {
     ) {
       return (
         response.suggested_title ||
-        "اقتراح"
+        "اقتراح تدريبي"
       );
     }
 
@@ -921,272 +549,97 @@ export default function TrainerTrainingNeedsPage() {
     );
   }
 
-  function getResponseItemType(
+  function getResponseTypeLabel(
     response:
       TrainingNeedResponse
-  ):
-    | CatalogItemType
-    | null {
+  ) {
     if (
       response.response_type ===
       "suggestion"
     ) {
-      return (
-        response.suggested_item_type ||
-        null
-      );
+      return response.suggested_item_type
+        ? getItemTypeLabel(
+            response.suggested_item_type
+          )
+        : "اقتراح";
     }
 
-    return (
+    const item =
       getCatalogItem(
         response.catalog_item_id
-      )?.item_type ||
-      null
+      );
+
+    return item
+      ? getItemTypeLabel(
+          item.item_type
+        )
+      : "بند تدريبي";
+  }
+
+  function resetSuggestion() {
+    setSuggestedTitle("");
+    setSuggestedItemType(
+      "program"
+    );
+    setSuggestionNeedLevel(
+      "high"
+    );
+    setSuggestionExperienceLevel(
+      "beginner"
+    );
+    setSuggestionTrainingType(
+      "live_remote"
+    );
+    setSuggestionPreferredTime(
+      ""
+    );
+    setSuggestionNotes(
+      ""
+    );
+    setSuggestionNotify(
+      true
     );
   }
 
-  const uniqueTrainees =
-    useMemo(() => {
-      return new Set(
-        responses.map(
-          (item) =>
-            item.trainee_id
-        )
-      ).size;
-    }, [responses]);
-
-  const highPriorityCount =
-    responses.filter(
-      (item) =>
-        item.need_level ===
-          "high" ||
-        item.need_level ===
-          "very_high"
-    ).length;
-
-  const notifyCount =
-    responses.filter(
-      (item) =>
-        item.notify_when_available
-    ).length;
-
-  const suggestionCount =
-    responses.filter(
-      (item) =>
-        item.response_type ===
-        "suggestion"
-    ).length;
-
-  const responseStats =
-    useMemo(() => {
-      const counts =
-        new Map<
-          string,
-          number
-        >();
-
-      responses.forEach(
-        (response) => {
-          const title =
-            getResponseTitle(
-              response
-            );
-
-          counts.set(
-            title,
-            (
-              counts.get(
-                title
-              ) || 0
-            ) + 1
-          );
-        }
-      );
-
-      return Array.from(
-        counts.entries()
-      )
-        .map(
-          ([
-            title,
-            count,
-          ]) => ({
-            title,
-            count,
-          })
-        )
-        .sort(
-          (a, b) =>
-            b.count -
-            a.count
-        );
-    }, [
-      responses,
-      catalog,
-    ]);
-
-  const topResponse =
-    responseStats[0] ||
-    null;
-
-  const needLevelStats =
-    useMemo(() => {
-      const levels:
-        NeedLevel[] = [
-        "very_high",
-        "high",
-        "medium",
-        "low",
-      ];
-
-      return levels.map(
-        (level) => ({
-          level,
-
-          count:
-            responses.filter(
-              (item) =>
-                item.need_level ===
-                level
-            ).length,
-        })
-      );
-    }, [responses]);
-
-  const trainingTypeStats =
-    useMemo(() => {
-      const types:
-        TrainingType[] = [
-        "live_remote",
-        "in_person",
-        "asynchronous",
-      ];
-
-      return types.map(
-        (type) => ({
-          type,
-
-          count:
-            responses.filter(
-              (item) =>
-                item.preferred_training_type ===
-                type
-            ).length,
-        })
-      );
-    }, [responses]);
-
-  const filteredResponses =
-    useMemo(() => {
-      const query =
-        search
-          .trim()
-          .toLowerCase();
-
-      return responses.filter(
-        (item) => {
-          const profile =
-            getProfile(
-              item.trainee_id
-            );
-
-          const title =
-            getResponseTitle(
-              item
-            );
-
-          const itemType =
-            getResponseItemType(
-              item
-            );
-
-          const matchesSearch =
-            !query ||
-            title
-              .toLowerCase()
-              .includes(query) ||
-            (
-              item.notes ||
-              ""
-            )
-              .toLowerCase()
-              .includes(query) ||
-            (
-              profile?.full_name ||
-              ""
-            )
-              .toLowerCase()
-              .includes(query) ||
-            (
-              profile?.email ||
-              ""
-            )
-              .toLowerCase()
-              .includes(query);
-
-          const matchesField =
-            fieldFilter === "all" ||
-            itemType ===
-              fieldFilter;
-
-          const matchesLevel =
-            levelFilter ===
-              "all" ||
-            item.need_level ===
-              levelFilter;
-
-          const matchesTrainingType =
-            typeFilter ===
-              "all" ||
-            item.preferred_training_type ===
-              typeFilter;
-
-          const matchesStatus =
-            statusFilter ===
-              "all" ||
-            item.status ===
-              statusFilter;
-
-          const matchesResponseType =
-            responseTypeFilter ===
-              "all" ||
-            item.response_type ===
-              responseTypeFilter;
-
-          return (
-            matchesSearch &&
-            matchesField &&
-            matchesLevel &&
-            matchesTrainingType &&
-            matchesStatus &&
-            matchesResponseType
-          );
-        }
-      );
-    }, [
-      responses,
-      catalog,
-      profiles,
-      search,
-      fieldFilter,
-      levelFilter,
-      typeFilter,
-      statusFilter,
-      responseTypeFilter,
-    ]);
-
-  async function updateResponseStatus(
-    item:
-      TrainingNeedResponse,
-    newStatus:
-      NeedStatus
-  ) {
+  async function handleSubmit() {
     setError("");
     setSuccess("");
 
-    setSavingId(
-      item.id
-    );
+    if (!userId) {
+      setError(
+        "انتهت جلسة تسجيل الدخول."
+      );
+
+      return;
+    }
+
+    const hasSuggestion =
+      showSuggestion &&
+      suggestedTitle.trim().length >
+        0;
+
+    if (
+      selectedNeeds.length ===
+        0 &&
+      !hasSuggestion
+    ) {
+      setError(
+        "يرجى اختيار برنامج أو مهارة أو معرفة واحدة على الأقل، أو إضافة اقتراح جديد."
+      );
+
+      return;
+    }
+
+    if (
+      showSuggestion &&
+      !suggestedTitle.trim()
+    ) {
+      setError(
+        "يرجى كتابة عنوان البرنامج أو المهارة أو المعرفة المقترحة."
+      );
+
+      return;
+    }
 
     const supabaseUrl =
       process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -1206,18 +659,111 @@ export default function TrainerTrainingNeedsPage() {
         "انتهت جلسة تسجيل الدخول."
       );
 
-      setSavingId(null);
       return;
     }
+
+    const payload:
+      Array<
+        Record<
+          string,
+          unknown
+        >
+      > =
+      selectedNeeds.map(
+        (item) => ({
+          trainee_id:
+            userId,
+
+          catalog_item_id:
+            item.catalogItemId,
+
+          response_type:
+            "catalog",
+
+          suggested_title:
+            null,
+
+          suggested_item_type:
+            null,
+
+          need_level:
+            item.needLevel,
+
+          experience_level:
+            item.experienceLevel,
+
+          preferred_training_type:
+            item.preferredTrainingType,
+
+          preferred_time:
+            item.preferredTime ||
+            null,
+
+          notes:
+            item.notes.trim() ||
+            null,
+
+          notify_when_available:
+            item.notifyWhenAvailable,
+
+          status:
+            "active",
+        })
+      );
+
+    if (
+      hasSuggestion
+    ) {
+      payload.push({
+        trainee_id:
+          userId,
+
+        catalog_item_id:
+          null,
+
+        response_type:
+          "suggestion",
+
+        suggested_title:
+          suggestedTitle.trim(),
+
+        suggested_item_type:
+          suggestedItemType,
+
+        need_level:
+          suggestionNeedLevel,
+
+        experience_level:
+          suggestionExperienceLevel,
+
+        preferred_training_type:
+          suggestionTrainingType,
+
+        preferred_time:
+          suggestionPreferredTime ||
+          null,
+
+        notes:
+          suggestionNotes.trim() ||
+          null,
+
+        notify_when_available:
+          suggestionNotify,
+
+        status:
+          "active",
+      });
+    }
+
+    setSaving(true);
 
     try {
       const response =
         await fetch(
-          `${supabaseUrl}/rest/v1/training_need_responses?id=eq.${encodeURIComponent(
-            item.id
-          )}`,
+          `${supabaseUrl}/rest/v1/training_need_responses`,
           {
-            method: "PATCH",
+            method:
+              "POST",
 
             headers: {
               apikey:
@@ -1234,10 +780,9 @@ export default function TrainerTrainingNeedsPage() {
             },
 
             body:
-              JSON.stringify({
-                status:
-                  newStatus,
-              }),
+              JSON.stringify(
+                payload
+              ),
           }
         );
 
@@ -1245,11 +790,13 @@ export default function TrainerTrainingNeedsPage() {
         const result =
           await response
             .json()
-            .catch(() => null);
+            .catch(
+              () => null
+            );
 
         throw new Error(
           result?.message ||
-            "تعذر تحديث حالة الاحتياج."
+            "تعذر إرسال تقييم الاحتياج التدريبي."
         );
       }
 
@@ -1257,30 +804,40 @@ export default function TrainerTrainingNeedsPage() {
         TrainingNeedResponse[] =
         await response.json();
 
-      if (data[0]) {
-        setResponses(
-          (current) =>
-            current.map(
-              (need) =>
-                need.id ===
-                item.id
-                  ? data[0]
-                  : need
-            )
-        );
-      }
+      setResponses(
+        (current) => [
+          ...data,
+          ...current,
+        ]
+      );
+
+      setSelectedNeeds(
+        []
+      );
+
+      resetSuggestion();
+
+      setShowSuggestion(
+        false
+      );
 
       setSuccess(
-        "تم تحديث حالة الاحتياج."
+        "تم إرسال احتياجاتك التدريبية بنجاح. شكرًا لمساهمتك في تطوير البرامج التدريبية."
       );
+
+      window.scrollTo({
+        top: 0,
+        behavior:
+          "smooth",
+      });
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
-          : "حدث خطأ أثناء تحديث الحالة."
+          : "حدث خطأ أثناء الإرسال."
       );
     } finally {
-      setSavingId(null);
+      setSaving(false);
     }
   }
 
@@ -1292,12 +849,12 @@ export default function TrainerTrainingNeedsPage() {
       >
         <div className="text-center text-[#102f4c]">
           <Loader2
-            size={36}
+            size={34}
             className="mx-auto animate-spin text-[#b88739]"
           />
 
           <p className="mt-4 font-bold">
-            جاري تحميل الاحتياج التدريبي...
+            جاري تحميل تقييم الاحتياج التدريبي...
           </p>
         </div>
       </main>
@@ -1309,45 +866,43 @@ export default function TrainerTrainingNeedsPage() {
       dir="rtl"
       className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
     >
-      <div className="mx-auto max-w-[1500px] px-4 py-6 sm:px-6 lg:px-10">
+      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-10">
         <Link
-          href="/trainer"
+          href="/student"
           className="mb-5 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
         >
           <ArrowRight
             size={16}
           />
 
-          العودة إلى لوحة المدربة
+          العودة إلى حسابي
         </Link>
 
-        <section className="relative mb-7 overflow-hidden rounded-3xl bg-[#123552] p-6 text-white shadow-sm sm:p-8">
-          <div className="absolute -left-20 -top-28 h-72 w-72 rounded-full border-[48px] border-white/5" />
-
-          <div className="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+        <section className="mb-7 overflow-hidden rounded-3xl bg-[#102f4c] p-6 text-white shadow-sm sm:p-8">
+          <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
             <div>
-              <div className="flex items-center gap-2 text-[#e8c98e]">
+              <div className="flex items-center gap-2 text-[#e7c990]">
                 <Sparkles
-                  size={18}
+                  size={19}
                 />
 
-                <span className="text-sm font-bold">
-                  إدارة وتحليل الاحتياجات التدريبية
-                </span>
+                <p className="text-sm font-bold">
+                  نطوّر برامجنا بناءً على احتياجك
+                </p>
               </div>
 
               <h1 className="mt-3 text-2xl font-bold sm:text-3xl">
-                الاحتياج التدريبي
+                تقييم الاحتياج التدريبي
               </h1>
 
-              <p className="mt-3 max-w-3xl text-sm leading-7 text-white/75">
-                أضيفي البرامج والمهارات والمعارف التي ترغبين في قياس حاجة المتدربين لها، ثم تابعي النتائج والاقتراحات.
+              <p className="mt-3 max-w-2xl text-sm leading-7 text-white/80">
+                اختر البرامج أو المهارات أو المعارف التي ترغب في تطويرها، وحدد درجة احتياجك لها. وإذا لم تجد ما تبحث عنه يمكنك إضافة اقتراح جديد.
               </p>
             </div>
 
-            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl border border-white/10 bg-white/10 text-[#e8c98e]">
-              <Target
-                size={38}
+            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl bg-white/10 text-[#e7c990]">
+              <ClipboardList
+                size={36}
               />
             </div>
           </div>
@@ -1360,274 +915,112 @@ export default function TrainerTrainingNeedsPage() {
         )}
 
         {success && (
-          <div className="mb-6 flex items-center gap-3 rounded-2xl border border-green-200 bg-green-50 px-5 py-4 text-sm font-bold text-green-800">
+          <div className="mb-6 flex items-start gap-3 rounded-2xl border border-green-200 bg-green-50 px-5 py-4 text-sm font-bold text-green-800">
             <CheckCircle2
               size={19}
+              className="mt-0.5 shrink-0"
             />
 
             {success}
           </div>
         )}
 
-        <section className="mb-8 rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-7">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
-                  <FilePlus2
-                    size={22}
-                  />
-                </div>
-
-                <div>
-                  <h2 className="text-xl font-bold">
-                    قائمة البرامج والمهارات والمعارف
-                  </h2>
-
-                  <p className="mt-1 text-sm text-[#7c8898]">
-                    هذه البنود ستظهر للمتدربين ليحددوا احتياجاتهم منها.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={
-                showCatalogForm
-                  ? () => {
-                      resetCatalogForm();
-                      setShowCatalogForm(
-                        false
-                      );
-                    }
-                  : openNewCatalogForm
-              }
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-5 py-3 font-bold text-white"
-            >
-              {showCatalogForm ? (
-                <>
-                  <X
-                    size={18}
-                  />
-
-                  إغلاق
-                </>
-              ) : (
-                <>
-                  <Plus
-                    size={18}
-                  />
-
-                  إضافة بند
-                </>
-              )}
-            </button>
-          </div>
-
-          {showCatalogForm && (
-            <div className="mt-7 rounded-3xl border border-[#eadfce] bg-[#fcfaf6] p-5 sm:p-6">
-              <h3 className="text-lg font-bold">
-                {editingCatalogId
-                  ? "تعديل البند"
-                  : "إضافة بند جديد"}
-              </h3>
-
-              <div className="mt-5 grid gap-5 md:grid-cols-2">
-                <Field
-                  label="العنوان *"
-                  value={
-                    catalogTitle
-                  }
-                  onChange={
-                    setCatalogTitle
-                  }
-                  placeholder="مثال: تصميم العروض بالذكاء الاصطناعي"
-                />
-
-                <div>
-                  <label className="mb-2 block text-sm font-bold">
-                    نوع البند *
-                  </label>
-
-                  <select
-                    value={
-                      catalogType
-                    }
-                    onChange={(
-                      event
-                    ) =>
-                      setCatalogType(
-                        event.target
-                          .value as CatalogItemType
-                      )
-                    }
-                    className="input-style"
-                  >
-                    <option value="program">
-                      برنامج تدريبي
-                    </option>
-
-                    <option value="skill">
-                      مهارة
-                    </option>
-
-                    <option value="knowledge">
-                      معرفة
-                    </option>
-                  </select>
-                </div>
-
-                <Field
-                  label="التصنيف"
-                  value={
-                    catalogCategory
-                  }
-                  onChange={
-                    setCatalogCategory
-                  }
-                  placeholder="مثال: الذكاء الاصطناعي"
-                />
-
-                <Field
-                  label="ترتيب الظهور"
-                  value={
-                    catalogSortOrder
-                  }
-                  onChange={
-                    setCatalogSortOrder
-                  }
-                  placeholder="1"
-                  type="number"
+        <section className="rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-7">
+          <div className="mb-7">
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+                <Target
+                  size={22}
                 />
               </div>
 
-              <div className="mt-5">
-                <label className="mb-2 block text-sm font-bold">
-                  وصف مختصر
-                </label>
+              <div>
+                <h2 className="text-xl font-bold">
+                  ما احتياجاتك التدريبية؟
+                </h2>
 
-                <textarea
-                  rows={4}
-                  value={
-                    catalogDescription
-                  }
-                  onChange={(
-                    event
-                  ) =>
-                    setCatalogDescription(
-                      event.target.value
-                    )
-                  }
-                  className="input-style resize-none"
-                  placeholder="وصف مختصر يوضح للمتدرب المقصود بهذا البرنامج أو المهارة..."
-                />
-              </div>
-
-              <button
-                type="button"
-                onClick={() =>
-                  setCatalogIsActive(
-                    !catalogIsActive
-                  )
-                }
-                className="mt-5 flex w-full items-center justify-between rounded-2xl border border-[#eadfce] bg-white p-4 text-right"
-              >
-                <div>
-                  <p className="font-bold">
-                    إظهار البند للمتدربين
-                  </p>
-
-                  <p className="mt-1 text-xs text-[#7c8898]">
-                    إذا تم إيقافه سيبقى محفوظًا في الإدارة ولن يظهر للمتدربين.
-                  </p>
-                </div>
-
-                <span
-                  className={`relative inline-flex h-7 w-12 shrink-0 rounded-full transition ${
-                    catalogIsActive
-                      ? "bg-[#102f4c]"
-                      : "bg-[#d4d8dc]"
-                  }`}
-                >
-                  <span
-                    className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition ${
-                      catalogIsActive
-                        ? "right-6"
-                        : "right-1"
-                    }`}
-                  />
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={
-                  saveCatalogItem
-                }
-                disabled={
-                  savingCatalog
-                }
-                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#b88739] px-5 py-3 font-bold text-white disabled:opacity-60 sm:w-auto"
-              >
-                {savingCatalog ? (
-                  <>
-                    <Loader2
-                      size={18}
-                      className="animate-spin"
-                    />
-
-                    جاري الحفظ...
-                  </>
-                ) : (
-                  <>
-                    <Save
-                      size={18}
-                    />
-
-                    {editingCatalogId
-                      ? "حفظ التعديلات"
-                      : "حفظ البند"}
-                  </>
-                )}
-              </button>
-            </div>
-          )}
-
-          <div className="mt-7">
-            {catalog.length ===
-            0 ? (
-              <div className="rounded-2xl border border-dashed border-[#d9ccb9] px-5 py-10 text-center">
-                <Lightbulb
-                  size={38}
-                  className="mx-auto text-[#b88739]"
-                />
-
-                <h3 className="mt-4 font-bold">
-                  لم تتم إضافة أي بنود بعد
-                </h3>
-
-                <p className="mt-2 text-sm text-[#7c8898]">
-                  ابدئي بإضافة برنامج أو مهارة أو معرفة ليختار منها المتدربون.
+                <p className="mt-1 text-sm leading-7 text-[#758397]">
+                  يمكنك اختيار أكثر من برنامج أو مهارة أو معرفة.
                 </p>
               </div>
-            ) : (
-              <div className="grid gap-4 lg:grid-cols-2">
-                {catalog.map(
-                  (item) => (
-                    <article
+            </div>
+          </div>
+
+          {catalog.length ===
+          0 ? (
+            <div className="rounded-3xl border border-dashed border-[#d9ccb9] bg-[#fcfaf6] px-6 py-12 text-center">
+              <BookOpen
+                size={42}
+                className="mx-auto text-[#b88739]"
+              />
+
+              <h3 className="mt-4 text-lg font-bold">
+                لا توجد بنود متاحة حاليًا
+              </h3>
+
+              <p className="mt-2 text-sm text-[#758397]">
+                يمكنك إضافة احتياج مقترح من القسم الموجود بالأسفل.
+              </p>
+            </div>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2">
+              {catalog.map(
+                (item) => {
+                  const selected =
+                    isSelected(
+                      item.id
+                    );
+
+                  const alreadySubmitted =
+                    alreadySelectedIds.has(
+                      item.id
+                    );
+
+                  return (
+                    <button
                       key={
                         item.id
                       }
-                      className={`rounded-2xl border p-5 ${
-                        item.is_active
-                          ? "border-[#eee3d3] bg-white"
-                          : "border-[#e1e3e5] bg-[#f7f7f7]"
+                      type="button"
+                      disabled={
+                        alreadySubmitted
+                      }
+                      onClick={() =>
+                        toggleCatalogItem(
+                          item
+                        )
+                      }
+                      className={`relative rounded-2xl border p-5 text-right transition ${
+                        alreadySubmitted
+                          ? "cursor-not-allowed border-[#e1e4e7] bg-[#f7f7f7] opacity-70"
+                          : selected
+                            ? "border-[#b88739] bg-[#fffaf2] shadow-sm"
+                            : "border-[#eee3d3] bg-white hover:border-[#d8bd91] hover:bg-[#fffdf9]"
                       }`}
                     >
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap gap-2">
+                      <div className="flex items-start gap-4">
+                        <span
+                          className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border ${
+                            alreadySubmitted
+                              ? "border-green-200 bg-green-50 text-green-700"
+                              : selected
+                                ? "border-[#b88739] bg-[#b88739] text-white"
+                                : "border-[#cfc5b7] bg-white"
+                          }`}
+                        >
+                          {alreadySubmitted ? (
+                            <CheckCircle2
+                              size={17}
+                            />
+                          ) : selected ? (
+                            <Check
+                              size={17}
+                            />
+                          ) : null}
+                        </span>
+
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
                             <span className="rounded-full bg-[#f7eddf] px-3 py-1 text-xs font-bold text-[#a8752e]">
                               {getItemTypeLabel(
                                 item.item_type
@@ -1642,18 +1035,14 @@ export default function TrainerTrainingNeedsPage() {
                               </span>
                             )}
 
-                            {item.is_active ? (
+                            {alreadySubmitted && (
                               <span className="rounded-full bg-green-50 px-3 py-1 text-xs font-bold text-green-700">
-                                ظاهر للمتدربين
-                              </span>
-                            ) : (
-                              <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">
-                                مخفي
+                                تم اختياره سابقًا
                               </span>
                             )}
                           </div>
 
-                          <h3 className="mt-3 text-lg font-bold">
+                          <h3 className="mt-3 text-base font-bold sm:text-lg">
                             {
                               item.title
                             }
@@ -1666,819 +1055,708 @@ export default function TrainerTrainingNeedsPage() {
                               }
                             </p>
                           )}
-
-                          <p className="mt-3 text-xs text-[#919ba7]">
-                            ترتيب الظهور:{" "}
-                            {
-                              item.sort_order
-                            }
-                          </p>
-                        </div>
-
-                        <div className="flex shrink-0 flex-wrap gap-2">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              toggleCatalogActive(
-                                item
-                              )
-                            }
-                            disabled={
-                              savingId ===
-                              item.id
-                            }
-                            className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#ddd5ca] bg-white"
-                            title={
-                              item.is_active
-                                ? "إخفاء"
-                                : "إظهار"
-                            }
-                          >
-                            {savingId ===
-                            item.id ? (
-                              <Loader2
-                                size={17}
-                                className="animate-spin"
-                              />
-                            ) : item.is_active ? (
-                              <Eye
-                                size={17}
-                              />
-                            ) : (
-                              <EyeOff
-                                size={17}
-                              />
-                            )}
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() =>
-                              editCatalogItem(
-                                item
-                              )
-                            }
-                            className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#ddd5ca] bg-white"
-                            title="تعديل"
-                          >
-                            <Pencil
-                              size={17}
-                            />
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() =>
-                              deleteCatalogItem(
-                                item
-                              )
-                            }
-                            disabled={
-                              deletingId ===
-                              item.id
-                            }
-                            className="flex h-10 w-10 items-center justify-center rounded-xl border border-red-200 bg-white text-red-600"
-                            title="حذف"
-                          >
-                            {deletingId ===
-                            item.id ? (
-                              <Loader2
-                                size={17}
-                                className="animate-spin"
-                              />
-                            ) : (
-                              <Trash2
-                                size={17}
-                              />
-                            )}
-                          </button>
                         </div>
                       </div>
-                    </article>
-                  )
-                )}
-              </div>
-            )}
-          </div>
-        </section>
+                    </button>
+                  );
+                }
+              )}
+            </div>
+          )}
 
-        <section className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-          <StatCard
-            title="إجمالي الاستجابات"
-            value={String(
-              responses.length
-            )}
-            subtitle="اختيار أو اقتراح"
-            icon={
-              <Target
-                size={23}
-              />
-            }
-          />
+          {selectedNeeds.length >
+            0 && (
+            <div className="mt-8">
+              <div className="mb-4">
+                <h3 className="text-lg font-bold">
+                  تفاصيل الاحتياجات المختارة
+                </h3>
 
-          <StatCard
-            title="عدد المتدربين"
-            value={String(
-              uniqueTrainees
-            )}
-            subtitle="شاركوا في التقييم"
-            icon={
-              <Users
-                size={23}
-              />
-            }
-          />
-
-          <StatCard
-            title="أولوية مرتفعة"
-            value={String(
-              highPriorityCount
-            )}
-            subtitle="مرتفع أو مرتفع جدًا"
-            icon={
-              <CircleDot
-                size={23}
-              />
-            }
-          />
-
-          <StatCard
-            title="طلب إشعار"
-            value={String(
-              notifyCount
-            )}
-            subtitle="عند توفر برنامج مناسب"
-            icon={
-              <BookOpenCheck
-                size={23}
-              />
-            }
-          />
-
-          <StatCard
-            title="اقتراحات جديدة"
-            value={String(
-              suggestionCount
-            )}
-            subtitle="أضافها المتدربون"
-            icon={
-              <Lightbulb
-                size={23}
-              />
-            }
-          />
-        </section>
-
-        <section className="mb-8 grid gap-5 xl:grid-cols-3">
-          <div className="rounded-3xl border border-[#eee3d3] bg-white p-6 shadow-sm">
-            <div className="mb-5 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
-                <Target
-                  size={20}
-                />
-              </div>
-
-              <div>
-                <h2 className="font-bold">
-                  الأكثر طلبًا
-                </h2>
-
-                <p className="text-xs text-[#7c8898]">
-                  البرامج والمهارات والمعارف
+                <p className="mt-1 text-sm text-[#758397]">
+                  حدّد مستوى حاجتك لكل بند بشكل مستقل.
                 </p>
               </div>
-            </div>
 
-            {responseStats.length ===
-            0 ? (
-              <EmptySmall />
-            ) : (
-              <div className="space-y-4">
-                {responseStats
-                  .slice(
-                    0,
-                    6
-                  )
-                  .map(
-                    (
-                      item,
-                      index
-                    ) => {
-                      const max =
-                        topResponse
-                          ?.count ||
-                        1;
+              <div className="space-y-5">
+                {selectedNeeds.map(
+                  (
+                    selected
+                  ) => {
+                    const item =
+                      catalog.find(
+                        (
+                          catalogItem
+                        ) =>
+                          catalogItem.id ===
+                          selected.catalogItemId
+                      );
 
-                      const percent =
-                        Math.round(
-                          (
-                            item.count /
-                            max
-                          ) *
-                            100
-                        );
+                    if (
+                      !item
+                    ) {
+                      return null;
+                    }
 
-                      return (
-                        <div
-                          key={
-                            item.title
-                          }
-                        >
-                          <div className="mb-2 flex items-center justify-between gap-3 text-sm">
-                            <span className="font-bold">
-                              {index +
-                                1}
-                              .{" "}
+                    return (
+                      <div
+                        key={
+                          selected.catalogItemId
+                        }
+                        className="rounded-3xl border border-[#eadfce] bg-[#fcfaf6] p-5"
+                      >
+                        <div className="mb-5 flex items-start justify-between gap-4">
+                          <div>
+                            <span className="text-xs font-bold text-[#b88739]">
+                              {getItemTypeLabel(
+                                item.item_type
+                              )}
+                            </span>
+
+                            <h4 className="mt-1 text-lg font-bold">
                               {
                                 item.title
                               }
-                            </span>
-
-                            <span className="text-[#8a96a5]">
-                              {
-                                item.count
-                              }
-                            </span>
+                            </h4>
                           </div>
 
-                          <div className="h-2.5 overflow-hidden rounded-full bg-[#eee9e1]">
-                            <div
-                              className="h-full rounded-full bg-[#b88739]"
-                              style={{
-                                width:
-                                  `${percent}%`,
-                              }}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              toggleCatalogItem(
+                                item
+                              )
+                            }
+                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#ded5c7] bg-white text-[#647487]"
+                          >
+                            <X
+                              size={17}
                             />
+                          </button>
+                        </div>
+
+                        <div className="grid gap-5 md:grid-cols-2">
+                          <div>
+                            <label className="mb-2 block text-sm font-bold">
+                              مستوى حاجتك للتدريب
+                            </label>
+
+                            <select
+                              value={
+                                selected.needLevel
+                              }
+                              onChange={(
+                                event
+                              ) =>
+                                updateSelectedNeed(
+                                  selected.catalogItemId,
+                                  {
+                                    needLevel:
+                                      event.target
+                                        .value as NeedLevel,
+                                  }
+                                )
+                              }
+                              className="input-style"
+                            >
+                              <option value="low">
+                                منخفض
+                              </option>
+
+                              <option value="medium">
+                                متوسط
+                              </option>
+
+                              <option value="high">
+                                مرتفع
+                              </option>
+
+                              <option value="very_high">
+                                مرتفع جدًا
+                              </option>
+                            </select>
                           </div>
-                        </div>
-                      );
-                    }
-                  )}
-              </div>
-            )}
-          </div>
 
-          <div className="rounded-3xl border border-[#eee3d3] bg-white p-6 shadow-sm">
-            <div className="mb-5 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
-                <BarChart3
-                  size={20}
-                />
-              </div>
+                          <div>
+                            <label className="mb-2 block text-sm font-bold">
+                              مستوى خبرتك الحالي
+                            </label>
 
-              <div>
-                <h2 className="font-bold">
-                  مستوى الحاجة
-                </h2>
-
-                <p className="text-xs text-[#7c8898]">
-                  توزيع الأولوية
-                </p>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              {needLevelStats.map(
-                (item) => {
-                  const percent =
-                    responses.length >
-                    0
-                      ? Math.round(
-                          (
-                            item.count /
-                            responses.length
-                          ) *
-                            100
-                        )
-                      : 0;
-
-                  return (
-                    <div
-                      key={
-                        item.level
-                      }
-                    >
-                      <div className="mb-2 flex items-center justify-between text-sm">
-                        <span className="font-bold">
-                          {getNeedLevelLabel(
-                            item.level
-                          )}
-                        </span>
-
-                        <span className="text-[#8a96a5]">
-                          {
-                            item.count
-                          }{" "}
-                          (
-                          {
-                            percent
-                          }
-                          %)
-                        </span>
-                      </div>
-
-                      <div className="h-2.5 overflow-hidden rounded-full bg-[#eee9e1]">
-                        <div
-                          className="h-full rounded-full bg-[#102f4c]"
-                          style={{
-                            width:
-                              `${percent}%`,
-                          }}
-                        />
-                      </div>
-                    </div>
-                  );
-                }
-              )}
-            </div>
-          </div>
-
-          <div className="rounded-3xl border border-[#eee3d3] bg-white p-6 shadow-sm">
-            <div className="mb-5 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
-                <BookOpenCheck
-                  size={20}
-                />
-              </div>
-
-              <div>
-                <h2 className="font-bold">
-                  نوع التدريب المفضل
-                </h2>
-
-                <p className="text-xs text-[#7c8898]">
-                  تفضيلات المتدربين
-                </p>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              {trainingTypeStats.map(
-                (item) => {
-                  const percent =
-                    responses.length >
-                    0
-                      ? Math.round(
-                          (
-                            item.count /
-                            responses.length
-                          ) *
-                            100
-                        )
-                      : 0;
-
-                  return (
-                    <div
-                      key={
-                        item.type
-                      }
-                    >
-                      <div className="mb-2 flex items-center justify-between text-sm">
-                        <span className="font-bold">
-                          {getTrainingTypeLabel(
-                            item.type
-                          )}
-                        </span>
-
-                        <span className="text-[#8a96a5]">
-                          {
-                            item.count
-                          }{" "}
-                          (
-                          {
-                            percent
-                          }
-                          %)
-                        </span>
-                      </div>
-
-                      <div className="h-2.5 overflow-hidden rounded-full bg-[#eee9e1]">
-                        <div
-                          className="h-full rounded-full bg-[#b88739]"
-                          style={{
-                            width:
-                              `${percent}%`,
-                          }}
-                        />
-                      </div>
-                    </div>
-                  );
-                }
-              )}
-            </div>
-          </div>
-        </section>
-
-        <section className="mb-6 rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm">
-          <div className="mb-4 flex items-center gap-2">
-            <Filter
-              size={18}
-              className="text-[#b88739]"
-            />
-
-            <h2 className="font-bold">
-              البحث والتصفية
-            </h2>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-6">
-            <div className="relative">
-              <Search
-                size={17}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8c98a5]"
-              />
-
-              <input
-                value={search}
-                onChange={(
-                  event
-                ) =>
-                  setSearch(
-                    event.target
-                      .value
-                  )
-                }
-                placeholder="بحث بالاسم أو الاحتياج..."
-                className="input-style pr-11"
-              />
-            </div>
-
-            <SelectFilter
-              value={
-                responseTypeFilter
-              }
-              onChange={
-                setResponseTypeFilter
-              }
-            >
-              <option value="all">
-                كل المصادر
-              </option>
-
-              <option value="catalog">
-                من القائمة
-              </option>
-
-              <option value="suggestion">
-                اقتراح متدرب
-              </option>
-            </SelectFilter>
-
-            <SelectFilter
-              value={
-                fieldFilter
-              }
-              onChange={
-                setFieldFilter
-              }
-            >
-              <option value="all">
-                كل الأنواع
-              </option>
-
-              <option value="program">
-                البرامج
-              </option>
-
-              <option value="skill">
-                المهارات
-              </option>
-
-              <option value="knowledge">
-                المعارف
-              </option>
-            </SelectFilter>
-
-            <SelectFilter
-              value={
-                levelFilter
-              }
-              onChange={
-                setLevelFilter
-              }
-            >
-              <option value="all">
-                جميع مستويات الحاجة
-              </option>
-
-              <option value="very_high">
-                مرتفع جدًا
-              </option>
-
-              <option value="high">
-                مرتفع
-              </option>
-
-              <option value="medium">
-                متوسط
-              </option>
-
-              <option value="low">
-                منخفض
-              </option>
-            </SelectFilter>
-
-            <SelectFilter
-              value={
-                typeFilter
-              }
-              onChange={
-                setTypeFilter
-              }
-            >
-              <option value="all">
-                جميع أنواع التدريب
-              </option>
-
-              <option value="live_remote">
-                عن بُعد مباشر
-              </option>
-
-              <option value="in_person">
-                حضوري
-              </option>
-
-              <option value="asynchronous">
-                غير متزامن
-              </option>
-            </SelectFilter>
-
-            <SelectFilter
-              value={
-                statusFilter
-              }
-              onChange={
-                setStatusFilter
-              }
-            >
-              <option value="all">
-                جميع الحالات
-              </option>
-
-              <option value="active">
-                نشط
-              </option>
-
-              <option value="reviewed">
-                تمت المراجعة
-              </option>
-
-              <option value="converted_to_program">
-                تحوّل إلى برنامج
-              </option>
-
-              <option value="archived">
-                مؤرشف
-              </option>
-            </SelectFilter>
-          </div>
-        </section>
-
-        <div className="mb-4">
-          <h2 className="text-xl font-bold">
-            استجابات المتدربين
-          </h2>
-
-          <p className="mt-1 text-sm text-[#758397]">
-            يظهر حاليًا{" "}
-            <strong>
-              {
-                filteredResponses.length
-              }
-            </strong>{" "}
-            من{" "}
-            <strong>
-              {
-                responses.length
-              }
-            </strong>{" "}
-            استجابة.
-          </p>
-        </div>
-
-        {filteredResponses.length ===
-        0 ? (
-          <div className="rounded-3xl border border-dashed border-[#d9ccb9] bg-white px-6 py-16 text-center">
-            <Target
-              size={44}
-              className="mx-auto text-[#b88739]"
-            />
-
-            <h3 className="mt-5 text-xl font-bold">
-              لا توجد استجابات حتى الآن
-            </h3>
-
-            <p className="mt-2 text-sm text-[#7c8898]">
-              ستظهر هنا اختيارات المتدربين واقتراحاتهم بمجرد إرسال تقييم الاحتياج.
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {filteredResponses.map(
-              (item) => {
-                const profile =
-                  getProfile(
-                    item.trainee_id
-                  );
-
-                const itemType =
-                  getResponseItemType(
-                    item
-                  );
-
-                return (
-                  <article
-                    key={
-                      item.id
-                    }
-                    className="rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6"
-                  >
-                    <div className="flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <NeedLevelBadge
-                            level={
-                              item.need_level
-                            }
-                          />
-
-                          {itemType && (
-                            <span className="rounded-full bg-[#f7eddf] px-3 py-1 text-xs font-bold text-[#a8752e]">
-                              {getItemTypeLabel(
-                                itemType
-                              )}
-                            </span>
-                          )}
-
-                          {item.response_type ===
-                            "suggestion" && (
-                            <span className="rounded-full bg-purple-50 px-3 py-1 text-xs font-bold text-purple-700">
-                              اقتراح من المتدرب
-                            </span>
-                          )}
-
-                          <StatusBadge
-                            status={
-                              item.status
-                            }
-                          />
-
-                          {item.notify_when_available && (
-                            <span className="rounded-full bg-green-50 px-3 py-1 text-xs font-bold text-green-700">
-                              يرغب بالإشعار
-                            </span>
-                          )}
-                        </div>
-
-                        <h3 className="mt-4 text-lg font-bold sm:text-xl">
-                          {getResponseTitle(
-                            item
-                          )}
-                        </h3>
-
-                        <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm text-[#718096]">
-                          <span>
-                            المتدرب:{" "}
-                            <strong className="text-[#102f4c]">
-                              {profile?.full_name ||
-                                "غير محدد"}
-                            </strong>
-                          </span>
-
-                          {profile?.email && (
-                            <span>
-                              {
-                                profile.email
+                            <select
+                              value={
+                                selected.experienceLevel
                               }
-                            </span>
-                          )}
-
-                          <span>
-                            الخبرة:{" "}
-                            <strong className="text-[#102f4c]">
-                              {getExperienceLabel(
-                                item.experience_level
-                              )}
-                            </strong>
-                          </span>
-
-                          <span>
-                            التدريب المفضل:{" "}
-                            <strong className="text-[#102f4c]">
-                              {getTrainingTypeLabel(
-                                item.preferred_training_type
-                              )}
-                            </strong>
-                          </span>
-                        </div>
-
-                        {item.preferred_time && (
-                          <p className="mt-3 text-sm text-[#718096]">
-                            الوقت المناسب:{" "}
-                            <strong className="text-[#102f4c]">
-                              {
-                                item.preferred_time
+                              onChange={(
+                                event
+                              ) =>
+                                updateSelectedNeed(
+                                  selected.catalogItemId,
+                                  {
+                                    experienceLevel:
+                                      event.target
+                                        .value as ExperienceLevel,
+                                  }
+                                )
                               }
-                            </strong>
-                          </p>
-                        )}
+                              className="input-style"
+                            >
+                              <option value="beginner">
+                                مبتدئ
+                              </option>
 
-                        {item.notes && (
-                          <div className="mt-4 rounded-2xl bg-[#faf8f4] p-4">
-                            <p className="text-xs font-bold text-[#a8752e]">
-                              ملاحظات المتدرب
-                            </p>
+                              <option value="intermediate">
+                                متوسط
+                              </option>
 
-                            <p className="mt-2 text-sm leading-7 text-[#647487]">
-                              {
-                                item.notes
-                              }
-                            </p>
+                              <option value="advanced">
+                                متقدم
+                              </option>
+                            </select>
                           </div>
-                        )}
 
-                        <p className="mt-4 text-xs text-[#919ba7]">
-                          أُرسل في:{" "}
-                          {formatDate(
-                            item.created_at
-                          )}
-                        </p>
-                      </div>
+                          <div>
+                            <label className="mb-2 block text-sm font-bold">
+                              نوع التدريب المفضل
+                            </label>
 
-                      <div className="w-full shrink-0 xl:w-64">
-                        <label className="mb-2 block text-xs font-bold text-[#7c8898]">
-                          حالة الاحتياج
-                        </label>
+                            <select
+                              value={
+                                selected.preferredTrainingType
+                              }
+                              onChange={(
+                                event
+                              ) =>
+                                updateSelectedNeed(
+                                  selected.catalogItemId,
+                                  {
+                                    preferredTrainingType:
+                                      event.target
+                                        .value as TrainingType,
+                                  }
+                                )
+                              }
+                              className="input-style"
+                            >
+                              <option value="live_remote">
+                                عن بُعد مباشر
+                              </option>
 
-                        <div className="relative">
-                          <select
+                              <option value="in_person">
+                                حضوري
+                              </option>
+
+                              <option value="asynchronous">
+                                غير متزامن
+                              </option>
+                            </select>
+                          </div>
+
+                          <TimeSelect
                             value={
-                              item.status
+                              selected.preferredTime
                             }
-                            disabled={
-                              savingId ===
-                              item.id
+                            onChange={(
+                              value
+                            ) =>
+                              updateSelectedNeed(
+                                selected.catalogItemId,
+                                {
+                                  preferredTime:
+                                    value,
+                                }
+                              )
+                            }
+                          />
+                        </div>
+
+                        <div className="mt-5">
+                          <label className="mb-2 block text-sm font-bold">
+                            ملاحظات أو هدفك من التدريب
+                          </label>
+
+                          <textarea
+                            rows={3}
+                            value={
+                              selected.notes
                             }
                             onChange={(
                               event
                             ) =>
-                              updateResponseStatus(
-                                item,
-                                event.target
-                                  .value as NeedStatus
+                              updateSelectedNeed(
+                                selected.catalogItemId,
+                                {
+                                  notes:
+                                    event.target
+                                      .value,
+                                }
                               )
                             }
-                            className="input-style appearance-none"
+                            placeholder="اختياري — اكتب ما تريد تطويره أو تعلمه..."
+                            className="input-style resize-none"
+                          />
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateSelectedNeed(
+                              selected.catalogItemId,
+                              {
+                                notifyWhenAvailable:
+                                  !selected.notifyWhenAvailable,
+                              }
+                            )
+                          }
+                          className="mt-5 flex w-full items-start gap-3 rounded-2xl border border-[#eadfce] bg-white p-4 text-right"
+                        >
+                          <span
+                            className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border ${
+                              selected.notifyWhenAvailable
+                                ? "border-[#b88739] bg-[#b88739] text-white"
+                                : "border-[#cfc5b7] bg-white"
+                            }`}
                           >
-                            <option value="active">
-                              نشط
-                            </option>
+                            {selected.notifyWhenAvailable && (
+                              <CheckCircle2
+                                size={15}
+                              />
+                            )}
+                          </span>
 
-                            <option value="reviewed">
-                              تمت المراجعة
-                            </option>
+                          <span>
+                            <span className="flex items-center gap-2 font-bold">
+                              <Bell
+                                size={16}
+                              />
 
-                            <option value="converted_to_program">
-                              تحوّل إلى برنامج
-                            </option>
+                              إشعاري عند توفر برنامج مناسب
+                            </span>
 
-                            <option value="archived">
-                              مؤرشف
-                            </option>
-                          </select>
+                            <span className="mt-1 block text-xs leading-6 text-[#758397]">
+                              سيتم استخدام هذا الخيار لإبلاغك عند طرح برنامج يناسب هذا الاحتياج.
+                            </span>
+                          </span>
+                        </button>
+                      </div>
+                    );
+                  }
+                )}
+              </div>
+            </div>
+          )}
 
-                          {savingId ===
-                          item.id ? (
-                            <Loader2
-                              size={17}
-                              className="absolute left-4 top-1/2 -translate-y-1/2 animate-spin text-[#b88739]"
-                            />
-                          ) : (
-                            <ChevronDown
-                              size={17}
-                              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#8793a0]"
-                            />
+          <div className="my-8 border-t border-[#eee3d3]" />
+
+          <section className="rounded-3xl border border-[#eadfce] bg-[#fcfaf6] p-5 sm:p-6">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+                  <Lightbulb
+                    size={22}
+                  />
+                </div>
+
+                <div>
+                  <h3 className="text-lg font-bold">
+                    لم تجد احتياجك؟
+                  </h3>
+
+                  <p className="mt-1 text-sm leading-7 text-[#758397]">
+                    اقترح برنامجًا أو مهارة أو معرفة ترغب في تعلمها.
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  if (
+                    showSuggestion
+                  ) {
+                    resetSuggestion();
+                  }
+
+                  setShowSuggestion(
+                    !showSuggestion
+                  );
+                }}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#b88739] bg-white px-5 py-3 font-bold text-[#a8752e]"
+              >
+                {showSuggestion ? (
+                  <>
+                    <X
+                      size={18}
+                    />
+
+                    إلغاء
+                  </>
+                ) : (
+                  <>
+                    <Plus
+                      size={18}
+                    />
+
+                    إضافة اقتراح
+                  </>
+                )}
+              </button>
+            </div>
+
+            {showSuggestion && (
+              <div className="mt-6 border-t border-[#eadfce] pt-6">
+                <div className="grid gap-5 md:grid-cols-2">
+                  <Field
+                    label="اسم البرنامج أو المهارة أو المعرفة *"
+                    value={
+                      suggestedTitle
+                    }
+                    onChange={
+                      setSuggestedTitle
+                    }
+                    placeholder="مثال: تحليل البيانات باستخدام الذكاء الاصطناعي"
+                  />
+
+                  <div>
+                    <label className="mb-2 block text-sm font-bold">
+                      نوع الاقتراح *
+                    </label>
+
+                    <select
+                      value={
+                        suggestedItemType
+                      }
+                      onChange={(
+                        event
+                      ) =>
+                        setSuggestedItemType(
+                          event.target
+                            .value as CatalogItemType
+                        )
+                      }
+                      className="input-style"
+                    >
+                      <option value="program">
+                        برنامج تدريبي
+                      </option>
+
+                      <option value="skill">
+                        مهارة
+                      </option>
+
+                      <option value="knowledge">
+                        معرفة
+                      </option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="mb-2 block text-sm font-bold">
+                      مستوى حاجتك
+                    </label>
+
+                    <select
+                      value={
+                        suggestionNeedLevel
+                      }
+                      onChange={(
+                        event
+                      ) =>
+                        setSuggestionNeedLevel(
+                          event.target
+                            .value as NeedLevel
+                        )
+                      }
+                      className="input-style"
+                    >
+                      <option value="low">
+                        منخفض
+                      </option>
+
+                      <option value="medium">
+                        متوسط
+                      </option>
+
+                      <option value="high">
+                        مرتفع
+                      </option>
+
+                      <option value="very_high">
+                        مرتفع جدًا
+                      </option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="mb-2 block text-sm font-bold">
+                      مستوى خبرتك الحالي
+                    </label>
+
+                    <select
+                      value={
+                        suggestionExperienceLevel
+                      }
+                      onChange={(
+                        event
+                      ) =>
+                        setSuggestionExperienceLevel(
+                          event.target
+                            .value as ExperienceLevel
+                        )
+                      }
+                      className="input-style"
+                    >
+                      <option value="beginner">
+                        مبتدئ
+                      </option>
+
+                      <option value="intermediate">
+                        متوسط
+                      </option>
+
+                      <option value="advanced">
+                        متقدم
+                      </option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="mb-2 block text-sm font-bold">
+                      نوع التدريب المفضل
+                    </label>
+
+                    <select
+                      value={
+                        suggestionTrainingType
+                      }
+                      onChange={(
+                        event
+                      ) =>
+                        setSuggestionTrainingType(
+                          event.target
+                            .value as TrainingType
+                        )
+                      }
+                      className="input-style"
+                    >
+                      <option value="live_remote">
+                        عن بُعد مباشر
+                      </option>
+
+                      <option value="in_person">
+                        حضوري
+                      </option>
+
+                      <option value="asynchronous">
+                        غير متزامن
+                      </option>
+                    </select>
+                  </div>
+
+                  <TimeSelect
+                    value={
+                      suggestionPreferredTime
+                    }
+                    onChange={
+                      setSuggestionPreferredTime
+                    }
+                  />
+                </div>
+
+                <div className="mt-5">
+                  <label className="mb-2 block text-sm font-bold">
+                    تفاصيل إضافية
+                  </label>
+
+                  <textarea
+                    rows={4}
+                    value={
+                      suggestionNotes
+                    }
+                    onChange={(
+                      event
+                    ) =>
+                      setSuggestionNotes(
+                        event.target
+                          .value
+                      )
+                    }
+                    placeholder="اكتب ما ترغب في تعلمه أو الهدف من هذا الاحتياج..."
+                    className="input-style resize-none"
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSuggestionNotify(
+                      !suggestionNotify
+                    )
+                  }
+                  className="mt-5 flex w-full items-start gap-3 rounded-2xl border border-[#eadfce] bg-white p-4 text-right"
+                >
+                  <span
+                    className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border ${
+                      suggestionNotify
+                        ? "border-[#b88739] bg-[#b88739] text-white"
+                        : "border-[#cfc5b7] bg-white"
+                    }`}
+                  >
+                    {suggestionNotify && (
+                      <CheckCircle2
+                        size={15}
+                      />
+                    )}
+                  </span>
+
+                  <span>
+                    <span className="flex items-center gap-2 font-bold">
+                      <Bell
+                        size={16}
+                      />
+
+                      إشعاري عند توفر برنامج مناسب
+                    </span>
+
+                    <span className="mt-1 block text-xs leading-6 text-[#758397]">
+                      سيتم إشعارك إذا تم طرح برنامج يناسب هذا الاقتراح.
+                    </span>
+                  </span>
+                </button>
+              </div>
+            )}
+          </section>
+
+          <div className="mt-7 rounded-2xl bg-[#f8f5ef] p-4 text-sm leading-7 text-[#647487]">
+            اختر ما تحتاجه فقط. يمكنك العودة لاحقًا وإضافة احتياجات أخرى إذا ظهرت برامج أو مهارات جديدة.
+          </div>
+
+          <button
+            type="button"
+            onClick={
+              handleSubmit
+            }
+            disabled={
+              saving
+            }
+            className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#b88739] px-6 py-4 font-bold text-white transition hover:bg-[#a8752e] disabled:opacity-60 sm:w-auto"
+          >
+            {saving ? (
+              <>
+                <Loader2
+                  size={18}
+                  className="animate-spin"
+                />
+
+                جاري الإرسال...
+              </>
+            ) : (
+              <>
+                <Save
+                  size={18}
+                />
+
+                إرسال تقييم الاحتياج
+              </>
+            )}
+          </button>
+        </section>
+
+        {responses.length >
+          0 && (
+          <section className="mt-8">
+            <div className="mb-4">
+              <h2 className="text-xl font-bold">
+                احتياجاتي التدريبية
+              </h2>
+
+              <p className="mt-1 text-sm text-[#758397]">
+                البرامج والمهارات والمعارف التي سبق أن اخترتها أو اقترحتها.
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              {responses.map(
+                (response) => (
+                  <article
+                    key={
+                      response.id
+                    }
+                    className="rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6"
+                  >
+                    <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+                      <div>
+                        <div className="flex flex-wrap gap-2">
+                          <span className="rounded-full bg-[#f7eddf] px-3 py-1 text-xs font-bold text-[#a8752e]">
+                            {getResponseTypeLabel(
+                              response
+                            )}
+                          </span>
+
+                          {response.response_type ===
+                            "suggestion" && (
+                            <span className="rounded-full bg-purple-50 px-3 py-1 text-xs font-bold text-purple-700">
+                              اقتراح خاص
+                            </span>
                           )}
                         </div>
 
-                        <div className="mt-4 rounded-2xl bg-[#faf8f4] p-4">
-                          <p className="text-xs text-[#7c8898]">
-                            مستوى الحاجة
-                          </p>
+                        <h3 className="mt-3 text-lg font-bold">
+                          {getResponseTitle(
+                            response
+                          )}
+                        </h3>
 
-                          <p className="mt-1 font-bold">
-                            {getNeedLevelLabel(
-                              item.need_level
-                            )}
+                        {response.notes && (
+                          <p className="mt-2 text-sm leading-7 text-[#758397]">
+                            {
+                              response.notes
+                            }
                           </p>
-                        </div>
+                        )}
+                      </div>
+
+                      <div className="text-xs text-[#8792a0]">
+                        {formatDate(
+                          response.created_at
+                        )}
                       </div>
                     </div>
+
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      <Badge
+                        text={`الحاجة: ${getNeedLabel(
+                          response.need_level
+                        )}`}
+                      />
+
+                      <Badge
+                        text={`الخبرة: ${getExperienceLabel(
+                          response.experience_level
+                        )}`}
+                      />
+
+                      <Badge
+                        text={getTrainingTypeLabel(
+                          response.preferred_training_type
+                        )}
+                      />
+
+                      {response.preferred_time && (
+                        <Badge
+                          text={`الوقت: ${response.preferred_time}`}
+                        />
+                      )}
+
+                      {response.notify_when_available && (
+                        <span className="rounded-full bg-green-50 px-3 py-1.5 text-xs font-bold text-green-700">
+                          إشعار عند توفر برنامج مناسب
+                        </span>
+                      )}
+                    </div>
                   </article>
-                );
-              }
-            )}
-          </div>
+                )
+              )}
+            </div>
+          </section>
         )}
       </div>
     </main>
@@ -2490,7 +1768,6 @@ function Field({
   value,
   onChange,
   placeholder,
-  type = "text",
 }: {
   label: string;
   value: string;
@@ -2498,7 +1775,6 @@ function Field({
     value: string
   ) => void;
   placeholder?: string;
-  type?: string;
 }) {
   return (
     <div>
@@ -2507,7 +1783,7 @@ function Field({
       </label>
 
       <input
-        type={type}
+        type="text"
         value={value}
         onChange={(
           event
@@ -2525,54 +1801,21 @@ function Field({
   );
 }
 
-function StatCard({
-  title,
-  value,
-  subtitle,
-  icon,
-}: {
-  title: string;
-  value: string;
-  subtitle: string;
-  icon: React.ReactNode;
-}) {
-  return (
-    <div className="rounded-2xl border border-[#eee5d8] bg-white p-6 shadow-sm">
-      <div className="mb-5 flex items-center justify-between gap-4">
-        <span className="text-sm text-[#728196]">
-          {title}
-        </span>
-
-        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
-          {icon}
-        </span>
-      </div>
-
-      <div className="text-3xl font-bold">
-        {value}
-      </div>
-
-      <p className="mt-2 text-xs text-[#8a96a5]">
-        {subtitle}
-      </p>
-    </div>
-  );
-}
-
-function SelectFilter({
+function TimeSelect({
   value,
   onChange,
-  children,
 }: {
   value: string;
   onChange: (
     value: string
   ) => void;
-  children:
-    React.ReactNode;
 }) {
   return (
-    <div className="relative">
+    <div>
+      <label className="mb-2 block text-sm font-bold">
+        الوقت المناسب للتدريب
+      </label>
+
       <select
         value={value}
         onChange={(
@@ -2582,111 +1825,32 @@ function SelectFilter({
             event.target.value
           )
         }
-        className="input-style appearance-none pl-10"
+        className="input-style"
       >
-        {children}
+        <option value="">
+          اختر الوقت
+        </option>
+
+        <option value="صباحي">
+          صباحي
+        </option>
+
+        <option value="مسائي">
+          مسائي
+        </option>
       </select>
-
-      <ChevronDown
-        size={17}
-        className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#8793a0]"
-      />
     </div>
   );
 }
 
-function NeedLevelBadge({
-  level,
+function Badge({
+  text,
 }: {
-  level: NeedLevel;
+  text: string;
 }) {
-  if (
-    level ===
-    "very_high"
-  ) {
-    return (
-      <span className="rounded-full bg-red-50 px-3 py-1 text-xs font-bold text-red-700">
-        مرتفع جدًا
-      </span>
-    );
-  }
-
-  if (
-    level === "high"
-  ) {
-    return (
-      <span className="rounded-full bg-orange-50 px-3 py-1 text-xs font-bold text-orange-700">
-        مرتفع
-      </span>
-    );
-  }
-
-  if (
-    level === "medium"
-  ) {
-    return (
-      <span className="rounded-full bg-[#fff4df] px-3 py-1 text-xs font-bold text-[#a8752e]">
-        متوسط
-      </span>
-    );
-  }
-
   return (
-    <span className="rounded-full bg-[#f3f5f7] px-3 py-1 text-xs font-bold text-[#657487]">
-      منخفض
+    <span className="rounded-full bg-[#f3f5f7] px-3 py-1.5 text-xs font-bold text-[#657487]">
+      {text}
     </span>
-  );
-}
-
-function StatusBadge({
-  status,
-}: {
-  status: NeedStatus;
-}) {
-  if (
-    status ===
-    "converted_to_program"
-  ) {
-    return (
-      <span className="rounded-full bg-purple-50 px-3 py-1 text-xs font-bold text-purple-700">
-        تحوّل إلى برنامج
-      </span>
-    );
-  }
-
-  if (
-    status ===
-    "reviewed"
-  ) {
-    return (
-      <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">
-        تمت المراجعة
-      </span>
-    );
-  }
-
-  if (
-    status ===
-    "archived"
-  ) {
-    return (
-      <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">
-        مؤرشف
-      </span>
-    );
-  }
-
-  return (
-    <span className="rounded-full bg-green-50 px-3 py-1 text-xs font-bold text-green-700">
-      نشط
-    </span>
-  );
-}
-
-function EmptySmall() {
-  return (
-    <div className="py-8 text-center text-sm text-[#8a96a5]">
-      لا توجد بيانات حتى الآن.
-    </div>
   );
 }
