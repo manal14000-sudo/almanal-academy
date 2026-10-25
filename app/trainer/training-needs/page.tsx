@@ -9,13 +9,27 @@ import {
   CheckCircle2,
   ChevronDown,
   CircleDot,
+  Eye,
+  EyeOff,
+  FilePlus2,
   Filter,
+  Lightbulb,
   Loader2,
+  Pencil,
+  Plus,
+  Save,
   Search,
   Sparkles,
   Target,
+  Trash2,
   Users,
+  X,
 } from "lucide-react";
+
+type CatalogItemType =
+  | "program"
+  | "skill"
+  | "knowledge";
 
 type NeedLevel =
   | "low"
@@ -39,17 +53,34 @@ type NeedStatus =
   | "converted_to_program"
   | "archived";
 
-type TrainingNeed = {
+type ResponseType =
+  | "catalog"
+  | "suggestion";
+
+type CatalogItem = {
+  id: string;
+  title: string;
+  item_type: CatalogItemType;
+  category: string | null;
+  description: string | null;
+  is_active: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+};
+
+type TrainingNeedResponse = {
   id: string;
   trainee_id: string;
-  training_field: string;
-  skill_or_topic: string;
+  catalog_item_id: string | null;
+  response_type: ResponseType;
+  suggested_title: string | null;
+  suggested_item_type: CatalogItemType | null;
   need_level: NeedLevel;
   experience_level: ExperienceLevel;
   preferred_training_type: TrainingType;
   preferred_time: string | null;
-  need_reason: string | null;
-  suggested_program: string | null;
+  notes: string | null;
   notify_when_available: boolean;
   status: NeedStatus;
   created_at: string;
@@ -76,6 +107,22 @@ function getAccessToken() {
   );
 }
 
+function getItemTypeLabel(value: CatalogItemType) {
+  switch (value) {
+    case "program":
+      return "برنامج";
+
+    case "skill":
+      return "مهارة";
+
+    case "knowledge":
+      return "معرفة";
+
+    default:
+      return value;
+  }
+}
+
 function getNeedLevelLabel(value: NeedLevel) {
   switch (value) {
     case "low":
@@ -95,7 +142,9 @@ function getNeedLevelLabel(value: NeedLevel) {
   }
 }
 
-function getExperienceLabel(value: ExperienceLevel) {
+function getExperienceLabel(
+  value: ExperienceLevel
+) {
   switch (value) {
     case "beginner":
       return "مبتدئ";
@@ -111,7 +160,9 @@ function getExperienceLabel(value: ExperienceLevel) {
   }
 }
 
-function getTrainingTypeLabel(value: TrainingType) {
+function getTrainingTypeLabel(
+  value: TrainingType
+) {
   switch (value) {
     case "in_person":
       return "حضوري";
@@ -127,7 +178,9 @@ function getTrainingTypeLabel(value: TrainingType) {
   }
 }
 
-function getStatusLabel(value: NeedStatus) {
+function getStatusLabel(
+  value: NeedStatus
+) {
   switch (value) {
     case "active":
       return "نشط";
@@ -164,7 +217,13 @@ export default function TrainerTrainingNeedsPage() {
   const [loading, setLoading] =
     useState(true);
 
+  const [savingCatalog, setSavingCatalog] =
+    useState(false);
+
   const [savingId, setSavingId] =
+    useState<string | null>(null);
+
+  const [deletingId, setDeletingId] =
     useState<string | null>(null);
 
   const [error, setError] =
@@ -173,11 +232,38 @@ export default function TrainerTrainingNeedsPage() {
   const [success, setSuccess] =
     useState("");
 
-  const [needs, setNeeds] =
-    useState<TrainingNeed[]>([]);
+  const [catalog, setCatalog] =
+    useState<CatalogItem[]>([]);
+
+  const [responses, setResponses] =
+    useState<TrainingNeedResponse[]>([]);
 
   const [profiles, setProfiles] =
     useState<Profile[]>([]);
+
+  const [showCatalogForm, setShowCatalogForm] =
+    useState(false);
+
+  const [editingCatalogId, setEditingCatalogId] =
+    useState<string | null>(null);
+
+  const [catalogTitle, setCatalogTitle] =
+    useState("");
+
+  const [catalogType, setCatalogType] =
+    useState<CatalogItemType>("program");
+
+  const [catalogCategory, setCatalogCategory] =
+    useState("");
+
+  const [catalogDescription, setCatalogDescription] =
+    useState("");
+
+  const [catalogSortOrder, setCatalogSortOrder] =
+    useState("1");
+
+  const [catalogIsActive, setCatalogIsActive] =
+    useState(true);
 
   const [search, setSearch] =
     useState("");
@@ -192,6 +278,9 @@ export default function TrainerTrainingNeedsPage() {
     useState("all");
 
   const [statusFilter, setStatusFilter] =
+    useState("all");
+
+  const [responseTypeFilter, setResponseTypeFilter] =
     useState("all");
 
   useEffect(() => {
@@ -231,12 +320,21 @@ export default function TrainerTrainingNeedsPage() {
 
     try {
       const [
-        needsResponse,
+        catalogResponse,
+        responsesResponse,
         profilesResponse,
       ] =
         await Promise.all([
           fetch(
-            `${supabaseUrl}/rest/v1/training_needs_assessments?select=*&order=created_at.desc`,
+            `${supabaseUrl}/rest/v1/training_need_catalog?select=*&order=sort_order.asc,created_at.asc`,
+            {
+              headers,
+              cache: "no-store",
+            }
+          ),
+
+          fetch(
+            `${supabaseUrl}/rest/v1/training_need_responses?select=*&order=created_at.desc`,
             {
               headers,
               cache: "no-store",
@@ -252,15 +350,27 @@ export default function TrainerTrainingNeedsPage() {
           ),
         ]);
 
-      if (!needsResponse.ok) {
+      if (!catalogResponse.ok) {
         const result =
-          await needsResponse
+          await catalogResponse
             .json()
             .catch(() => null);
 
         throw new Error(
           result?.message ||
-            "تعذر تحميل الاحتياجات التدريبية."
+            "تعذر تحميل قائمة الاحتياجات التدريبية."
+        );
+      }
+
+      if (!responsesResponse.ok) {
+        const result =
+          await responsesResponse
+            .json()
+            .catch(() => null);
+
+        throw new Error(
+          result?.message ||
+            "تعذر تحميل استجابات المتدربين."
         );
       }
 
@@ -276,15 +386,20 @@ export default function TrainerTrainingNeedsPage() {
         );
       }
 
-      const needsData:
-        TrainingNeed[] =
-        await needsResponse.json();
+      const catalogData:
+        CatalogItem[] =
+        await catalogResponse.json();
+
+      const responsesData:
+        TrainingNeedResponse[] =
+        await responsesResponse.json();
 
       const profilesData:
         Profile[] =
         await profilesResponse.json();
 
-      setNeeds(needsData);
+      setCatalog(catalogData);
+      setResponses(responsesData);
       setProfiles(profilesData);
     } catch (err) {
       setError(
@@ -297,230 +412,282 @@ export default function TrainerTrainingNeedsPage() {
     }
   }
 
-  function getProfile(
-    traineeId: string
-  ) {
-    return (
-      profiles.find(
-        (profile) =>
-          profile.id === traineeId
-      ) || null
+  function resetCatalogForm() {
+    setEditingCatalogId(null);
+    setCatalogTitle("");
+    setCatalogType("program");
+    setCatalogCategory("");
+    setCatalogDescription("");
+    setCatalogSortOrder(
+      String(catalog.length + 1)
     );
+    setCatalogIsActive(true);
   }
 
-  const fieldOptions =
-    useMemo(() => {
-      return Array.from(
-        new Set(
-          needs.map(
-            (item) =>
-              item.training_field
-          )
-        )
-      ).sort();
-    }, [needs]);
+  function openNewCatalogForm() {
+    resetCatalogForm();
 
-  const filteredNeeds =
-    useMemo(() => {
-      const query =
-        search
-          .trim()
-          .toLowerCase();
+    setCatalogSortOrder(
+      String(catalog.length + 1)
+    );
 
-      return needs.filter(
-        (item) => {
-          const profile =
-            getProfile(
-              item.trainee_id
-            );
+    setShowCatalogForm(true);
 
-          const matchesSearch =
-            !query ||
-            item.training_field
-              .toLowerCase()
-              .includes(query) ||
-            item.skill_or_topic
-              .toLowerCase()
-              .includes(query) ||
-            (
-              item.need_reason ||
-              ""
-            )
-              .toLowerCase()
-              .includes(query) ||
-            (
-              profile?.full_name ||
-              ""
-            )
-              .toLowerCase()
-              .includes(query) ||
-            (
-              profile?.email ||
-              ""
-            )
-              .toLowerCase()
-              .includes(query);
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  }
 
-          const matchesField =
-            fieldFilter === "all" ||
-            item.training_field ===
-              fieldFilter;
+  function editCatalogItem(
+    item: CatalogItem
+  ) {
+    setEditingCatalogId(
+      item.id
+    );
 
-          const matchesLevel =
-            levelFilter === "all" ||
-            item.need_level ===
-              levelFilter;
+    setCatalogTitle(
+      item.title
+    );
 
-          const matchesType =
-            typeFilter === "all" ||
-            item.preferred_training_type ===
-              typeFilter;
+    setCatalogType(
+      item.item_type
+    );
 
-          const matchesStatus =
-            statusFilter === "all" ||
-            item.status ===
-              statusFilter;
+    setCatalogCategory(
+      item.category || ""
+    );
 
-          return (
-            matchesSearch &&
-            matchesField &&
-            matchesLevel &&
-            matchesType &&
-            matchesStatus
+    setCatalogDescription(
+      item.description || ""
+    );
+
+    setCatalogSortOrder(
+      String(item.sort_order)
+    );
+
+    setCatalogIsActive(
+      item.is_active
+    );
+
+    setShowCatalogForm(true);
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  }
+
+  async function saveCatalogItem() {
+    setError("");
+    setSuccess("");
+
+    if (!catalogTitle.trim()) {
+      setError(
+        "يرجى كتابة عنوان البرنامج أو المهارة أو المعرفة."
+      );
+      return;
+    }
+
+    const supabaseUrl =
+      process.env.NEXT_PUBLIC_SUPABASE_URL;
+
+    const supabaseKey =
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+    const accessToken =
+      getAccessToken();
+
+    if (
+      !supabaseUrl ||
+      !supabaseKey ||
+      !accessToken
+    ) {
+      setError(
+        "انتهت جلسة تسجيل الدخول."
+      );
+      return;
+    }
+
+    setSavingCatalog(true);
+
+    try {
+      const payload = {
+        title:
+          catalogTitle.trim(),
+
+        item_type:
+          catalogType,
+
+        category:
+          catalogCategory.trim() ||
+          null,
+
+        description:
+          catalogDescription.trim() ||
+          null,
+
+        is_active:
+          catalogIsActive,
+
+        sort_order:
+          Number(
+            catalogSortOrder
+          ) || 0,
+      };
+
+      if (editingCatalogId) {
+        const response =
+          await fetch(
+            `${supabaseUrl}/rest/v1/training_need_catalog?id=eq.${encodeURIComponent(
+              editingCatalogId
+            )}`,
+            {
+              method: "PATCH",
+
+              headers: {
+                apikey:
+                  supabaseKey,
+
+                Authorization:
+                  `Bearer ${accessToken}`,
+
+                "Content-Type":
+                  "application/json",
+
+                Prefer:
+                  "return=representation",
+              },
+
+              body:
+                JSON.stringify(
+                  payload
+                ),
+            }
+          );
+
+        if (!response.ok) {
+          const result =
+            await response
+              .json()
+              .catch(() => null);
+
+          throw new Error(
+            result?.message ||
+              "تعذر تحديث البند."
           );
         }
-      );
-    }, [
-      needs,
-      profiles,
-      search,
-      fieldFilter,
-      levelFilter,
-      typeFilter,
-      statusFilter,
-    ]);
 
-  const uniqueTrainees =
-    useMemo(() => {
-      return new Set(
-        needs.map(
-          (item) =>
-            item.trainee_id
-        )
-      ).size;
-    }, [needs]);
+        const data:
+          CatalogItem[] =
+          await response.json();
 
-  const highPriorityCount =
-    needs.filter(
-      (item) =>
-        item.need_level ===
-          "high" ||
-        item.need_level ===
-          "very_high"
-    ).length;
-
-  const notifyCount =
-    needs.filter(
-      (item) =>
-        item.notify_when_available
-    ).length;
-
-  const fieldStats =
-    useMemo(() => {
-      const counts =
-        new Map<
-          string,
-          number
-        >();
-
-      needs.forEach(
-        (item) => {
-          counts.set(
-            item.training_field,
-            (
-              counts.get(
-                item.training_field
-              ) || 0
-            ) + 1
+        if (data[0]) {
+          setCatalog(
+            (current) =>
+              current
+                .map(
+                  (item) =>
+                    item.id ===
+                    editingCatalogId
+                      ? data[0]
+                      : item
+                )
+                .sort(
+                  (a, b) =>
+                    a.sort_order -
+                    b.sort_order
+                )
           );
         }
-      );
 
-      return Array.from(
-        counts.entries()
-      )
-        .map(
-          ([
-            field,
-            count,
-          ]) => ({
-            field,
-            count,
-          })
-        )
-        .sort(
-          (a, b) =>
-            b.count -
-            a.count
+        setSuccess(
+          "تم تحديث البند بنجاح."
         );
-    }, [needs]);
+      } else {
+        const response =
+          await fetch(
+            `${supabaseUrl}/rest/v1/training_need_catalog`,
+            {
+              method: "POST",
 
-  const topField =
-    fieldStats[0] ||
-    null;
+              headers: {
+                apikey:
+                  supabaseKey,
 
-  const needLevelStats =
-    useMemo(() => {
-      const levels: NeedLevel[] =
-        [
-          "very_high",
-          "high",
-          "medium",
-          "low",
-        ];
+                Authorization:
+                  `Bearer ${accessToken}`,
 
-      return levels.map(
-        (level) => ({
-          level,
-          count:
-            needs.filter(
-              (item) =>
-                item.need_level ===
-                level
-            ).length,
-        })
+                "Content-Type":
+                  "application/json",
+
+                Prefer:
+                  "return=representation",
+              },
+
+              body:
+                JSON.stringify(
+                  payload
+                ),
+            }
+          );
+
+        if (!response.ok) {
+          const result =
+            await response
+              .json()
+              .catch(() => null);
+
+          throw new Error(
+            result?.message ||
+              "تعذر إضافة البند."
+          );
+        }
+
+        const data:
+          CatalogItem[] =
+          await response.json();
+
+        if (data[0]) {
+          setCatalog(
+            (current) =>
+              [
+                ...current,
+                data[0],
+              ].sort(
+                (a, b) =>
+                  a.sort_order -
+                  b.sort_order
+              )
+          );
+        }
+
+        setSuccess(
+          "تم إضافة البند بنجاح."
+        );
+      }
+
+      resetCatalogForm();
+      setShowCatalogForm(false);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "حدث خطأ أثناء الحفظ."
       );
-    }, [needs]);
+    } finally {
+      setSavingCatalog(false);
+    }
+  }
 
-  const trainingTypeStats =
-    useMemo(() => {
-      const types:
-        TrainingType[] = [
-        "live_remote",
-        "in_person",
-        "asynchronous",
-      ];
-
-      return types.map(
-        (type) => ({
-          type,
-          count:
-            needs.filter(
-              (item) =>
-                item.preferred_training_type ===
-                type
-            ).length,
-        })
-      );
-    }, [needs]);
-
-  async function updateStatus(
-    item: TrainingNeed,
-    newStatus: NeedStatus
+  async function toggleCatalogActive(
+    item: CatalogItem
   ) {
     setError("");
     setSuccess("");
-    setSavingId(item.id);
+    setSavingId(
+      item.id
+    );
 
     const supabaseUrl =
       process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -547,17 +714,521 @@ export default function TrainerTrainingNeedsPage() {
     try {
       const response =
         await fetch(
-          `${supabaseUrl}/rest/v1/training_needs_assessments?id=eq.${encodeURIComponent(
+          `${supabaseUrl}/rest/v1/training_need_catalog?id=eq.${encodeURIComponent(
             item.id
           )}`,
           {
             method: "PATCH",
 
             headers: {
-              apikey: supabaseKey,
-              Authorization: `Bearer ${accessToken}`,
+              apikey:
+                supabaseKey,
+
+              Authorization:
+                `Bearer ${accessToken}`,
+
               "Content-Type":
                 "application/json",
+
+              Prefer:
+                "return=representation",
+            },
+
+            body:
+              JSON.stringify({
+                is_active:
+                  !item.is_active,
+              }),
+          }
+        );
+
+      if (!response.ok) {
+        throw new Error(
+          "تعذر تحديث حالة البند."
+        );
+      }
+
+      const data:
+        CatalogItem[] =
+        await response.json();
+
+      if (data[0]) {
+        setCatalog(
+          (current) =>
+            current.map(
+              (currentItem) =>
+                currentItem.id ===
+                item.id
+                  ? data[0]
+                  : currentItem
+            )
+        );
+      }
+
+      setSuccess(
+        item.is_active
+          ? "تم إخفاء البند عن المتدربين."
+          : "تم تفعيل البند للمتدربين."
+      );
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "حدث خطأ أثناء تحديث البند."
+      );
+    } finally {
+      setSavingId(null);
+    }
+  }
+
+  async function deleteCatalogItem(
+    item: CatalogItem
+  ) {
+    const confirmed =
+      window.confirm(
+        `هل تريدين حذف "${item.title}"؟`
+      );
+
+    if (!confirmed) {
+      return;
+    }
+
+    setError("");
+    setSuccess("");
+    setDeletingId(
+      item.id
+    );
+
+    const supabaseUrl =
+      process.env.NEXT_PUBLIC_SUPABASE_URL;
+
+    const supabaseKey =
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+    const accessToken =
+      getAccessToken();
+
+    if (
+      !supabaseUrl ||
+      !supabaseKey ||
+      !accessToken
+    ) {
+      setError(
+        "انتهت جلسة تسجيل الدخول."
+      );
+
+      setDeletingId(null);
+      return;
+    }
+
+    try {
+      const response =
+        await fetch(
+          `${supabaseUrl}/rest/v1/training_need_catalog?id=eq.${encodeURIComponent(
+            item.id
+          )}`,
+          {
+            method: "DELETE",
+
+            headers: {
+              apikey:
+                supabaseKey,
+
+              Authorization:
+                `Bearer ${accessToken}`,
+            },
+          }
+        );
+
+      if (!response.ok) {
+        throw new Error(
+          "تعذر حذف البند."
+        );
+      }
+
+      setCatalog(
+        (current) =>
+          current.filter(
+            (currentItem) =>
+              currentItem.id !==
+              item.id
+          )
+      );
+
+      setSuccess(
+        "تم حذف البند."
+      );
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "حدث خطأ أثناء الحذف."
+      );
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
+  function getProfile(
+    traineeId: string
+  ) {
+    return (
+      profiles.find(
+        (profile) =>
+          profile.id ===
+          traineeId
+      ) || null
+    );
+  }
+
+  function getCatalogItem(
+    catalogItemId:
+      | string
+      | null
+  ) {
+    if (!catalogItemId) {
+      return null;
+    }
+
+    return (
+      catalog.find(
+        (item) =>
+          item.id ===
+          catalogItemId
+      ) || null
+    );
+  }
+
+  function getResponseTitle(
+    response:
+      TrainingNeedResponse
+  ) {
+    if (
+      response.response_type ===
+      "suggestion"
+    ) {
+      return (
+        response.suggested_title ||
+        "اقتراح"
+      );
+    }
+
+    return (
+      getCatalogItem(
+        response.catalog_item_id
+      )?.title ||
+      "بند تدريبي"
+    );
+  }
+
+  function getResponseItemType(
+    response:
+      TrainingNeedResponse
+  ):
+    | CatalogItemType
+    | null {
+    if (
+      response.response_type ===
+      "suggestion"
+    ) {
+      return (
+        response.suggested_item_type ||
+        null
+      );
+    }
+
+    return (
+      getCatalogItem(
+        response.catalog_item_id
+      )?.item_type ||
+      null
+    );
+  }
+
+  const uniqueTrainees =
+    useMemo(() => {
+      return new Set(
+        responses.map(
+          (item) =>
+            item.trainee_id
+        )
+      ).size;
+    }, [responses]);
+
+  const highPriorityCount =
+    responses.filter(
+      (item) =>
+        item.need_level ===
+          "high" ||
+        item.need_level ===
+          "very_high"
+    ).length;
+
+  const notifyCount =
+    responses.filter(
+      (item) =>
+        item.notify_when_available
+    ).length;
+
+  const suggestionCount =
+    responses.filter(
+      (item) =>
+        item.response_type ===
+        "suggestion"
+    ).length;
+
+  const responseStats =
+    useMemo(() => {
+      const counts =
+        new Map<
+          string,
+          number
+        >();
+
+      responses.forEach(
+        (response) => {
+          const title =
+            getResponseTitle(
+              response
+            );
+
+          counts.set(
+            title,
+            (
+              counts.get(
+                title
+              ) || 0
+            ) + 1
+          );
+        }
+      );
+
+      return Array.from(
+        counts.entries()
+      )
+        .map(
+          ([
+            title,
+            count,
+          ]) => ({
+            title,
+            count,
+          })
+        )
+        .sort(
+          (a, b) =>
+            b.count -
+            a.count
+        );
+    }, [
+      responses,
+      catalog,
+    ]);
+
+  const topResponse =
+    responseStats[0] ||
+    null;
+
+  const needLevelStats =
+    useMemo(() => {
+      const levels:
+        NeedLevel[] = [
+        "very_high",
+        "high",
+        "medium",
+        "low",
+      ];
+
+      return levels.map(
+        (level) => ({
+          level,
+
+          count:
+            responses.filter(
+              (item) =>
+                item.need_level ===
+                level
+            ).length,
+        })
+      );
+    }, [responses]);
+
+  const trainingTypeStats =
+    useMemo(() => {
+      const types:
+        TrainingType[] = [
+        "live_remote",
+        "in_person",
+        "asynchronous",
+      ];
+
+      return types.map(
+        (type) => ({
+          type,
+
+          count:
+            responses.filter(
+              (item) =>
+                item.preferred_training_type ===
+                type
+            ).length,
+        })
+      );
+    }, [responses]);
+
+  const filteredResponses =
+    useMemo(() => {
+      const query =
+        search
+          .trim()
+          .toLowerCase();
+
+      return responses.filter(
+        (item) => {
+          const profile =
+            getProfile(
+              item.trainee_id
+            );
+
+          const title =
+            getResponseTitle(
+              item
+            );
+
+          const itemType =
+            getResponseItemType(
+              item
+            );
+
+          const matchesSearch =
+            !query ||
+            title
+              .toLowerCase()
+              .includes(query) ||
+            (
+              item.notes ||
+              ""
+            )
+              .toLowerCase()
+              .includes(query) ||
+            (
+              profile?.full_name ||
+              ""
+            )
+              .toLowerCase()
+              .includes(query) ||
+            (
+              profile?.email ||
+              ""
+            )
+              .toLowerCase()
+              .includes(query);
+
+          const matchesField =
+            fieldFilter === "all" ||
+            itemType ===
+              fieldFilter;
+
+          const matchesLevel =
+            levelFilter ===
+              "all" ||
+            item.need_level ===
+              levelFilter;
+
+          const matchesTrainingType =
+            typeFilter ===
+              "all" ||
+            item.preferred_training_type ===
+              typeFilter;
+
+          const matchesStatus =
+            statusFilter ===
+              "all" ||
+            item.status ===
+              statusFilter;
+
+          const matchesResponseType =
+            responseTypeFilter ===
+              "all" ||
+            item.response_type ===
+              responseTypeFilter;
+
+          return (
+            matchesSearch &&
+            matchesField &&
+            matchesLevel &&
+            matchesTrainingType &&
+            matchesStatus &&
+            matchesResponseType
+          );
+        }
+      );
+    }, [
+      responses,
+      catalog,
+      profiles,
+      search,
+      fieldFilter,
+      levelFilter,
+      typeFilter,
+      statusFilter,
+      responseTypeFilter,
+    ]);
+
+  async function updateResponseStatus(
+    item:
+      TrainingNeedResponse,
+    newStatus:
+      NeedStatus
+  ) {
+    setError("");
+    setSuccess("");
+
+    setSavingId(
+      item.id
+    );
+
+    const supabaseUrl =
+      process.env.NEXT_PUBLIC_SUPABASE_URL;
+
+    const supabaseKey =
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+    const accessToken =
+      getAccessToken();
+
+    if (
+      !supabaseUrl ||
+      !supabaseKey ||
+      !accessToken
+    ) {
+      setError(
+        "انتهت جلسة تسجيل الدخول."
+      );
+
+      setSavingId(null);
+      return;
+    }
+
+    try {
+      const response =
+        await fetch(
+          `${supabaseUrl}/rest/v1/training_need_responses?id=eq.${encodeURIComponent(
+            item.id
+          )}`,
+          {
+            method: "PATCH",
+
+            headers: {
+              apikey:
+                supabaseKey,
+
+              Authorization:
+                `Bearer ${accessToken}`,
+
+              "Content-Type":
+                "application/json",
+
               Prefer:
                 "return=representation",
             },
@@ -583,11 +1254,11 @@ export default function TrainerTrainingNeedsPage() {
       }
 
       const data:
-        TrainingNeed[] =
+        TrainingNeedResponse[] =
         await response.json();
 
       if (data[0]) {
-        setNeeds(
+        setResponses(
           (current) =>
             current.map(
               (need) =>
@@ -600,7 +1271,7 @@ export default function TrainerTrainingNeedsPage() {
       }
 
       setSuccess(
-        "تم تحديث حالة الاحتياج التدريبي."
+        "تم تحديث حالة الاحتياج."
       );
     } catch (err) {
       setError(
@@ -626,7 +1297,7 @@ export default function TrainerTrainingNeedsPage() {
           />
 
           <p className="mt-4 font-bold">
-            جاري تحميل الاحتياجات التدريبية...
+            جاري تحميل الاحتياج التدريبي...
           </p>
         </div>
       </main>
@@ -661,7 +1332,7 @@ export default function TrainerTrainingNeedsPage() {
                 />
 
                 <span className="text-sm font-bold">
-                  تحليل احتياجات المتدربين
+                  إدارة وتحليل الاحتياجات التدريبية
                 </span>
               </div>
 
@@ -670,7 +1341,7 @@ export default function TrainerTrainingNeedsPage() {
               </h1>
 
               <p className="mt-3 max-w-3xl text-sm leading-7 text-white/75">
-                استعرضي احتياجات المتدربين، وحددي أكثر المجالات والمهارات طلبًا، ثم استخدمي النتائج في تصميم البرامج التدريبية القادمة.
+                أضيفي البرامج والمهارات والمعارف التي ترغبين في قياس حاجة المتدربين لها، ثم تابعي النتائج والاقتراحات.
               </p>
             </div>
 
@@ -698,13 +1369,406 @@ export default function TrainerTrainingNeedsPage() {
           </div>
         )}
 
-        <section className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard
-            title="إجمالي الاحتياجات"
-            value={String(
-              needs.length
+        <section className="mb-8 rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-7">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <div className="flex items-center gap-3">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+                  <FilePlus2
+                    size={22}
+                  />
+                </div>
+
+                <div>
+                  <h2 className="text-xl font-bold">
+                    قائمة البرامج والمهارات والمعارف
+                  </h2>
+
+                  <p className="mt-1 text-sm text-[#7c8898]">
+                    هذه البنود ستظهر للمتدربين ليحددوا احتياجاتهم منها.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={
+                showCatalogForm
+                  ? () => {
+                      resetCatalogForm();
+                      setShowCatalogForm(
+                        false
+                      );
+                    }
+                  : openNewCatalogForm
+              }
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-5 py-3 font-bold text-white"
+            >
+              {showCatalogForm ? (
+                <>
+                  <X
+                    size={18}
+                  />
+
+                  إغلاق
+                </>
+              ) : (
+                <>
+                  <Plus
+                    size={18}
+                  />
+
+                  إضافة بند
+                </>
+              )}
+            </button>
+          </div>
+
+          {showCatalogForm && (
+            <div className="mt-7 rounded-3xl border border-[#eadfce] bg-[#fcfaf6] p-5 sm:p-6">
+              <h3 className="text-lg font-bold">
+                {editingCatalogId
+                  ? "تعديل البند"
+                  : "إضافة بند جديد"}
+              </h3>
+
+              <div className="mt-5 grid gap-5 md:grid-cols-2">
+                <Field
+                  label="العنوان *"
+                  value={
+                    catalogTitle
+                  }
+                  onChange={
+                    setCatalogTitle
+                  }
+                  placeholder="مثال: تصميم العروض بالذكاء الاصطناعي"
+                />
+
+                <div>
+                  <label className="mb-2 block text-sm font-bold">
+                    نوع البند *
+                  </label>
+
+                  <select
+                    value={
+                      catalogType
+                    }
+                    onChange={(
+                      event
+                    ) =>
+                      setCatalogType(
+                        event.target
+                          .value as CatalogItemType
+                      )
+                    }
+                    className="input-style"
+                  >
+                    <option value="program">
+                      برنامج تدريبي
+                    </option>
+
+                    <option value="skill">
+                      مهارة
+                    </option>
+
+                    <option value="knowledge">
+                      معرفة
+                    </option>
+                  </select>
+                </div>
+
+                <Field
+                  label="التصنيف"
+                  value={
+                    catalogCategory
+                  }
+                  onChange={
+                    setCatalogCategory
+                  }
+                  placeholder="مثال: الذكاء الاصطناعي"
+                />
+
+                <Field
+                  label="ترتيب الظهور"
+                  value={
+                    catalogSortOrder
+                  }
+                  onChange={
+                    setCatalogSortOrder
+                  }
+                  placeholder="1"
+                  type="number"
+                />
+              </div>
+
+              <div className="mt-5">
+                <label className="mb-2 block text-sm font-bold">
+                  وصف مختصر
+                </label>
+
+                <textarea
+                  rows={4}
+                  value={
+                    catalogDescription
+                  }
+                  onChange={(
+                    event
+                  ) =>
+                    setCatalogDescription(
+                      event.target.value
+                    )
+                  }
+                  className="input-style resize-none"
+                  placeholder="وصف مختصر يوضح للمتدرب المقصود بهذا البرنامج أو المهارة..."
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  setCatalogIsActive(
+                    !catalogIsActive
+                  )
+                }
+                className="mt-5 flex w-full items-center justify-between rounded-2xl border border-[#eadfce] bg-white p-4 text-right"
+              >
+                <div>
+                  <p className="font-bold">
+                    إظهار البند للمتدربين
+                  </p>
+
+                  <p className="mt-1 text-xs text-[#7c8898]">
+                    إذا تم إيقافه سيبقى محفوظًا في الإدارة ولن يظهر للمتدربين.
+                  </p>
+                </div>
+
+                <span
+                  className={`relative inline-flex h-7 w-12 shrink-0 rounded-full transition ${
+                    catalogIsActive
+                      ? "bg-[#102f4c]"
+                      : "bg-[#d4d8dc]"
+                  }`}
+                >
+                  <span
+                    className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition ${
+                      catalogIsActive
+                        ? "right-6"
+                        : "right-1"
+                    }`}
+                  />
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={
+                  saveCatalogItem
+                }
+                disabled={
+                  savingCatalog
+                }
+                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#b88739] px-5 py-3 font-bold text-white disabled:opacity-60 sm:w-auto"
+              >
+                {savingCatalog ? (
+                  <>
+                    <Loader2
+                      size={18}
+                      className="animate-spin"
+                    />
+
+                    جاري الحفظ...
+                  </>
+                ) : (
+                  <>
+                    <Save
+                      size={18}
+                    />
+
+                    {editingCatalogId
+                      ? "حفظ التعديلات"
+                      : "حفظ البند"}
+                  </>
+                )}
+              </button>
+            </div>
+          )}
+
+          <div className="mt-7">
+            {catalog.length ===
+            0 ? (
+              <div className="rounded-2xl border border-dashed border-[#d9ccb9] px-5 py-10 text-center">
+                <Lightbulb
+                  size={38}
+                  className="mx-auto text-[#b88739]"
+                />
+
+                <h3 className="mt-4 font-bold">
+                  لم تتم إضافة أي بنود بعد
+                </h3>
+
+                <p className="mt-2 text-sm text-[#7c8898]">
+                  ابدئي بإضافة برنامج أو مهارة أو معرفة ليختار منها المتدربون.
+                </p>
+              </div>
+            ) : (
+              <div className="grid gap-4 lg:grid-cols-2">
+                {catalog.map(
+                  (item) => (
+                    <article
+                      key={
+                        item.id
+                      }
+                      className={`rounded-2xl border p-5 ${
+                        item.is_active
+                          ? "border-[#eee3d3] bg-white"
+                          : "border-[#e1e3e5] bg-[#f7f7f7]"
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap gap-2">
+                            <span className="rounded-full bg-[#f7eddf] px-3 py-1 text-xs font-bold text-[#a8752e]">
+                              {getItemTypeLabel(
+                                item.item_type
+                              )}
+                            </span>
+
+                            {item.category && (
+                              <span className="rounded-full bg-[#f3f5f7] px-3 py-1 text-xs font-bold text-[#657487]">
+                                {
+                                  item.category
+                                }
+                              </span>
+                            )}
+
+                            {item.is_active ? (
+                              <span className="rounded-full bg-green-50 px-3 py-1 text-xs font-bold text-green-700">
+                                ظاهر للمتدربين
+                              </span>
+                            ) : (
+                              <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">
+                                مخفي
+                              </span>
+                            )}
+                          </div>
+
+                          <h3 className="mt-3 text-lg font-bold">
+                            {
+                              item.title
+                            }
+                          </h3>
+
+                          {item.description && (
+                            <p className="mt-2 text-sm leading-7 text-[#758397]">
+                              {
+                                item.description
+                              }
+                            </p>
+                          )}
+
+                          <p className="mt-3 text-xs text-[#919ba7]">
+                            ترتيب الظهور:{" "}
+                            {
+                              item.sort_order
+                            }
+                          </p>
+                        </div>
+
+                        <div className="flex shrink-0 flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              toggleCatalogActive(
+                                item
+                              )
+                            }
+                            disabled={
+                              savingId ===
+                              item.id
+                            }
+                            className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#ddd5ca] bg-white"
+                            title={
+                              item.is_active
+                                ? "إخفاء"
+                                : "إظهار"
+                            }
+                          >
+                            {savingId ===
+                            item.id ? (
+                              <Loader2
+                                size={17}
+                                className="animate-spin"
+                              />
+                            ) : item.is_active ? (
+                              <Eye
+                                size={17}
+                              />
+                            ) : (
+                              <EyeOff
+                                size={17}
+                              />
+                            )}
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              editCatalogItem(
+                                item
+                              )
+                            }
+                            className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#ddd5ca] bg-white"
+                            title="تعديل"
+                          >
+                            <Pencil
+                              size={17}
+                            />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              deleteCatalogItem(
+                                item
+                              )
+                            }
+                            disabled={
+                              deletingId ===
+                              item.id
+                            }
+                            className="flex h-10 w-10 items-center justify-center rounded-xl border border-red-200 bg-white text-red-600"
+                            title="حذف"
+                          >
+                            {deletingId ===
+                            item.id ? (
+                              <Loader2
+                                size={17}
+                                className="animate-spin"
+                              />
+                            ) : (
+                              <Trash2
+                                size={17}
+                              />
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  )
+                )}
+              </div>
             )}
-            subtitle="احتياج تدريبي مسجل"
+          </div>
+        </section>
+
+        <section className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+          <StatCard
+            title="إجمالي الاستجابات"
+            value={String(
+              responses.length
+            )}
+            subtitle="اختيار أو اقتراح"
             icon={
               <Target
                 size={23}
@@ -750,6 +1814,19 @@ export default function TrainerTrainingNeedsPage() {
               />
             }
           />
+
+          <StatCard
+            title="اقتراحات جديدة"
+            value={String(
+              suggestionCount
+            )}
+            subtitle="أضافها المتدربون"
+            icon={
+              <Lightbulb
+                size={23}
+              />
+            }
+          />
         </section>
 
         <section className="mb-8 grid gap-5 xl:grid-cols-3">
@@ -763,21 +1840,21 @@ export default function TrainerTrainingNeedsPage() {
 
               <div>
                 <h2 className="font-bold">
-                  أكثر المجالات طلبًا
+                  الأكثر طلبًا
                 </h2>
 
                 <p className="text-xs text-[#7c8898]">
-                  بحسب عدد الاحتياجات
+                  البرامج والمهارات والمعارف
                 </p>
               </div>
             </div>
 
-            {fieldStats.length ===
+            {responseStats.length ===
             0 ? (
               <EmptySmall />
             ) : (
               <div className="space-y-4">
-                {fieldStats
+                {responseStats
                   .slice(
                     0,
                     6
@@ -788,7 +1865,7 @@ export default function TrainerTrainingNeedsPage() {
                       index
                     ) => {
                       const max =
-                        topField
+                        topResponse
                           ?.count ||
                         1;
 
@@ -804,7 +1881,7 @@ export default function TrainerTrainingNeedsPage() {
                       return (
                         <div
                           key={
-                            item.field
+                            item.title
                           }
                         >
                           <div className="mb-2 flex items-center justify-between gap-3 text-sm">
@@ -813,7 +1890,7 @@ export default function TrainerTrainingNeedsPage() {
                                 1}
                               .{" "}
                               {
-                                item.field
+                                item.title
                               }
                             </span>
 
@@ -855,7 +1932,7 @@ export default function TrainerTrainingNeedsPage() {
                 </h2>
 
                 <p className="text-xs text-[#7c8898]">
-                  توزيع درجات الأولوية
+                  توزيع الأولوية
                 </p>
               </div>
             </div>
@@ -864,12 +1941,12 @@ export default function TrainerTrainingNeedsPage() {
               {needLevelStats.map(
                 (item) => {
                   const percent =
-                    needs.length >
+                    responses.length >
                     0
                       ? Math.round(
                           (
                             item.count /
-                            needs.length
+                            responses.length
                           ) *
                             100
                         )
@@ -939,12 +2016,12 @@ export default function TrainerTrainingNeedsPage() {
               {trainingTypeStats.map(
                 (item) => {
                   const percent =
-                    needs.length >
+                    responses.length >
                     0
                       ? Math.round(
                           (
                             item.count /
-                            needs.length
+                            responses.length
                           ) *
                             100
                         )
@@ -1004,7 +2081,7 @@ export default function TrainerTrainingNeedsPage() {
             </h2>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-6">
             <div className="relative">
               <Search
                 size={17}
@@ -1021,10 +2098,31 @@ export default function TrainerTrainingNeedsPage() {
                       .value
                   )
                 }
-                placeholder="بحث بالاسم أو المجال أو المهارة..."
+                placeholder="بحث بالاسم أو الاحتياج..."
                 className="input-style pr-11"
               />
             </div>
+
+            <SelectFilter
+              value={
+                responseTypeFilter
+              }
+              onChange={
+                setResponseTypeFilter
+              }
+            >
+              <option value="all">
+                كل المصادر
+              </option>
+
+              <option value="catalog">
+                من القائمة
+              </option>
+
+              <option value="suggestion">
+                اقتراح متدرب
+              </option>
+            </SelectFilter>
 
             <SelectFilter
               value={
@@ -1035,23 +2133,20 @@ export default function TrainerTrainingNeedsPage() {
               }
             >
               <option value="all">
-                جميع المجالات
+                كل الأنواع
               </option>
 
-              {fieldOptions.map(
-                (field) => (
-                  <option
-                    key={
-                      field
-                    }
-                    value={
-                      field
-                    }
-                  >
-                    {field}
-                  </option>
-                )
-              )}
+              <option value="program">
+                البرامج
+              </option>
+
+              <option value="skill">
+                المهارات
+              </option>
+
+              <option value="knowledge">
+                المعارف
+              </option>
             </SelectFilter>
 
             <SelectFilter
@@ -1139,29 +2234,29 @@ export default function TrainerTrainingNeedsPage() {
           </div>
         </section>
 
-        <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="text-xl font-bold">
-              جميع الاحتياجات التدريبية
-            </h2>
+        <div className="mb-4">
+          <h2 className="text-xl font-bold">
+            استجابات المتدربين
+          </h2>
 
-            <p className="mt-1 text-sm text-[#758397]">
-              يظهر حاليًا{" "}
-              <strong>
-                {
-                  filteredNeeds.length
-                }
-              </strong>{" "}
-              من{" "}
-              <strong>
-                {needs.length}
-              </strong>{" "}
-              احتياج.
-            </p>
-          </div>
+          <p className="mt-1 text-sm text-[#758397]">
+            يظهر حاليًا{" "}
+            <strong>
+              {
+                filteredResponses.length
+              }
+            </strong>{" "}
+            من{" "}
+            <strong>
+              {
+                responses.length
+              }
+            </strong>{" "}
+            استجابة.
+          </p>
         </div>
 
-        {filteredNeeds.length ===
+        {filteredResponses.length ===
         0 ? (
           <div className="rounded-3xl border border-dashed border-[#d9ccb9] bg-white px-6 py-16 text-center">
             <Target
@@ -1170,20 +2265,25 @@ export default function TrainerTrainingNeedsPage() {
             />
 
             <h3 className="mt-5 text-xl font-bold">
-              لا توجد نتائج مطابقة
+              لا توجد استجابات حتى الآن
             </h3>
 
             <p className="mt-2 text-sm text-[#7c8898]">
-              جرّبي تغيير خيارات البحث أو التصفية.
+              ستظهر هنا اختيارات المتدربين واقتراحاتهم بمجرد إرسال تقييم الاحتياج.
             </p>
           </div>
         ) : (
           <div className="space-y-4">
-            {filteredNeeds.map(
+            {filteredResponses.map(
               (item) => {
                 const profile =
                   getProfile(
                     item.trainee_id
+                  );
+
+                const itemType =
+                  getResponseItemType(
+                    item
                   );
 
                 return (
@@ -1202,11 +2302,20 @@ export default function TrainerTrainingNeedsPage() {
                             }
                           />
 
-                          <span className="rounded-full bg-[#f7eddf] px-3 py-1 text-xs font-bold text-[#a8752e]">
-                            {
-                              item.training_field
-                            }
-                          </span>
+                          {itemType && (
+                            <span className="rounded-full bg-[#f7eddf] px-3 py-1 text-xs font-bold text-[#a8752e]">
+                              {getItemTypeLabel(
+                                itemType
+                              )}
+                            </span>
+                          )}
+
+                          {item.response_type ===
+                            "suggestion" && (
+                            <span className="rounded-full bg-purple-50 px-3 py-1 text-xs font-bold text-purple-700">
+                              اقتراح من المتدرب
+                            </span>
+                          )}
 
                           <StatusBadge
                             status={
@@ -1222,9 +2331,9 @@ export default function TrainerTrainingNeedsPage() {
                         </div>
 
                         <h3 className="mt-4 text-lg font-bold sm:text-xl">
-                          {
-                            item.skill_or_topic
-                          }
+                          {getResponseTitle(
+                            item
+                          )}
                         </h3>
 
                         <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm text-[#718096]">
@@ -1254,7 +2363,7 @@ export default function TrainerTrainingNeedsPage() {
                           </span>
 
                           <span>
-                            المفضل:{" "}
+                            التدريب المفضل:{" "}
                             <strong className="text-[#102f4c]">
                               {getTrainingTypeLabel(
                                 item.preferred_training_type
@@ -1274,29 +2383,15 @@ export default function TrainerTrainingNeedsPage() {
                           </p>
                         )}
 
-                        {item.need_reason && (
+                        {item.notes && (
                           <div className="mt-4 rounded-2xl bg-[#faf8f4] p-4">
                             <p className="text-xs font-bold text-[#a8752e]">
-                              سبب الحاجة
+                              ملاحظات المتدرب
                             </p>
 
                             <p className="mt-2 text-sm leading-7 text-[#647487]">
                               {
-                                item.need_reason
-                              }
-                            </p>
-                          </div>
-                        )}
-
-                        {item.suggested_program && (
-                          <div className="mt-3 rounded-2xl border border-[#eadfce] p-4">
-                            <p className="text-xs font-bold text-[#a8752e]">
-                              البرنامج المقترح من المتدرب
-                            </p>
-
-                            <p className="mt-2 text-sm leading-7">
-                              {
-                                item.suggested_program
+                                item.notes
                               }
                             </p>
                           </div>
@@ -1327,7 +2422,7 @@ export default function TrainerTrainingNeedsPage() {
                             onChange={(
                               event
                             ) =>
-                              updateStatus(
+                              updateResponseStatus(
                                 item,
                                 event.target
                                   .value as NeedStatus
@@ -1387,6 +2482,46 @@ export default function TrainerTrainingNeedsPage() {
         )}
       </div>
     </main>
+  );
+}
+
+function Field({
+  label,
+  value,
+  onChange,
+  placeholder,
+  type = "text",
+}: {
+  label: string;
+  value: string;
+  onChange: (
+    value: string
+  ) => void;
+  placeholder?: string;
+  type?: string;
+}) {
+  return (
+    <div>
+      <label className="mb-2 block text-sm font-bold">
+        {label}
+      </label>
+
+      <input
+        type={type}
+        value={value}
+        onChange={(
+          event
+        ) =>
+          onChange(
+            event.target.value
+          )
+        }
+        placeholder={
+          placeholder
+        }
+        className="input-style"
+      />
+    </div>
   );
 }
 
