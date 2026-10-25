@@ -1,3 +1,4 @@
+```tsx
 "use client";
 
 import Link from "next/link";
@@ -11,6 +12,7 @@ import {
   CirclePlus,
   Clock3,
   ExternalLink,
+  KeyRound,
   Link2,
   Loader2,
   Pencil,
@@ -37,6 +39,7 @@ type Session = {
   starts_at: string | null;
   ends_at: string | null;
   meeting_url: string | null;
+  meeting_password: string | null;
   status: "scheduled" | "live" | "ended" | "cancelled";
   recording_url: string | null;
   recording_source:
@@ -67,6 +70,10 @@ const reminderOptions = [
   {
     value: 1440,
     label: "قبل يوم",
+  },
+  {
+    value: 360,
+    label: "قبل 6 ساعات",
   },
   {
     value: 60,
@@ -173,6 +180,12 @@ export default function CourseSessionsPage() {
   const [meetingUrl, setMeetingUrl] =
     useState("");
 
+  const [
+    meetingPassword,
+    setMeetingPassword,
+  ] =
+    useState("");
+
   const [joinButtonText, setJoinButtonText] =
     useState("دخول القاعة");
 
@@ -187,6 +200,7 @@ export default function CourseSessionsPage() {
   ] = useState<number[]>([
     2880,
     1440,
+    360,
     60,
     30,
     5,
@@ -359,6 +373,7 @@ export default function CourseSessionsPage() {
     setStartsAt("");
     setEndsAt("");
     setMeetingUrl("");
+    setMeetingPassword("");
     setJoinButtonText("دخول القاعة");
 
     setNotificationsEnabled(true);
@@ -366,6 +381,7 @@ export default function CourseSessionsPage() {
     setSelectedReminders([
       2880,
       1440,
+      360,
       60,
       30,
       5,
@@ -416,6 +432,10 @@ export default function CourseSessionsPage() {
 
     setMeetingUrl(
       session.meeting_url || ""
+    );
+
+    setMeetingPassword(
+      session.meeting_password || ""
     );
 
     setJoinButtonText(
@@ -519,11 +539,6 @@ export default function CourseSessionsPage() {
         "application/json",
     };
 
-    /*
-      أولًا:
-      نعطّل جميع قواعد التنبيه الخاصة باللقاء.
-      بهذه الطريقة لا يبقى أي تذكير قديم مفعّل.
-    */
     const disableResponse =
       await fetch(
         `${supabaseUrl}/rest/v1/session_notification_rules?session_id=eq.${encodeURIComponent(
@@ -544,19 +559,10 @@ export default function CourseSessionsPage() {
       );
     }
 
-    /*
-      إذا كان خيار تشغيل التنبيهات مغلقًا:
-      نتوقف هنا.
-      جميع القواعد أصبحت معطلة ولن نعيد تفعيل أي منها.
-    */
     if (!notificationsAreEnabled) {
       return;
     }
 
-    /*
-      إذا كانت التنبيهات مفعلة:
-      نعيد تفعيل الأوقات التي اختيرت فقط.
-    */
     for (const minutes of selectedReminders) {
       const existingResponse =
         await fetch(
@@ -725,6 +731,10 @@ export default function CourseSessionsPage() {
 
         meeting_url:
           meetingUrl.trim() ||
+          null,
+
+        meeting_password:
+          meetingPassword.trim() ||
           null,
 
         join_button_text:
@@ -1102,9 +1112,7 @@ export default function CourseSessionsPage() {
             </h1>
 
             <p className="mt-2 text-sm text-[#758397]">
-              أضيفي اللقاءات وحددي
-              مواعيدها وروابط الدخول
-              والتنبيهات والتسجيلات.
+              أضيفي اللقاءات وحددي مواعيدها وروابط الدخول وكلمة مرور القاعة والتنبيهات والتسجيلات.
             </p>
           </div>
 
@@ -1161,8 +1169,7 @@ export default function CourseSessionsPage() {
                 </h2>
 
                 <p className="mt-1 text-sm text-[#7c8898]">
-                  حددي الموعد ورابط
-                  الدخول والتنبيهات.
+                  حددي الموعد ورابط الدخول وكلمة مرور القاعة والتنبيهات.
                 </p>
               </div>
 
@@ -1207,6 +1214,13 @@ export default function CourseSessionsPage() {
               />
 
               <Field
+                label="كلمة مرور القاعة"
+                value={meetingPassword}
+                onChange={setMeetingPassword}
+                placeholder="مثال: 123456"
+              />
+
+              <Field
                 label="نص زر الدخول"
                 value={joinButtonText}
                 onChange={setJoinButtonText}
@@ -1240,8 +1254,7 @@ export default function CourseSessionsPage() {
                   </h3>
 
                   <p className="mt-1 text-sm text-[#7c8898]">
-                    اختاري متى تصل
-                    التذكيرات للمسجلين.
+                    اختاري متى تصل التذكيرات للمسجلين.
                   </p>
                 </div>
 
@@ -1304,8 +1317,7 @@ export default function CourseSessionsPage() {
                 </div>
               ) : (
                 <div className="mt-5 rounded-xl border border-[#e7ded0] bg-white p-4 text-sm leading-7 text-[#6f7e8f]">
-                  التنبيهات متوقفة لهذا اللقاء،
-                  ولن يتم إرسال تذكيرات قبل موعده.
+                  التنبيهات متوقفة لهذا اللقاء، ولن يتم إرسال تذكيرات قبل موعده.
                 </div>
               )}
             </div>
@@ -1317,8 +1329,7 @@ export default function CourseSessionsPage() {
                 </h3>
 
                 <p className="mt-1 text-sm text-[#7c8898]">
-                  يمكن إضافته لاحقًا بعد
-                  انتهاء اللقاء.
+                  يمكن إضافته لاحقًا بعد انتهاء اللقاء.
                 </p>
               </div>
 
@@ -1429,8 +1440,7 @@ export default function CourseSessionsPage() {
             </h2>
 
             <p className="mt-2 text-sm text-[#7c8898]">
-              أضيفي أول لقاء للدورة
-              وحددي موعده ورابط الدخول.
+              أضيفي أول لقاء للدورة وحددي موعده ورابط الدخول.
             </p>
           </div>
         ) : (
@@ -1580,7 +1590,7 @@ function SessionCard({
           </div>
         </div>
 
-        <div className="mt-6 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
           <InfoBox
             icon={
               <CalendarDays
@@ -1616,6 +1626,20 @@ function SessionCard({
               session.meeting_url
                 ? "تمت إضافته"
                 : "غير مضاف"
+            }
+          />
+
+          <InfoBox
+            icon={
+              <KeyRound
+                size={17}
+              />
+            }
+            label="كلمة مرور القاعة"
+            value={
+              session.meeting_password
+                ? session.meeting_password
+                : "غير مضافة"
             }
           />
         </div>
@@ -1720,10 +1744,8 @@ function SessionCard({
           "ended" &&
           !session.recording_available && (
             <div className="mt-5 rounded-2xl bg-[#faf8f4] p-4 text-sm text-[#697789]">
-              انتهى اللقاء. يمكنك الضغط
-              على <strong>تعديل</strong>{" "}
-              لإضافة تسجيل اللقاء وإتاحته
-              للمتدربين.
+              انتهى اللقاء. يمكنك الضغط على <strong>تعديل</strong>{" "}
+              لإضافة تسجيل اللقاء وإتاحته للمتدربين.
             </div>
           )}
       </div>
@@ -1866,9 +1888,10 @@ function InfoBox({
         {label}
       </div>
 
-      <p className="mt-2 text-sm font-bold">
+      <p className="mt-2 break-all text-sm font-bold">
         {value}
       </p>
     </div>
   );
 }
+```
