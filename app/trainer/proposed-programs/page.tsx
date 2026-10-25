@@ -66,6 +66,7 @@ type ProposedProgram = {
   created_by: string | null;
   created_at: string;
   updated_at: string;
+  converted_course_id: string | null;
 };
 
 type VoteRow = {
@@ -2065,6 +2066,38 @@ export default function ProposedProgramsPage() {
 
                               اعتماد البرنامج
                             </button>
+                          )}
+
+                        {program.voting_status ===
+                          "approved" &&
+                          !program.converted_course_id && (
+                            <Link
+                              href={`/trainer/courses/new?proposal=${encodeURIComponent(
+                                program.id
+                              )}`}
+                              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#b88739] px-4 py-3 font-bold text-white"
+                            >
+                              <FilePlus2
+                                size={17}
+                              />
+
+                              تحويل إلى دورة
+                            </Link>
+                          )}
+
+                        {program.voting_status ===
+                          "converted_to_course" &&
+                          program.converted_course_id && (
+                            <Link
+                              href={`/trainer/courses/${program.converted_course_id}`}
+                              className="flex w-full items-center justify-center gap-2 rounded-xl border border-purple-200 bg-purple-50 px-4 py-3 font-bold text-purple-700"
+                            >
+                              <BookOpen
+                                size={17}
+                              />
+
+                              فتح الدورة
+                            </Link>
                           )}
 
                         <button
