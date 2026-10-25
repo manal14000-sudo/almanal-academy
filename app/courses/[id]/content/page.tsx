@@ -12,6 +12,7 @@ import {
   BookOpen,
   CalendarDays,
   Check,
+  Clock3,
   CheckCircle2,
   Circle,
   Download,
@@ -25,6 +26,7 @@ import {
   LockKeyhole,
   PlayCircle,
   Presentation,
+  Radio,
   Video,
   X,
 } from "lucide-react";
@@ -54,11 +56,21 @@ type Session = {
   sort_order: number;
   starts_at: string | null;
   ends_at: string | null;
+  meeting_url: string | null;
+  join_button_text: string | null;
   status:
     | "scheduled"
     | "live"
     | "ended"
     | "cancelled";
+  recording_url: string | null;
+  recording_source:
+    | "internal"
+    | "zoom"
+    | "drive"
+    | "external"
+    | null;
+  recording_available: boolean;
 };
 
 type ContentType =
@@ -777,7 +789,7 @@ export default function StudentCourseContentPage() {
           fetch(
             `${supabaseUrl}/rest/v1/course_sessions?course_id=eq.${encodeURIComponent(
               courseId
-            )}&select=id,course_id,title,description,session_number,sort_order,starts_at,ends_at,status&order=sort_order.asc`,
+            )}&select=id,course_id,title,description,session_number,sort_order,starts_at,ends_at,meeting_url,join_button_text,status,recording_url,recording_source,recording_available&order=sort_order.asc`,
             {
               headers,
               cache:
@@ -1652,6 +1664,44 @@ export default function StudentCourseContentPage() {
           </div>
         )}
 
+        {sessions.length > 0 && (
+          <section className="mb-9">
+            <div className="mb-4 flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+                <Video size={22} />
+              </div>
+
+              <div>
+                <h2 className="text-xl font-bold">
+                  اللقاءات المباشرة
+                </h2>
+
+                <p className="mt-1 text-sm text-[#7c8898]">
+                  مواعيد اللقاءات وروابط الدخول والتسجيلات المتاحة.
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              {sessions
+                .slice()
+                .sort(
+                  (a, b) =>
+                    a.sort_order -
+                    b.sort_order
+                )
+                .map(
+                  (session) => (
+                    <StudentLiveSessionCard
+                      key={session.id}
+                      session={session}
+                    />
+                  )
+                )}
+            </div>
+          </section>
+        )}
+
         {generalItems.length >
           0 && (
           <section className="mb-9">
@@ -2001,6 +2051,199 @@ export default function StudentCourseContentPage() {
           </div>
         )}
     </main>
+  );
+}
+
+function StudentLiveSessionCard({
+  session,
+}: {
+  session: Session;
+}) {
+  const isLive =
+    session.status === "live";
+
+  const isEnded =
+    session.status === "ended";
+
+  const isCancelled =
+    session.status === "cancelled";
+
+  const canJoin =
+    isLive &&
+    Boolean(
+      session.meeting_url
+    );
+
+  const canWatchRecording =
+    isEnded &&
+    session.recording_available &&
+    Boolean(
+      session.recording_url
+    );
+
+  return (
+    <article
+      className={`overflow-hidden rounded-3xl border bg-white shadow-sm ${
+        isLive
+          ? "border-red-200"
+          : "border-[#eee3d3]"
+      }`}
+    >
+      <div className="p-5 sm:p-6">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+          <div className="flex items-start gap-4">
+            <div
+              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${
+                isLive
+                  ? "bg-red-50 text-red-600"
+                  : isEnded
+                    ? "bg-green-50 text-green-700"
+                    : isCancelled
+                      ? "bg-red-50 text-red-500"
+                      : "bg-[#f7eddf] text-[#b88739]"
+              }`}
+            >
+              {isLive ? (
+                <Radio size={22} />
+              ) : (
+                <Video size={22} />
+              )}
+            </div>
+
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                {session.session_number && (
+                  <span className="rounded-full bg-[#f7eddf] px-3 py-1 text-xs font-bold text-[#a8752e]">
+                    اللقاء{" "}
+                    {session.session_number}
+                  </span>
+                )}
+
+                <SessionStatus
+                  status={
+                    session.status
+                  }
+                />
+              </div>
+
+              <h3 className="mt-3 text-lg font-bold sm:text-xl">
+                {session.title}
+              </h3>
+
+              {session.description && (
+                <p className="mt-2 max-w-3xl text-sm leading-7 text-[#758397]">
+                  {
+                    session.description
+                  }
+                </p>
+              )}
+            </div>
+          </div>
+
+          {canJoin && (
+            <a
+              href={
+                session.meeting_url ||
+                "#"
+              }
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-3 font-bold text-white transition hover:bg-red-700 sm:w-auto"
+            >
+              <Radio size={18} />
+
+              {session.join_button_text ||
+                "دخول القاعة"}
+            </a>
+          )}
+
+          {canWatchRecording && (
+            <a
+              href={
+                session.recording_url ||
+                "#"
+              }
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-5 py-3 font-bold text-white transition hover:opacity-90 sm:w-auto"
+            >
+              <PlayCircle
+                size={18}
+              />
+
+              مشاهدة التسجيل
+            </a>
+          )}
+        </div>
+
+        <div className="mt-5 grid gap-3 sm:grid-cols-2">
+          <div className="rounded-2xl bg-[#faf8f4] p-4">
+            <div className="flex items-center gap-2 text-xs text-[#7a8796]">
+              <CalendarDays
+                size={16}
+                className="text-[#b88739]"
+              />
+
+              بداية اللقاء
+            </div>
+
+            <p className="mt-2 text-sm font-bold">
+              {formatDate(
+                session.starts_at
+              )}
+            </p>
+          </div>
+
+          <div className="rounded-2xl bg-[#faf8f4] p-4">
+            <div className="flex items-center gap-2 text-xs text-[#7a8796]">
+              <Clock3
+                size={16}
+                className="text-[#b88739]"
+              />
+
+              نهاية اللقاء
+            </div>
+
+            <p className="mt-2 text-sm font-bold">
+              {formatDate(
+                session.ends_at
+              )}
+            </p>
+          </div>
+        </div>
+
+        {session.status ===
+          "scheduled" && (
+          <div className="mt-5 rounded-2xl bg-[#fff8ea] p-4 text-sm leading-7 text-[#8d6931]">
+            رابط الدخول سيظهر هنا عند بدء اللقاء.
+          </div>
+        )}
+
+        {isLive && (
+          <div className="mt-5 flex items-center gap-3 rounded-2xl bg-red-50 p-4 text-sm font-bold text-red-700">
+            <span className="relative flex h-3 w-3">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-75" />
+              <span className="relative inline-flex h-3 w-3 rounded-full bg-red-600" />
+            </span>
+
+            اللقاء مباشر الآن
+          </div>
+        )}
+
+        {isEnded &&
+          !canWatchRecording && (
+            <div className="mt-5 rounded-2xl bg-[#f5f6f7] p-4 text-sm leading-7 text-[#697789]">
+              انتهى اللقاء، ولم يُتح التسجيل بعد.
+            </div>
+          )}
+
+        {isCancelled && (
+          <div className="mt-5 rounded-2xl bg-red-50 p-4 text-sm font-bold text-red-600">
+            تم إلغاء هذا اللقاء.
+          </div>
+        )}
+      </div>
+    </article>
   );
 }
 
