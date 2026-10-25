@@ -1,4 +1,3 @@
-```tsx
 "use client";
 
 import Link from "next/link";
@@ -50,7 +49,7 @@ type Session = {
     | null;
   recording_available: boolean;
   notifications_enabled: boolean;
-  join_button_text: string;
+  join_button_text: string | null;
   live_opened_at: string | null;
   live_closed_at: string | null;
 };
@@ -90,7 +89,9 @@ const reminderOptions = [
 ];
 
 function getAccessToken() {
-  if (typeof window === "undefined") return null;
+  if (typeof window === "undefined") {
+    return null;
+  }
 
   return (
     localStorage.getItem("academy_access_token") ||
@@ -99,28 +100,36 @@ function getAccessToken() {
 }
 
 function toDatetimeLocal(value: string | null) {
-  if (!value) return "";
+  if (!value) {
+    return "";
+  }
 
   const date = new Date(value);
-
   const offset = date.getTimezoneOffset();
 
   const localDate = new Date(
     date.getTime() - offset * 60 * 1000
   );
 
-  return localDate
-    .toISOString()
-    .slice(0, 16);
+  return localDate.toISOString().slice(0, 16);
 }
 
 function formatDate(value: string | null) {
-  if (!value) return "غير محدد";
+  if (!value) {
+    return "غير محدد";
+  }
 
-  return new Intl.DateTimeFormat("ar-SA", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(value));
+  try {
+    return new Intl.DateTimeFormat(
+      "ar-SA-u-ca-gregory-nu-latn",
+      {
+        dateStyle: "medium",
+        timeStyle: "short",
+      }
+    ).format(new Date(value));
+  } catch {
+    return "غير محدد";
+  }
 }
 
 export default function CourseSessionsPage() {
@@ -132,72 +141,35 @@ export default function CourseSessionsPage() {
 
   const courseId = String(rawId || "");
 
-  const [course, setCourse] =
-    useState<Course | null>(null);
+  const [course, setCourse] = useState<Course | null>(null);
+  const [sessions, setSessions] = useState<Session[]>([]);
+  const [rules, setRules] = useState<NotificationRule[]>([]);
 
-  const [sessions, setSessions] =
-    useState<Session[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [actionId, setActionId] = useState<string | null>(null);
 
-  const [rules, setRules] =
-    useState<NotificationRule[]>([]);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
-  const [loading, setLoading] =
-    useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
-  const [saving, setSaving] =
-    useState(false);
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [sessionNumber, setSessionNumber] = useState("");
+  const [startsAt, setStartsAt] = useState("");
+  const [endsAt, setEndsAt] = useState("");
 
-  const [actionId, setActionId] =
-    useState<string | null>(null);
-
-  const [error, setError] =
-    useState("");
-
-  const [success, setSuccess] =
-    useState("");
-
-  const [showForm, setShowForm] =
-    useState(false);
-
-  const [editingId, setEditingId] =
-    useState<string | null>(null);
-
-  const [title, setTitle] =
-    useState("");
-
-  const [description, setDescription] =
-    useState("");
-
-  const [sessionNumber, setSessionNumber] =
-    useState("");
-
-  const [startsAt, setStartsAt] =
-    useState("");
-
-  const [endsAt, setEndsAt] =
-    useState("");
-
-  const [meetingUrl, setMeetingUrl] =
-    useState("");
-
-  const [
-    meetingPassword,
-    setMeetingPassword,
-  ] =
-    useState("");
-
+  const [meetingUrl, setMeetingUrl] = useState("");
+  const [meetingPassword, setMeetingPassword] = useState("");
   const [joinButtonText, setJoinButtonText] =
     useState("دخول القاعة");
 
-  const [
-    notificationsEnabled,
-    setNotificationsEnabled,
-  ] = useState(true);
+  const [notificationsEnabled, setNotificationsEnabled] =
+    useState(true);
 
-  const [
-    selectedReminders,
-    setSelectedReminders,
-  ] = useState<number[]>([
+  const [selectedReminders, setSelectedReminders] = useState<number[]>([
     2880,
     1440,
     360,
@@ -206,40 +178,30 @@ export default function CourseSessionsPage() {
     5,
   ]);
 
-  const [recordingUrl, setRecordingUrl] =
-    useState("");
+  const [recordingUrl, setRecordingUrl] = useState("");
 
-  const [
-    recordingSource,
-    setRecordingSource,
-  ] = useState<
+  const [recordingSource, setRecordingSource] = useState<
     "zoom" | "drive" | "external"
   >("zoom");
 
-  const [
-    recordingAvailable,
-    setRecordingAvailable,
-  ] = useState(false);
+  const [recordingAvailable, setRecordingAvailable] =
+    useState(false);
 
   useEffect(() => {
-    if (!courseId) return;
+    if (!courseId) {
+      return;
+    }
 
     loadPage();
   }, [courseId]);
 
   const sortedSessions = useMemo(() => {
     return [...sessions].sort((a, b) => {
-      if (
-        a.status === "live" &&
-        b.status !== "live"
-      ) {
+      if (a.status === "live" && b.status !== "live") {
         return -1;
       }
 
-      if (
-        b.status === "live" &&
-        a.status !== "live"
-      ) {
+      if (b.status === "live" && a.status !== "live") {
         return 1;
       }
 
@@ -265,14 +227,9 @@ export default function CourseSessionsPage() {
     const supabaseKey =
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-    const accessToken =
-      getAccessToken();
+    const accessToken = getAccessToken();
 
-    if (
-      !supabaseUrl ||
-      !supabaseKey ||
-      !accessToken
-    ) {
+    if (!supabaseUrl || !supabaseKey || !accessToken) {
       setError(
         "تعذر الوصول إلى الحساب. يرجى تسجيل الدخول من جديد."
       );
@@ -284,8 +241,7 @@ export default function CourseSessionsPage() {
     try {
       const headers = {
         apikey: supabaseKey,
-        Authorization:
-          `Bearer ${accessToken}`,
+        Authorization: `Bearer ${accessToken}`,
       };
 
       const [
@@ -323,15 +279,11 @@ export default function CourseSessionsPage() {
       ]);
 
       if (!courseResponse.ok) {
-        throw new Error(
-          "تعذر تحميل بيانات الدورة."
-        );
+        throw new Error("تعذر تحميل بيانات الدورة.");
       }
 
       if (!sessionsResponse.ok) {
-        throw new Error(
-          "تعذر تحميل اللقاءات."
-        );
+        throw new Error("تعذر تحميل اللقاءات.");
       }
 
       const courseData: Course[] =
@@ -346,9 +298,7 @@ export default function CourseSessionsPage() {
           : [];
 
       if (!courseData.length) {
-        throw new Error(
-          "لم يتم العثور على الدورة."
-        );
+        throw new Error("لم يتم العثور على الدورة.");
       }
 
       setCourse(courseData[0]);
@@ -372,6 +322,7 @@ export default function CourseSessionsPage() {
     setSessionNumber("");
     setStartsAt("");
     setEndsAt("");
+
     setMeetingUrl("");
     setMeetingPassword("");
     setJoinButtonText("دخول القاعة");
@@ -452,12 +403,9 @@ export default function CourseSessionsPage() {
     );
 
     if (
-      session.recording_source ===
-        "zoom" ||
-      session.recording_source ===
-        "drive" ||
-      session.recording_source ===
-        "external"
+      session.recording_source === "zoom" ||
+      session.recording_source === "drive" ||
+      session.recording_source === "external"
     ) {
       setRecordingSource(
         session.recording_source
@@ -473,8 +421,7 @@ export default function CourseSessionsPage() {
     const currentRules = rules
       .filter(
         (rule) =>
-          rule.session_id ===
-            session.id &&
+          rule.session_id === session.id &&
           rule.is_enabled
       )
       .map(
@@ -482,11 +429,7 @@ export default function CourseSessionsPage() {
           rule.minutes_before
       );
 
-    setSelectedReminders(
-      currentRules.length
-        ? currentRules
-        : []
-    );
+    setSelectedReminders(currentRules);
 
     setShowForm(true);
 
@@ -496,26 +439,20 @@ export default function CourseSessionsPage() {
     });
   }
 
-  function toggleReminder(
-    minutes: number
-  ) {
-    setSelectedReminders(
-      (current) => {
-        if (
-          current.includes(minutes)
-        ) {
-          return current.filter(
-            (item) =>
-              item !== minutes
-          );
-        }
-
-        return [
-          ...current,
-          minutes,
-        ];
+  function toggleReminder(minutes: number) {
+    setSelectedReminders((current) => {
+      if (current.includes(minutes)) {
+        return current.filter(
+          (item) =>
+            item !== minutes
+        );
       }
-    );
+
+      return [
+        ...current,
+        minutes,
+      ];
+    });
   }
 
   async function saveNotificationRules(
@@ -523,35 +460,37 @@ export default function CourseSessionsPage() {
     notificationsAreEnabled: boolean
   ) {
     const supabaseUrl =
-      process.env.NEXT_PUBLIC_SUPABASE_URL!;
+      process.env.NEXT_PUBLIC_SUPABASE_URL;
 
     const supabaseKey =
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-    const accessToken =
-      getAccessToken()!;
+    const accessToken = getAccessToken();
+
+    if (!supabaseUrl || !supabaseKey || !accessToken) {
+      throw new Error(
+        "انتهت جلسة تسجيل الدخول."
+      );
+    }
 
     const headers = {
       apikey: supabaseKey,
-      Authorization:
-        `Bearer ${accessToken}`,
-      "Content-Type":
-        "application/json",
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
     };
 
-    const disableResponse =
-      await fetch(
-        `${supabaseUrl}/rest/v1/session_notification_rules?session_id=eq.${encodeURIComponent(
-          sessionId
-        )}`,
-        {
-          method: "PATCH",
-          headers,
-          body: JSON.stringify({
-            is_enabled: false,
-          }),
-        }
-      );
+    const disableResponse = await fetch(
+      `${supabaseUrl}/rest/v1/session_notification_rules?session_id=eq.${encodeURIComponent(
+        sessionId
+      )}`,
+      {
+        method: "PATCH",
+        headers,
+        body: JSON.stringify({
+          is_enabled: false,
+        }),
+      }
+    );
 
     if (!disableResponse.ok) {
       throw new Error(
@@ -564,40 +503,36 @@ export default function CourseSessionsPage() {
     }
 
     for (const minutes of selectedReminders) {
-      const existingResponse =
-        await fetch(
-          `${supabaseUrl}/rest/v1/session_notification_rules?session_id=eq.${encodeURIComponent(
-            sessionId
-          )}&minutes_before=eq.${minutes}&select=id`,
-          {
-            headers: {
-              apikey:
-                supabaseKey,
-              Authorization:
-                `Bearer ${accessToken}`,
-            },
-          }
-        );
+      const existingResponse = await fetch(
+        `${supabaseUrl}/rest/v1/session_notification_rules?session_id=eq.${encodeURIComponent(
+          sessionId
+        )}&minutes_before=eq.${minutes}&select=id`,
+        {
+          headers: {
+            apikey: supabaseKey,
+            Authorization: `Bearer ${accessToken}`,
+          },
+          cache: "no-store",
+        }
+      );
 
-      const existing =
-        existingResponse.ok
-          ? await existingResponse.json()
-          : [];
+      const existing = existingResponse.ok
+        ? await existingResponse.json()
+        : [];
 
       if (existing.length > 0) {
-        const updateResponse =
-          await fetch(
-            `${supabaseUrl}/rest/v1/session_notification_rules?session_id=eq.${encodeURIComponent(
-              sessionId
-            )}&minutes_before=eq.${minutes}`,
-            {
-              method: "PATCH",
-              headers,
-              body: JSON.stringify({
-                is_enabled: true,
-              }),
-            }
-          );
+        const updateResponse = await fetch(
+          `${supabaseUrl}/rest/v1/session_notification_rules?session_id=eq.${encodeURIComponent(
+            sessionId
+          )}&minutes_before=eq.${minutes}`,
+          {
+            method: "PATCH",
+            headers,
+            body: JSON.stringify({
+              is_enabled: true,
+            }),
+          }
+        );
 
         if (!updateResponse.ok) {
           throw new Error(
@@ -605,21 +540,21 @@ export default function CourseSessionsPage() {
           );
         }
       } else {
-        const createResponse =
-          await fetch(
-            `${supabaseUrl}/rest/v1/session_notification_rules`,
-            {
-              method: "POST",
-              headers,
-              body: JSON.stringify({
-                session_id:
-                  sessionId,
-                minutes_before:
-                  minutes,
-                is_enabled: true,
-              }),
-            }
-          );
+        const createResponse = await fetch(
+          `${supabaseUrl}/rest/v1/session_notification_rules`,
+          {
+            method: "POST",
+            headers: {
+              ...headers,
+              Prefer: "return=minimal",
+            },
+            body: JSON.stringify({
+              session_id: sessionId,
+              minutes_before: minutes,
+              is_enabled: true,
+            }),
+          }
+        );
 
         if (!createResponse.ok) {
           throw new Error(
@@ -638,7 +573,6 @@ export default function CourseSessionsPage() {
       setError(
         "يرجى كتابة عنوان اللقاء."
       );
-
       return;
     }
 
@@ -646,7 +580,6 @@ export default function CourseSessionsPage() {
       setError(
         "يرجى تحديد تاريخ ووقت بداية اللقاء."
       );
-
       return;
     }
 
@@ -658,7 +591,6 @@ export default function CourseSessionsPage() {
       setError(
         "وقت نهاية اللقاء يجب أن يكون بعد وقت البداية."
       );
-
       return;
     }
 
@@ -669,7 +601,6 @@ export default function CourseSessionsPage() {
       setError(
         "التنبيهات مفعلة. يرجى اختيار وقت تذكير واحد على الأقل أو إغلاق التنبيهات."
       );
-
       return;
     }
 
@@ -679,18 +610,12 @@ export default function CourseSessionsPage() {
     const supabaseKey =
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-    const accessToken =
-      getAccessToken();
+    const accessToken = getAccessToken();
 
-    if (
-      !supabaseUrl ||
-      !supabaseKey ||
-      !accessToken
-    ) {
+    if (!supabaseUrl || !supabaseKey || !accessToken) {
       setError(
         "انتهت جلسة تسجيل الدخول."
       );
-
       return;
     }
 
@@ -763,40 +688,31 @@ export default function CourseSessionsPage() {
         editingId;
 
       if (editingId) {
-        const response =
-          await fetch(
-            `${supabaseUrl}/rest/v1/course_sessions?id=eq.${encodeURIComponent(
-              editingId
-            )}`,
-            {
-              method: "PATCH",
+        const response = await fetch(
+          `${supabaseUrl}/rest/v1/course_sessions?id=eq.${encodeURIComponent(
+            editingId
+          )}`,
+          {
+            method: "PATCH",
 
-              headers: {
-                apikey:
-                  supabaseKey,
+            headers: {
+              apikey: supabaseKey,
+              Authorization: `Bearer ${accessToken}`,
+              "Content-Type": "application/json",
+              Prefer: "return=representation",
+            },
 
-                Authorization:
-                  `Bearer ${accessToken}`,
-
-                "Content-Type":
-                  "application/json",
-
-                Prefer:
-                  "return=representation",
-              },
-
-              body:
-                JSON.stringify(
-                  payload
-                ),
-            }
-          );
+            body:
+              JSON.stringify(
+                payload
+              ),
+          }
+        );
 
         if (!response.ok) {
-          const result =
-            await response
-              .json()
-              .catch(() => null);
+          const result = await response
+            .json()
+            .catch(() => null);
 
           throw new Error(
             result?.message ||
@@ -804,38 +720,29 @@ export default function CourseSessionsPage() {
           );
         }
       } else {
-        const response =
-          await fetch(
-            `${supabaseUrl}/rest/v1/course_sessions`,
-            {
-              method: "POST",
+        const response = await fetch(
+          `${supabaseUrl}/rest/v1/course_sessions`,
+          {
+            method: "POST",
 
-              headers: {
-                apikey:
-                  supabaseKey,
+            headers: {
+              apikey: supabaseKey,
+              Authorization: `Bearer ${accessToken}`,
+              "Content-Type": "application/json",
+              Prefer: "return=representation",
+            },
 
-                Authorization:
-                  `Bearer ${accessToken}`,
-
-                "Content-Type":
-                  "application/json",
-
-                Prefer:
-                  "return=representation",
-              },
-
-              body:
-                JSON.stringify(
-                  payload
-                ),
-            }
-          );
+            body:
+              JSON.stringify(
+                payload
+              ),
+          }
+        );
 
         if (!response.ok) {
-          const result =
-            await response
-              .json()
-              .catch(() => null);
+          const result = await response
+            .json()
+            .catch(() => null);
 
           throw new Error(
             result?.message ||
@@ -867,19 +774,15 @@ export default function CourseSessionsPage() {
         notificationsEnabled
       );
 
-      if (editingId) {
-        setSuccess(
-          notificationsEnabled
+      setSuccess(
+        editingId
+          ? notificationsEnabled
             ? "تم تحديث اللقاء وإعداد التنبيهات بنجاح."
             : "تم تحديث اللقاء وإيقاف جميع تنبيهاته بنجاح."
-        );
-      } else {
-        setSuccess(
-          notificationsEnabled
+          : notificationsEnabled
             ? "تم إنشاء اللقاء وإعداد التنبيهات بنجاح."
             : "تم إنشاء اللقاء بدون تنبيهات."
-        );
-      }
+      );
 
       resetForm();
       setShowForm(false);
@@ -912,14 +815,9 @@ export default function CourseSessionsPage() {
     const supabaseKey =
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-    const accessToken =
-      getAccessToken();
+    const accessToken = getAccessToken();
 
-    if (
-      !supabaseUrl ||
-      !supabaseKey ||
-      !accessToken
-    ) {
+    if (!supabaseUrl || !supabaseKey || !accessToken) {
       setError(
         "انتهت جلسة تسجيل الدخول."
       );
@@ -929,36 +827,29 @@ export default function CourseSessionsPage() {
     }
 
     try {
-      const response =
-        await fetch(
-          `${supabaseUrl}/rest/v1/rpc/${action}`,
-          {
-            method: "POST",
+      const response = await fetch(
+        `${supabaseUrl}/rest/v1/rpc/${action}`,
+        {
+          method: "POST",
 
-            headers: {
-              apikey:
-                supabaseKey,
+          headers: {
+            apikey: supabaseKey,
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type": "application/json",
+          },
 
-              Authorization:
-                `Bearer ${accessToken}`,
-
-              "Content-Type":
-                "application/json",
-            },
-
-            body:
-              JSON.stringify({
-                p_session_id:
-                  sessionId,
-              }),
-          }
-        );
+          body:
+            JSON.stringify({
+              p_session_id:
+                sessionId,
+            }),
+        }
+      );
 
       if (!response.ok) {
-        const result =
-          await response
-            .json()
-            .catch(() => null);
+        const result = await response
+          .json()
+          .catch(() => null);
 
         throw new Error(
           result?.message ||
@@ -988,11 +879,12 @@ export default function CourseSessionsPage() {
   async function deleteSession(
     session: Session
   ) {
-    if (
-      !window.confirm(
+    const confirmed =
+      window.confirm(
         `هل تريدين حذف اللقاء "${session.title}"؟`
-      )
-    ) {
+      );
+
+    if (!confirmed) {
       return;
     }
 
@@ -1006,14 +898,9 @@ export default function CourseSessionsPage() {
     const supabaseKey =
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-    const accessToken =
-      getAccessToken();
+    const accessToken = getAccessToken();
 
-    if (
-      !supabaseUrl ||
-      !supabaseKey ||
-      !accessToken
-    ) {
+    if (!supabaseUrl || !supabaseKey || !accessToken) {
       setError(
         "انتهت جلسة تسجيل الدخول."
       );
@@ -1023,23 +910,19 @@ export default function CourseSessionsPage() {
     }
 
     try {
-      const response =
-        await fetch(
-          `${supabaseUrl}/rest/v1/course_sessions?id=eq.${encodeURIComponent(
-            session.id
-          )}`,
-          {
-            method: "DELETE",
+      const response = await fetch(
+        `${supabaseUrl}/rest/v1/course_sessions?id=eq.${encodeURIComponent(
+          session.id
+        )}`,
+        {
+          method: "DELETE",
 
-            headers: {
-              apikey:
-                supabaseKey,
-
-              Authorization:
-                `Bearer ${accessToken}`,
-            },
-          }
-        );
+          headers: {
+            apikey: supabaseKey,
+            Authorization: `Bearer ${accessToken}`,
+          },
+        }
+      );
 
       if (!response.ok) {
         throw new Error(
@@ -1111,7 +994,7 @@ export default function CourseSessionsPage() {
                 "الدورة"}
             </h1>
 
-            <p className="mt-2 text-sm text-[#758397]">
+            <p className="mt-2 text-sm leading-7 text-[#758397]">
               أضيفي اللقاءات وحددي مواعيدها وروابط الدخول وكلمة مرور القاعة والتنبيهات والتسجيلات.
             </p>
           </div>
@@ -1122,9 +1005,7 @@ export default function CourseSessionsPage() {
               showForm
                 ? () => {
                     resetForm();
-                    setShowForm(
-                      false
-                    );
+                    setShowForm(false);
                   }
                 : openNewForm
             }
@@ -1280,9 +1161,7 @@ export default function CourseSessionsPage() {
 
                       return (
                         <button
-                          key={
-                            item.value
-                          }
+                          key={item.value}
                           type="button"
                           onClick={() =>
                             toggleReminder(
@@ -1348,15 +1227,10 @@ export default function CourseSessionsPage() {
 
                   <div className="relative">
                     <select
-                      value={
-                        recordingSource
-                      }
-                      onChange={(
-                        event
-                      ) =>
+                      value={recordingSource}
+                      onChange={(event) =>
                         setRecordingSource(
-                          event.target
-                            .value as
+                          event.target.value as
                             | "zoom"
                             | "drive"
                             | "external"
@@ -1427,8 +1301,7 @@ export default function CourseSessionsPage() {
           </section>
         )}
 
-        {sortedSessions.length ===
-        0 ? (
+        {sortedSessions.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-[#d9ccb9] bg-white px-6 py-16 text-center">
             <Video
               size={44}
@@ -1502,7 +1375,9 @@ function SessionCard({
   onClose: () => void;
 }) {
   const status =
-    getStatusInfo(session.status);
+    getStatusInfo(
+      session.status
+    );
 
   return (
     <article className="overflow-hidden rounded-3xl border border-[#eee3d3] bg-white shadow-sm">
@@ -1637,9 +1512,8 @@ function SessionCard({
             }
             label="كلمة مرور القاعة"
             value={
-              session.meeting_password
-                ? session.meeting_password
-                : "غير مضافة"
+              session.meeting_password ||
+              "غير مضافة"
             }
           />
         </div>
@@ -1744,7 +1618,8 @@ function SessionCard({
           "ended" &&
           !session.recording_available && (
             <div className="mt-5 rounded-2xl bg-[#faf8f4] p-4 text-sm text-[#697789]">
-              انتهى اللقاء. يمكنك الضغط على <strong>تعديل</strong>{" "}
+              انتهى اللقاء. يمكنك الضغط على{" "}
+              <strong>تعديل</strong>{" "}
               لإضافة تسجيل اللقاء وإتاحته للمتدربين.
             </div>
           )}
@@ -1844,10 +1719,10 @@ function Toggle({
       onClick={() =>
         onChange(!checked)
       }
-      className="inline-flex items-center gap-3"
+      className="inline-flex items-center gap-3 text-right"
     >
       <span
-        className={`relative inline-flex h-7 w-12 rounded-full transition ${
+        className={`relative inline-flex h-7 w-12 shrink-0 rounded-full transition ${
           checked
             ? "bg-[#102f4c]"
             : "bg-[#d4d8dc]"
@@ -1894,4 +1769,3 @@ function InfoBox({
     </div>
   );
 }
-```
