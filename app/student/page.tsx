@@ -16,6 +16,7 @@ import {
   ChevronLeft,
   Clock3,
   FileText,
+  Gift,
   Home,
   LayoutDashboard,
   Loader2,
@@ -125,6 +126,17 @@ type LiveSession = {
   status: string;
   starts_at: string | null;
   ends_at: string | null;
+};
+
+type LoyaltySummary = {
+  total_points: number;
+  stars: number;
+  max_stars: number;
+  points_per_star: number;
+  reward_threshold: number;
+  reward_eligible: boolean;
+  points_to_next_star: number;
+  points_to_reward: number;
 };
 
 type StudentCourse = {
@@ -354,6 +366,13 @@ export default function StudentDashboardPage() {
     LiveSession[]
   >([]);
 
+  const [
+    loyaltySummary,
+    setLoyaltySummary,
+  ] = useState<LoyaltySummary | null>(
+    null
+  );
+
   useEffect(() => {
     loadDashboard();
   }, []);
@@ -550,6 +569,44 @@ export default function StudentDashboardPage() {
       }
 
       /*
+        6 ـ النقاط والمكافآت
+      */
+      const loyaltyResponse =
+        await fetch(
+          `${supabaseUrl}/rest/v1/rpc/get_my_loyalty_summary`,
+          {
+            method: "POST",
+            headers: {
+              ...headers,
+              "Content-Type":
+                "application/json",
+            },
+            body: JSON.stringify({}),
+            cache: "no-store",
+          }
+        );
+
+      if (
+        loyaltyResponse.ok
+      ) {
+        const loyaltyData =
+          await loyaltyResponse.json();
+
+        const loyaltyRow =
+          Array.isArray(
+            loyaltyData
+          )
+            ? loyaltyData[0]
+            : loyaltyData;
+
+        if (loyaltyRow) {
+          setLoyaltySummary(
+            loyaltyRow
+          );
+        }
+      }
+
+      /*
         إذا لم توجد تسجيلات،
         فلا داعي لتحميل الدورات والجلسات.
       */
@@ -572,7 +629,7 @@ export default function StudentDashboardPage() {
         );
 
       /*
-        6 ـ بيانات الدورات
+        7 ـ بيانات الدورات
       */
       const encodedIds =
         courseIds
@@ -610,7 +667,7 @@ export default function StudentDashboardPage() {
       );
 
       /*
-        7 ـ اللقاءات المباشرة المفتوحة الآن
+        8 ـ اللقاءات المباشرة المفتوحة الآن
       */
       const approvedCourseIds =
         registrationData
@@ -917,6 +974,14 @@ export default function StudentDashboardPage() {
             </Link>
 
             <Link
+              href="/student/rewards"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-[#53677b] transition hover:bg-[#faf6ef] hover:text-[#a8752e]"
+            >
+              <Gift size={17} />
+              نقاطي ومكافآتي
+            </Link>
+
+            <Link
               href="/student#training-record"
               className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-[#53677b] transition hover:bg-[#faf6ef] hover:text-[#a8752e]"
             >
@@ -1084,8 +1149,15 @@ export default function StudentDashboardPage() {
               />
             }
             title="النقاط"
-            value="—"
-            subtitle="سنفعل نظام الولاء لاحقًا"
+            value={String(
+              loyaltySummary?.total_points ??
+                0
+            )}
+            subtitle={
+              loyaltySummary
+                ? `${loyaltySummary.stars} من ${loyaltySummary.max_stars} نجوم`
+                : "برنامج الولاء"
+            }
           />
         </section>
 
@@ -1160,17 +1232,45 @@ export default function StudentDashboardPage() {
                 </p>
 
                 <div className="mt-2 flex gap-1 text-2xl">
-                  <Star />
-                  <Star />
-                  <Star />
-                  <Star />
-                  <Star />
+                  {Array.from({
+                    length:
+                      loyaltySummary?.max_stars ??
+                      5,
+                  }).map(
+                    (_, index) => (
+                      <Star
+                        key={index}
+                        size={24}
+                        className={
+                          index <
+                          (loyaltySummary?.stars ??
+                            0)
+                            ? "fill-[#e5bb76] text-[#b88739]"
+                            : "text-[#d8d1c5]"
+                        }
+                      />
+                    )
+                  )}
                 </div>
 
                 <p className="mt-2 text-sm leading-7 text-[#758397]">
-                  ستُحتسب النجوم والنقاط تلقائيًا مع الدورات
-                  والإنجازات بعد تفعيل نظام الولاء.
+                  رصيدك الحالي{" "}
+                  <strong className="text-[#102f4c]">
+                    {loyaltySummary?.total_points ??
+                      0}{" "}
+                    نقطة
+                  </strong>
+                  . تابعي تقدمك في النجوم والمكافآت ونتائج السحوبات.
                 </p>
+
+                <Link
+                  href="/student/rewards"
+                  className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#102f4c] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#173e61]"
+                >
+                  <Gift size={16} />
+                  نقاطي ومكافآتي
+                  <ChevronLeft size={15} />
+                </Link>
               </div>
             </div>
           </div>
