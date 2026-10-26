@@ -16,10 +16,12 @@ import {
   Clock3,
   FileText,
   GraduationCap,
+  Hash,
   Loader2,
   Medal,
   PlayCircle,
   RefreshCw,
+  UserRound,
   XCircle,
 } from "lucide-react";
 
@@ -27,13 +29,20 @@ import {
   useRouter,
 } from "next/navigation";
 
+type Profile = {
+  id: string;
+  full_name: string | null;
+  email: string | null;
+  training_record_number: string | null;
+};
+
 type Registration = {
   id: string;
   course_id: string;
   trainee_id: string;
   package_id: string | null;
 
-  registration_status:
+  status:
     | "pending_payment"
     | "payment_uploaded"
     | "under_review"
@@ -48,7 +57,8 @@ type Registration = {
     | "paid"
     | "rejected"
     | "refunded"
-    | string;
+    | string
+    | null;
 
   created_at: string;
 };
@@ -61,7 +71,8 @@ type Course = {
   training_type:
     | "live_remote"
     | "in_person"
-    | "asynchronous";
+    | "asynchronous"
+    | string;
 
   image_url: string | null;
 
@@ -78,7 +89,8 @@ type Course = {
   status:
     | "draft"
     | "published"
-    | "archived";
+    | "archived"
+    | string;
 
   is_visible: boolean;
 };
@@ -175,7 +187,7 @@ function formatDate(
 }
 
 function getTrainingTypeLabel(
-  value: Course["training_type"]
+  value: string
 ) {
   if (
     value === "live_remote"
@@ -189,7 +201,16 @@ function getTrainingTypeLabel(
     return "حضوري";
   }
 
-  return "غير متزامن";
+  if (
+    value === "asynchronous"
+  ) {
+    return "غير متزامن";
+  }
+
+  return (
+    value ||
+    "غير محدد"
+  );
 }
 
 function calculateProgress(
@@ -236,7 +257,7 @@ function isAccessible(
   registration: Registration
 ) {
   return (
-    registration.registration_status ===
+    registration.status ===
       "approved" &&
     registration.payment_status ===
       "paid"
@@ -260,9 +281,9 @@ function registrationStatus(
   }
 
   if (
-    registration.registration_status ===
+    registration.status ===
       "under_review" ||
-    registration.registration_status ===
+    registration.status ===
       "payment_uploaded" ||
     registration.payment_status ===
       "receipt_uploaded"
@@ -276,7 +297,7 @@ function registrationStatus(
   }
 
   if (
-    registration.registration_status ===
+    registration.status ===
       "rejected" ||
     registration.payment_status ===
       "rejected"
@@ -290,7 +311,7 @@ function registrationStatus(
   }
 
   if (
-    registration.registration_status ===
+    registration.status ===
     "cancelled"
   ) {
     return {
@@ -312,6 +333,14 @@ function registrationStatus(
 export default function TrainingRecordPage() {
   const router =
     useRouter();
+
+  const [
+    profile,
+    setProfile,
+  ] =
+    useState<Profile | null>(
+      null
+    );
 
   const [
     loading,
@@ -448,6 +477,39 @@ export default function TrainingRecordPage() {
           "تعذر التعرف على الحساب."
         );
       }
+
+      /*
+        تحميل بيانات المتدرب
+        ورقم السجل التدريبي
+      */
+      const profileResponse =
+        await fetch(
+          `${supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(
+            userId
+          )}&select=id,full_name,email,training_record_number&limit=1`,
+          {
+            headers,
+            cache:
+              "no-store",
+          }
+        );
+
+      if (
+        !profileResponse.ok
+      ) {
+        throw new Error(
+          "تعذر تحميل بيانات المتدرب."
+        );
+      }
+
+      const profileData:
+        Profile[] =
+        await profileResponse.json();
+
+      setProfile(
+        profileData[0] ||
+          null
+      );
 
       /*
         تحميل تسجيلات المتدرب
@@ -726,7 +788,7 @@ export default function TrainingRecordPage() {
             </h1>
 
             <p className="mt-3 max-w-2xl text-sm leading-7 text-[#758397]">
-              جميع البرامج التي سجلت بها، وحالة كل برنامج، ونسبة الإنجاز والساعات التدريبية والشهادة.
+              سجل البرامج التدريبية وحالة الإنجاز والساعات والشهادات.
             </p>
           </div>
 
@@ -760,6 +822,64 @@ export default function TrainingRecordPage() {
             {error}
           </div>
         )}
+
+        {/* بطاقة هوية السجل التدريبي */}
+        <div className="mb-7 overflow-hidden rounded-3xl border border-[#e7dbc9] bg-white shadow-sm">
+          <div className="grid lg:grid-cols-[1fr_300px]">
+            <div className="p-6 sm:p-7">
+              <div className="flex items-start gap-4">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#f7eddf] text-[#b88739]">
+                  <UserRound
+                    size={27}
+                  />
+                </div>
+
+                <div>
+                  <p className="text-xs font-bold text-[#b88739]">
+                    المتدرب
+                  </p>
+
+                  <h2 className="mt-1 text-xl font-bold sm:text-2xl">
+                    {profile?.full_name ||
+                      "المتدرب"}
+                  </h2>
+
+                  {profile?.email && (
+                    <p className="mt-2 text-sm text-[#758397]">
+                      {
+                        profile.email
+                      }
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-center border-t border-[#eee3d3] bg-[#102f4c] p-6 text-white lg:border-r lg:border-t-0">
+              <div className="flex items-center gap-2 text-[#d7b575]">
+                <Hash
+                  size={18}
+                />
+
+                <p className="text-sm font-bold">
+                  رقم السجل التدريبي
+                </p>
+              </div>
+
+              <p
+                dir="ltr"
+                className="mt-3 text-3xl font-bold tracking-wider"
+              >
+                {profile?.training_record_number ||
+                  "—"}
+              </p>
+
+              <p className="mt-2 text-xs leading-6 text-white/65">
+                رقم دائم خاص بالسجل التدريبي داخل الأكاديمية
+              </p>
+            </div>
+          </div>
+        </div>
 
         {/* الإحصائيات */}
         <div className="mb-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -812,7 +932,6 @@ export default function TrainingRecordPage() {
           />
         </div>
 
-        {/* لا توجد تسجيلات */}
         {recordItems.length ===
         0 ? (
           <div className="rounded-3xl border border-dashed border-[#d9c7aa] bg-white p-10 text-center shadow-sm">
@@ -887,7 +1006,6 @@ function TrainingRecordCard({
   return (
     <article className="overflow-hidden rounded-3xl border border-[#eee3d3] bg-white shadow-sm">
       <div className="grid lg:grid-cols-[250px_1fr]">
-        {/* صورة البرنامج */}
         <div className="min-h-[190px] bg-[#ede7de]">
           {course.image_url ? (
             <img
@@ -1078,7 +1196,7 @@ function TrainingRecordCard({
               )}
 
               {!accessible &&
-                registration.registration_status !==
+                registration.status !==
                   "cancelled" && (
                   <Link
                     href={`/courses/${course.id}/register`}
