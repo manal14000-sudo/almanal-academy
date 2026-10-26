@@ -123,56 +123,192 @@ function clearSession() {
   );
 }
 
+function isSafeInternalPath(
+  value: string | null
+) {
+  if (!value) {
+    return false;
+  }
+
+  return (
+    value.startsWith("/") &&
+    !value.startsWith("//")
+  );
+}
+
+function getReturnPath() {
+  if (
+    typeof window ===
+    "undefined"
+  ) {
+    return "";
+  }
+
+  /*
+    الأولوية لمسار next الموجود
+    في الرابط نفسه.
+  */
+  const params =
+    new URLSearchParams(
+      window.location.search
+    );
+
+  const next =
+    params.get("next");
+
+  if (
+    isSafeInternalPath(
+      next
+    )
+  ) {
+    return next || "";
+  }
+
+  /*
+    إذا لم يوجد next نقرأ النسخة
+    المحفوظة من مرحلة طلب العضوية
+    أو تسجيل الدخول.
+  */
+  const saved =
+    localStorage.getItem(
+      "academy_return_to"
+    ) ||
+    sessionStorage.getItem(
+      "academy_return_to"
+    );
+
+  if (
+    isSafeInternalPath(
+      saved
+    )
+  ) {
+    return saved || "";
+  }
+
+  return "";
+}
+
+function clearReturnPath() {
+  if (
+    typeof window ===
+    "undefined"
+  ) {
+    return;
+  }
+
+  localStorage.removeItem(
+    "academy_return_to"
+  );
+
+  sessionStorage.removeItem(
+    "academy_return_to"
+  );
+}
+
+function getLoginPath(
+  returnPath: string
+) {
+  if (!returnPath) {
+    return "/login";
+  }
+
+  return `/login?next=${encodeURIComponent(
+    returnPath
+  )}`;
+}
+
 export default function CompleteProfilePage() {
-  const [loading, setLoading] =
-    useState(true);
+  const [
+    loading,
+    setLoading,
+  ] = useState(true);
 
-  const [saving, setSaving] =
-    useState(false);
+  const [
+    saving,
+    setSaving,
+  ] = useState(false);
 
-  const [error, setError] =
-    useState("");
+  const [
+    error,
+    setError,
+  ] = useState("");
 
-  const [success, setSuccess] =
-    useState("");
+  const [
+    success,
+    setSuccess,
+  ] = useState("");
 
-  const [fullName, setFullName] =
-    useState("");
+  const [
+    returnPath,
+    setReturnPath,
+  ] = useState("");
+
+  const [
+    fullName,
+    setFullName,
+  ] = useState("");
 
   const [
     nationalId,
     setNationalId,
   ] = useState("");
 
-  const [phone, setPhone] =
-    useState("");
+  const [
+    phone,
+    setPhone,
+  ] = useState("");
 
-  const [email, setEmail] =
-    useState("");
+  const [
+    email,
+    setEmail,
+  ] = useState("");
 
   const [
     birthDate,
     setBirthDate,
   ] = useState("");
 
-  const [gender, setGender] =
-    useState<Gender>(
-      "female"
-    );
+  const [
+    gender,
+    setGender,
+  ] = useState<Gender>(
+    "female"
+  );
 
   const [
     qualification,
     setQualification,
   ] = useState("");
 
-  const [employer, setEmployer] =
-    useState("");
+  const [
+    employer,
+    setEmployer,
+  ] = useState("");
 
   useEffect(() => {
-    loadProfile();
+    const path =
+      getReturnPath();
+
+    setReturnPath(path);
+
+    /*
+      نعيد حفظه كنسخة احتياطية
+      حتى يبقى موجودًا أثناء
+      استكمال البيانات.
+    */
+    if (path) {
+      localStorage.setItem(
+        "academy_return_to",
+        path
+      );
+    }
+
+    loadProfile(path);
   }, []);
 
-  async function loadProfile() {
+  async function loadProfile(
+    savedReturnPath: string
+  ) {
     setLoading(true);
     setError("");
 
@@ -202,7 +338,9 @@ export default function CompleteProfilePage() {
 
     if (!accessToken) {
       window.location.href =
-        "/login";
+        getLoginPath(
+          savedReturnPath
+        );
 
       return;
     }
@@ -235,7 +373,9 @@ export default function CompleteProfilePage() {
         clearSession();
 
         window.location.href =
-          "/login";
+          getLoginPath(
+            savedReturnPath
+          );
 
         return;
       }
@@ -287,10 +427,13 @@ export default function CompleteProfilePage() {
         );
       }
 
-      const profiles: Profile[] =
+      const profiles:
+        Profile[] =
         await profileResponse.json();
 
-      if (!profiles.length) {
+      if (
+        !profiles.length
+      ) {
         throw new Error(
           "لم يتم العثور على الملف الشخصي."
         );
@@ -357,20 +500,28 @@ export default function CompleteProfilePage() {
       }
 
       /*
-        إذا كانت البيانات مكتملة بالفعل
-        لا نطلبها مرة أخرى.
+        إذا كانت البيانات مكتملة بالفعل:
+        نعيد المستخدم للبرنامج المختار
+        إن وجد، وإلا لوحة المتدرب.
       */
       if (
         profile.profile_completed
       ) {
-        window.location.href =
+        const destination =
+          savedReturnPath ||
           "/student";
+
+        clearReturnPath();
+
+        window.location.href =
+          destination;
 
         return;
       }
 
       setFullName(
-        profile.full_name || ""
+        profile.full_name ||
+          ""
       );
 
       setNationalId(
@@ -379,7 +530,8 @@ export default function CompleteProfilePage() {
       );
 
       setPhone(
-        profile.phone || ""
+        profile.phone ||
+          ""
       );
 
       setEmail(
@@ -404,7 +556,8 @@ export default function CompleteProfilePage() {
       );
 
       setEmployer(
-        profile.employer || ""
+        profile.employer ||
+          ""
       );
     } catch (err) {
       setError(
@@ -425,25 +578,31 @@ export default function CompleteProfilePage() {
     setError("");
     setSuccess("");
 
-    if (!fullName.trim()) {
+    if (
+      !fullName.trim()
+    ) {
       setError(
-        "فضلاً أدخلي الاسم الرباعي."
+        "فضلاً أدخل الاسم الرباعي."
       );
 
       return;
     }
 
-    if (!nationalId.trim()) {
+    if (
+      !nationalId.trim()
+    ) {
       setError(
-        "فضلاً أدخلي رقم الهوية / السجل المدني."
+        "فضلاً أدخل رقم الهوية / السجل المدني."
       );
 
       return;
     }
 
-    if (!phone.trim()) {
+    if (
+      !phone.trim()
+    ) {
       setError(
-        "فضلاً أدخلي رقم الجوال."
+        "فضلاً أدخل رقم الجوال."
       );
 
       return;
@@ -451,7 +610,7 @@ export default function CompleteProfilePage() {
 
     if (!birthDate) {
       setError(
-        "فضلاً اختاري تاريخ الميلاد."
+        "فضلاً اختر تاريخ الميلاد."
       );
 
       return;
@@ -459,15 +618,17 @@ export default function CompleteProfilePage() {
 
     if (!gender) {
       setError(
-        "فضلاً اختاري النوع."
+        "فضلاً اختر النوع."
       );
 
       return;
     }
 
-    if (!qualification) {
+    if (
+      !qualification
+    ) {
       setError(
-        "فضلاً اختاري المؤهل العلمي."
+        "فضلاً اختر المؤهل العلمي."
       );
 
       return;
@@ -490,7 +651,7 @@ export default function CompleteProfilePage() {
       !accessToken
     ) {
       setError(
-        "انتهت جلسة الدخول. فضلاً سجلي الدخول مرة أخرى."
+        "انتهت جلسة الدخول. فضلاً سجل الدخول مرة أخرى."
       );
 
       return;
@@ -507,7 +668,8 @@ export default function CompleteProfilePage() {
         await fetch(
           `${supabaseUrl}/rest/v1/rpc/complete_my_profile`,
           {
-            method: "POST",
+            method:
+              "POST",
 
             headers: {
               apikey:
@@ -554,16 +716,23 @@ export default function CompleteProfilePage() {
         clearSession();
 
         window.location.href =
-          "/login";
+          getLoginPath(
+            returnPath
+          );
 
         return;
       }
 
-      if (!response.ok) {
+      if (
+        !response.ok
+      ) {
         const result =
           await response
             .json()
-            .catch(() => null);
+            .catch(
+              () =>
+                null
+            );
 
         let message =
           result?.message ||
@@ -585,7 +754,7 @@ export default function CompleteProfilePage() {
 
       /*
         نتأكد بعد الحفظ أن البيانات
-        تغيرت فعلًا في قاعدة البيانات.
+        تغيرت فعلاً في قاعدة البيانات.
       */
       const verifyResponse =
         await fetch(
@@ -612,7 +781,8 @@ export default function CompleteProfilePage() {
         );
       }
 
-      const verifyData: Profile[] =
+      const verifyData:
+        Profile[] =
         await verifyResponse.json();
 
       const savedProfile =
@@ -639,17 +809,34 @@ export default function CompleteProfilePage() {
         );
       }
 
-      setSuccess(
-        "تم حفظ بياناتك واستكمال الملف بنجاح."
-      );
+      const destination =
+        returnPath ||
+        getReturnPath() ||
+        "/student";
+
+      if (
+        destination !==
+        "/student"
+      ) {
+        setSuccess(
+          "تم حفظ بياناتك واستكمال الملف بنجاح. سيتم إعادتك إلى البرنامج الذي اخترته."
+        );
+      } else {
+        setSuccess(
+          "تم حفظ بياناتك واستكمال الملف بنجاح."
+        );
+      }
 
       /*
-        المتدربة تذهب إلى لوحة المتدربة
-        وليس لوحة المدربة.
+        نحذف مسار العودة بعد
+        استخدامه حتى لا يؤثر على
+        تسجيلات مستقبلية.
       */
+      clearReturnPath();
+
       setTimeout(() => {
         window.location.href =
-          "/student";
+          destination;
       }, 700);
     } catch (err) {
       setError(
@@ -705,9 +892,24 @@ export default function CompleteProfilePage() {
           </h1>
 
           <p className="mt-3 leading-7 text-[#758397]">
-            بعد اعتماد العضوية، يرجى استكمال البيانات المطلوبة
-            لإتمام ملفك التدريبي والتسجيل في الدورات.
+            بعد اعتماد العضوية، يرجى استكمال
+            البيانات المطلوبة لإتمام ملفك
+            التدريبي والتسجيل في الدورات.
           </p>
+
+          {returnPath && (
+            <div className="mt-5 rounded-2xl border border-[#ead8b9] bg-[#fff8ed] p-4">
+              <p className="font-bold text-[#9d6d2a]">
+                البرنامج الذي اخترته محفوظ
+              </p>
+
+              <p className="mt-2 text-sm leading-7 text-[#80683e]">
+                بعد حفظ بياناتك سنعيدك
+                تلقائيًا إلى البرنامج الذي
+                اخترته لإكمال التسجيل.
+              </p>
+            </div>
+          )}
         </div>
 
         {error && (
@@ -739,8 +941,9 @@ export default function CompleteProfilePage() {
             </h2>
 
             <p className="mt-2 text-sm leading-7 text-[#80683e]">
-              استكملي البيانات التالية مرة واحدة، وستُحفظ
-              في ملفك التدريبي بالأكاديمية.
+              استكمل البيانات التالية مرة
+              واحدة، وستُحفظ في ملفك التدريبي
+              بالأكاديمية.
             </p>
           </div>
 
@@ -819,7 +1022,9 @@ export default function CompleteProfilePage() {
 
                 <input
                   type="tel"
-                  value={phone}
+                  value={
+                    phone
+                  }
                   onChange={(
                     event
                   ) =>
@@ -845,7 +1050,9 @@ export default function CompleteProfilePage() {
 
                 <input
                   type="email"
-                  value={email}
+                  value={
+                    email
+                  }
                   className="input-style pr-12 opacity-70"
                   readOnly
                   dir="ltr"
@@ -908,7 +1115,7 @@ export default function CompleteProfilePage() {
                   required
                 >
                   <option value="">
-                    اختاري المؤهل العلمي
+                    اختر المؤهل العلمي
                   </option>
 
                   {qualificationOptions.map(
@@ -955,9 +1162,7 @@ export default function CompleteProfilePage() {
                   >
                     <div className="flex items-center gap-3">
                       <UsersRound
-                        size={
-                          20
-                        }
+                        size={20}
                       />
 
                       <span className="font-bold">
@@ -982,9 +1187,7 @@ export default function CompleteProfilePage() {
                   >
                     <div className="flex items-center gap-3">
                       <UsersRound
-                        size={
-                          20
-                        }
+                        size={20}
                       />
 
                       <span className="font-bold">
@@ -1028,7 +1231,9 @@ export default function CompleteProfilePage() {
           <div className="mt-8 border-t border-[#eee7dc] pt-6">
             <button
               type="submit"
-              disabled={saving}
+              disabled={
+                saving
+              }
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-5 py-3.5 font-bold text-white transition hover:bg-[#173e61] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {saving ? (
@@ -1044,7 +1249,9 @@ export default function CompleteProfilePage() {
 
               {saving
                 ? "جاري حفظ البيانات..."
-                : "حفظ والدخول إلى حسابي"}
+                : returnPath
+                  ? "حفظ ومتابعة التسجيل في البرنامج"
+                  : "حفظ والدخول إلى حسابي"}
             </button>
           </div>
         </form>
