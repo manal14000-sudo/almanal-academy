@@ -1,7 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useState } from "react";
+import {
+  FormEvent,
+  useEffect,
+  useState,
+} from "react";
+
 import {
   ArrowRight,
   CheckCircle2,
@@ -10,16 +15,105 @@ import {
   UserRound,
 } from "lucide-react";
 
-import { submitMembershipRequest } from "@/lib/supabase";
+import {
+  submitMembershipRequest,
+} from "@/lib/supabase";
+
+function getSafeNextPath() {
+  if (
+    typeof window ===
+    "undefined"
+  ) {
+    return "";
+  }
+
+  const params =
+    new URLSearchParams(
+      window.location.search
+    );
+
+  const next =
+    params.get("next");
+
+  if (!next) {
+    return "";
+  }
+
+  /*
+    نسمح فقط بمسار داخلي
+    داخل الأكاديمية.
+  */
+  if (
+    !next.startsWith("/") ||
+    next.startsWith("//")
+  ) {
+    return "";
+  }
+
+  return next;
+}
 
 export default function RegisterPage() {
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
+  const [
+    fullName,
+    setFullName,
+  ] = useState("");
 
-  const [submitted, setSubmitted] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [
+    email,
+    setEmail,
+  ] = useState("");
+
+  const [
+    phone,
+    setPhone,
+  ] = useState("");
+
+  const [
+    submitted,
+    setSubmitted,
+  ] = useState(false);
+
+  const [
+    loading,
+    setLoading,
+  ] = useState(false);
+
+  const [
+    error,
+    setError,
+  ] = useState("");
+
+  const [
+    nextPath,
+    setNextPath,
+  ] = useState("");
+
+  /*
+    إذا دخل الزائر إلى إنشاء العضوية
+    من برنامج تدريبي، نحفظ البرنامج
+    حتى لا يضيع اختياره.
+  */
+  useEffect(() => {
+    const next =
+      getSafeNextPath();
+
+    setNextPath(next);
+
+    if (next) {
+      localStorage.setItem(
+        "academy_return_to",
+        next
+      );
+    }
+  }, []);
+
+  const loginHref =
+    nextPath
+      ? `/login?next=${encodeURIComponent(
+          nextPath
+        )}`
+      : "/login";
 
   async function handleSubmit(
     e: FormEvent<HTMLFormElement>
@@ -31,17 +125,41 @@ export default function RegisterPage() {
 
     try {
       await submitMembershipRequest({
-        full_name: fullName,
-        email,
-        phone,
+        full_name:
+          fullName.trim(),
+
+        email:
+          email
+            .trim()
+            .toLowerCase(),
+
+        phone:
+          phone.trim(),
       });
+
+      /*
+        نؤكد حفظ البرنامج مرة أخرى
+        بعد نجاح إرسال الطلب.
+      */
+      if (nextPath) {
+        localStorage.setItem(
+          "academy_return_to",
+          nextPath
+        );
+      }
 
       setSubmitted(true);
     } catch (err) {
-      if (err instanceof Error) {
-        setError(err.message);
+      if (
+        err instanceof Error
+      ) {
+        setError(
+          err.message
+        );
       } else {
-        setError("حدث خطأ أثناء إرسال طلب العضوية.");
+        setError(
+          "حدث خطأ أثناء إرسال طلب العضوية."
+        );
       }
     } finally {
       setLoading(false);
@@ -50,9 +168,13 @@ export default function RegisterPage() {
 
   function resetForm() {
     setSubmitted(false);
+
     setFullName("");
+
     setEmail("");
+
     setPhone("");
+
     setError("");
   }
 
@@ -64,7 +186,9 @@ export default function RegisterPage() {
       >
         <div className="w-full max-w-xl rounded-3xl border border-[#eee3d3] bg-white p-8 text-center shadow-sm">
           <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[#edf6f1] text-[#3d875f]">
-            <CheckCircle2 size={32} />
+            <CheckCircle2
+              size={32}
+            />
           </div>
 
           <h1 className="text-2xl font-bold">
@@ -72,18 +196,46 @@ export default function RegisterPage() {
           </h1>
 
           <p className="mt-3 leading-8 text-[#758397]">
-            شكرًا لك. تم استلام طلب العضوية وسيكون بانتظار
-            مراجعة الإدارة. بعد الموافقة يمكنك الدخول واستكمال
-            بياناتك الشخصية.
+            شكرًا لك. تم استلام طلب
+            العضوية وسيكون بانتظار مراجعة
+            الإدارة. بعد الموافقة يمكنك
+            الدخول واستكمال بياناتك
+            الشخصية.
           </p>
 
-          <button
-            type="button"
-            onClick={resetForm}
-            className="mt-7 rounded-xl border border-[#b88739] px-6 py-3 font-bold text-[#9d6d2a]"
-          >
-            العودة
-          </button>
+          {nextPath && (
+            <div className="mt-5 rounded-2xl border border-[#ead8b9] bg-[#fff8eb] p-4">
+              <p className="font-bold text-[#9a6b27]">
+                البرنامج الذي اخترته محفوظ
+              </p>
+
+              <p className="mt-2 text-sm leading-7 text-[#8a682f]">
+                بعد اعتماد العضوية وتسجيل
+                الدخول سنعيدك إلى البرنامج
+                الذي اخترته حتى تكمل
+                التسجيل.
+              </p>
+            </div>
+          )}
+
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center">
+            <Link
+              href={loginHref}
+              className="rounded-xl bg-[#102f4c] px-6 py-3 font-bold text-white transition hover:bg-[#173e61]"
+            >
+              تسجيل الدخول
+            </Link>
+
+            <button
+              type="button"
+              onClick={
+                resetForm
+              }
+              className="rounded-xl border border-[#b88739] px-6 py-3 font-bold text-[#9d6d2a]"
+            >
+              إرسال طلب آخر
+            </button>
+          </div>
         </div>
       </main>
     );
@@ -121,16 +273,32 @@ export default function RegisterPage() {
             </h2>
 
             <p className="mt-5 max-w-xl text-lg leading-8 text-white/75">
-              سجّل طلب العضوية الآن، وبعد اعتماد الطلب يمكنك
-              استكمال بياناتك والدخول إلى الدورات التدريبية
-              المتاحة.
+              سجّل طلب العضوية الآن، وبعد
+              اعتماد الطلب يمكنك استكمال
+              بياناتك والدخول إلى الدورات
+              التدريبية المتاحة.
             </p>
+
+            {nextPath && (
+              <div className="mt-7 max-w-xl rounded-2xl border border-[#e6c791]/20 bg-[#e6c791]/10 p-5">
+                <p className="font-bold text-[#f0d6a5]">
+                  البرنامج الذي اخترته محفوظ
+                </p>
+
+                <p className="mt-2 text-sm leading-7 text-white/75">
+                  بعد اعتماد عضويتك وتسجيل
+                  الدخول لن تحتاج إلى البحث
+                  عن البرنامج من جديد.
+                </p>
+              </div>
+            )}
           </div>
 
           <div className="relative z-10 rounded-2xl border border-white/10 bg-white/5 p-5">
             <p className="text-sm leading-7 text-white/80">
-              تسجيل العضوية في هذه المرحلة لا يتطلب سوى الاسم
-              والبريد الإلكتروني ورقم الجوال.
+              تسجيل العضوية في هذه المرحلة
+              لا يتطلب سوى الاسم والبريد
+              الإلكتروني ورقم الجوال.
             </p>
           </div>
         </section>
@@ -142,7 +310,10 @@ export default function RegisterPage() {
               href="/"
               className="mb-8 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
             >
-              <ArrowRight size={16} />
+              <ArrowRight
+                size={16}
+              />
+
               العودة إلى الرئيسية
             </Link>
 
@@ -156,9 +327,18 @@ export default function RegisterPage() {
               </h1>
 
               <p className="mt-3 leading-7 text-[#758397]">
-                أدخل بيانات التواصل الأساسية، وسيتم إرسال الطلب
-                إلى الإدارة للمراجعة والاعتماد.
+                أدخل بيانات التواصل الأساسية،
+                وسيتم إرسال الطلب إلى الإدارة
+                للمراجعة والاعتماد.
               </p>
+
+              {nextPath && (
+                <div className="mt-4 rounded-xl border border-[#ead8b9] bg-[#fff8eb] px-4 py-3 text-sm font-bold leading-6 text-[#9a6b27]">
+                  البرنامج الذي اخترته محفوظ
+                  وسنرجعك إليه بعد اعتماد
+                  العضوية وتسجيل الدخول.
+                </div>
+              )}
             </div>
 
             {error && (
@@ -168,10 +348,15 @@ export default function RegisterPage() {
             )}
 
             <form
-              onSubmit={handleSubmit}
+              onSubmit={
+                handleSubmit
+              }
               className="space-y-5"
             >
-              <Field label="الاسم" required>
+              <Field
+                label="الاسم"
+                required
+              >
                 <div className="relative">
                   <UserRound
                     size={18}
@@ -180,19 +365,30 @@ export default function RegisterPage() {
 
                   <input
                     type="text"
-                    value={fullName}
-                    onChange={(e) =>
-                      setFullName(e.target.value)
+                    value={
+                      fullName
+                    }
+                    onChange={(
+                      e
+                    ) =>
+                      setFullName(
+                        e.target.value
+                      )
                     }
                     placeholder="اكتب الاسم"
                     className="input-style pr-12"
                     required
-                    disabled={loading}
+                    disabled={
+                      loading
+                    }
                   />
                 </div>
               </Field>
 
-              <Field label="البريد الإلكتروني" required>
+              <Field
+                label="البريد الإلكتروني"
+                required
+              >
                 <div className="relative">
                   <Mail
                     size={18}
@@ -201,19 +397,31 @@ export default function RegisterPage() {
 
                   <input
                     type="email"
-                    value={email}
-                    onChange={(e) =>
-                      setEmail(e.target.value)
+                    value={
+                      email
+                    }
+                    onChange={(
+                      e
+                    ) =>
+                      setEmail(
+                        e.target.value
+                      )
                     }
                     placeholder="name@example.com"
                     className="input-style pr-12"
                     required
-                    disabled={loading}
+                    disabled={
+                      loading
+                    }
+                    dir="ltr"
                   />
                 </div>
               </Field>
 
-              <Field label="رقم الجوال" required>
+              <Field
+                label="رقم الجوال"
+                required
+              >
                 <div className="relative">
                   <Phone
                     size={18}
@@ -222,20 +430,31 @@ export default function RegisterPage() {
 
                   <input
                     type="tel"
-                    value={phone}
-                    onChange={(e) =>
-                      setPhone(e.target.value)
+                    value={
+                      phone
+                    }
+                    onChange={(
+                      e
+                    ) =>
+                      setPhone(
+                        e.target.value
+                      )
                     }
                     placeholder="05xxxxxxxx"
                     className="input-style pr-12"
                     required
-                    disabled={loading}
+                    disabled={
+                      loading
+                    }
+                    dir="ltr"
                   />
                 </div>
               </Field>
 
               <div className="rounded-2xl bg-[#fff8ed] p-4 text-sm leading-7 text-[#8a682f]">
-                بعد إرسال الطلب ستكون حالة العضوية:
+                بعد إرسال الطلب ستكون حالة
+                العضوية:
+
                 <span className="mr-1 font-bold">
                   بانتظار موافقة الإدارة
                 </span>
@@ -243,7 +462,9 @@ export default function RegisterPage() {
 
               <button
                 type="submit"
-                disabled={loading}
+                disabled={
+                  loading
+                }
                 className="w-full rounded-xl bg-[#102f4c] px-5 py-3.5 font-bold text-white transition hover:bg-[#173e61] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading
@@ -253,8 +474,11 @@ export default function RegisterPage() {
 
               <p className="text-center text-sm text-[#758397]">
                 لديك حساب بالفعل؟
+
                 <Link
-                  href="/login"
+                  href={
+                    loginHref
+                  }
                   className="mr-1 font-bold text-[#a8752e]"
                 >
                   تسجيل الدخول
