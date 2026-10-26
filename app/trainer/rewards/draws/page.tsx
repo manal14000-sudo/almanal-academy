@@ -4,18 +4,14 @@ import Link from "next/link";
 import {
   ArrowRight,
   Award,
-  CalendarDays,
   CheckCircle2,
   Gift,
   Loader2,
-  Plus,
   RefreshCw,
   Sparkles,
   Ticket,
   Trophy,
   UsersRound,
-  X,
-  XCircle,
 } from "lucide-react";
 
 import {
@@ -24,50 +20,76 @@ import {
   useState,
 } from "react";
 
-type DrawStatus =
-  | "draft"
-  | "ready"
-  | "completed"
-  | "cancelled";
+type Course = {
+  id: string;
+  title: string;
+};
+
+type CourseGroup = {
+  id: string;
+  course_id: string;
+  group_number: number;
+  name: string;
+  status: string;
+  registration_open: boolean;
+};
 
 type RewardDraw = {
   id: string;
   title: string;
-  prize_description: string | null;
-  minimum_points: number;
-  status: DrawStatus;
+  course_id: string | null;
+  participant_source:
+    | "all_registered"
+    | "points_eligible";
+  winners_count: number;
   total_eligible: number;
-  winner_trainee_id: string | null;
-  winner_training_record_number: string | null;
+  prize_name: string | null;
+  prize_amount: number | null;
+  prize_unit: string | null;
+  prize_notes: string | null;
+  minimum_points: number;
+  status:
+    | "draft"
+    | "ready"
+    | "completed"
+    | "cancelled";
   drawn_at: string | null;
   created_at: string;
 };
 
-type DrawEntry = {
+type RewardDrawGroup = {
   id: string;
   draw_id: string;
-  trainee_id: string;
-  training_record_number: string;
+  group_id: string;
+};
+
+type Winner = {
+  draw_id: string;
+  winner_trainee_id: string;
+  winner_training_record_number: string;
   points_at_entry: number;
-  is_winner: boolean;
+  prize_name: string | null;
+  prize_amount: number | null;
+  prize_unit: string | null;
+  drawn_at: string;
 };
 
 type LoyaltySettings = {
   reward_threshold: number;
 };
 
-type NewDrawForm = {
+type DrawForm = {
   title: string;
-  prize_description: string;
-  minimum_points: string;
-};
-
-type WinnerResult = {
-  draw_id: string;
-  winner_trainee_id: string;
-  winner_training_record_number: string;
-  points_at_entry: number;
-  drawn_at: string;
+  courseId: string;
+  participantSource:
+    | "all_registered"
+    | "points_eligible";
+  winnersCount: string;
+  minimumPoints: string;
+  prizeName: string;
+  prizeAmount: string;
+  prizeUnit: string;
+  prizeNotes: string;
 };
 
 function getAccessToken() {
@@ -113,55 +135,30 @@ function formatDateTime(
   }
 }
 
-function statusLabel(
-  status: DrawStatus
+function sourceLabel(
+  value: string
 ) {
-  if (
-    status === "ready"
-  ) {
-    return "جاهز للسحب";
-  }
-
-  if (
-    status === "completed"
-  ) {
-    return "تم السحب";
-  }
-
-  if (
-    status === "cancelled"
-  ) {
-    return "ملغي";
-  }
-
-  return "مسودة";
-}
-
-function statusStyle(
-  status: DrawStatus
-) {
-  if (
-    status === "ready"
-  ) {
-    return "bg-green-50 text-green-700";
-  }
-
-  if (
-    status === "completed"
-  ) {
-    return "bg-[#fff3d7] text-[#8b641e]";
-  }
-
-  if (
-    status === "cancelled"
-  ) {
-    return "bg-red-50 text-red-700";
-  }
-
-  return "bg-gray-100 text-gray-600";
+  return value ===
+    "all_registered"
+    ? "جميع المسجلين"
+    : "المؤهلون بالنقاط";
 }
 
 export default function RewardDrawsPage() {
+  const [
+    courses,
+    setCourses,
+  ] =
+    useState<Course[]>([]);
+
+  const [
+    groups,
+    setGroups,
+  ] =
+    useState<
+      CourseGroup[]
+    >([]);
+
   const [
     draws,
     setDraws,
@@ -171,11 +168,11 @@ export default function RewardDrawsPage() {
     >([]);
 
   const [
-    entries,
-    setEntries,
+    drawGroups,
+    setDrawGroups,
   ] =
     useState<
-      DrawEntry[]
+      RewardDrawGroup[]
     >([]);
 
   const [
@@ -183,6 +180,26 @@ export default function RewardDrawsPage() {
     setRewardThreshold,
   ] =
     useState(200);
+
+  const [
+    selectedGroupIds,
+    setSelectedGroupIds,
+  ] =
+    useState<string[]>(
+      []
+    );
+
+  const [
+    participantCount,
+    setParticipantCount,
+  ] =
+    useState(0);
+
+  const [
+    loadingCount,
+    setLoadingCount,
+  ] =
+    useState(false);
 
   const [
     loading,
@@ -211,20 +228,6 @@ export default function RewardDrawsPage() {
     );
 
   const [
-    cancellingId,
-    setCancellingId,
-  ] =
-    useState<string | null>(
-      null
-    );
-
-  const [
-    showCreate,
-    setShowCreate,
-  ] =
-    useState(false);
-
-  const [
     error,
     setError,
   ] =
@@ -237,26 +240,69 @@ export default function RewardDrawsPage() {
     useState("");
 
   const [
-    winner,
-    setWinner,
+    winners,
+    setWinners,
   ] =
-    useState<WinnerResult | null>(
-      null
-    );
+    useState<Winner[]>([]);
+
+  const [
+    showWinnerScreen,
+    setShowWinnerScreen,
+  ] =
+    useState(false);
 
   const [
     form,
     setForm,
   ] =
-    useState<NewDrawForm>({
+    useState<DrawForm>({
       title: "",
-      prize_description: "",
-      minimum_points: "",
+      courseId: "",
+      participantSource:
+        "all_registered",
+      winnersCount: "1",
+      minimumPoints: "",
+      prizeName: "",
+      prizeAmount: "",
+      prizeUnit: "ريال",
+      prizeNotes: "",
     });
 
   useEffect(() => {
     loadPage();
   }, []);
+
+  useEffect(() => {
+    if (
+      !form.courseId ||
+      selectedGroupIds.length ===
+        0
+    ) {
+      setParticipantCount(
+        0
+      );
+
+      return;
+    }
+
+    const timer =
+      window.setTimeout(
+        () => {
+          previewCount();
+        },
+        350
+      );
+
+    return () =>
+      window.clearTimeout(
+        timer
+      );
+  }, [
+    form.courseId,
+    form.participantSource,
+    form.minimumPoints,
+    selectedGroupIds,
+  ]);
 
   async function loadPage(
     refresh = false
@@ -305,11 +351,31 @@ export default function RewardDrawsPage() {
       };
 
       const [
+        coursesResponse,
+        groupsResponse,
         drawsResponse,
-        entriesResponse,
+        drawGroupsResponse,
         settingsResponse,
       ] =
         await Promise.all([
+          fetch(
+            `${supabaseUrl}/rest/v1/courses?select=id,title&order=created_at.desc`,
+            {
+              headers,
+              cache:
+                "no-store",
+            }
+          ),
+
+          fetch(
+            `${supabaseUrl}/rest/v1/course_groups?select=id,course_id,group_number,name,status,registration_open&order=group_number.asc`,
+            {
+              headers,
+              cache:
+                "no-store",
+            }
+          ),
+
           fetch(
             `${supabaseUrl}/rest/v1/reward_draws?select=*&order=created_at.desc`,
             {
@@ -320,7 +386,7 @@ export default function RewardDrawsPage() {
           ),
 
           fetch(
-            `${supabaseUrl}/rest/v1/reward_draw_entries?select=id,draw_id,trainee_id,training_record_number,points_at_entry,is_winner&order=created_at.asc`,
+            `${supabaseUrl}/rest/v1/reward_draw_groups?select=id,draw_id,group_id`,
             {
               headers,
               cache:
@@ -339,6 +405,22 @@ export default function RewardDrawsPage() {
         ]);
 
       if (
+        !coursesResponse.ok
+      ) {
+        throw new Error(
+          "تعذر تحميل البرامج."
+        );
+      }
+
+      if (
+        !groupsResponse.ok
+      ) {
+        throw new Error(
+          "تعذر تحميل المجموعات."
+        );
+      }
+
+      if (
         !drawsResponse.ok
       ) {
         throw new Error(
@@ -346,15 +428,23 @@ export default function RewardDrawsPage() {
         );
       }
 
+      setCourses(
+        await coursesResponse.json()
+      );
+
+      setGroups(
+        await groupsResponse.json()
+      );
+
       setDraws(
         await drawsResponse.json()
       );
 
       if (
-        entriesResponse.ok
+        drawGroupsResponse.ok
       ) {
-        setEntries(
-          await entriesResponse.json()
+        setDrawGroups(
+          await drawGroupsResponse.json()
         );
       }
 
@@ -369,7 +459,8 @@ export default function RewardDrawsPage() {
           data.length
         ) {
           setRewardThreshold(
-            data[0].reward_threshold
+            data[0]
+              .reward_threshold
           );
         }
       }
@@ -385,36 +476,173 @@ export default function RewardDrawsPage() {
     }
   }
 
-  const completedCount =
-    useMemo(
-      () =>
-        draws.filter(
-          (draw) =>
-            draw.status ===
-            "completed"
-        ).length,
-      [draws]
-    );
+  const availableGroups =
+    useMemo(() => {
+      if (
+        !form.courseId
+      ) {
+        return [];
+      }
 
-  const readyCount =
-    useMemo(
-      () =>
-        draws.filter(
-          (draw) =>
-            draw.status ===
-            "ready"
-        ).length,
-      [draws]
-    );
+      return groups.filter(
+        (group) =>
+          group.course_id ===
+          form.courseId
+      );
+    }, [
+      groups,
+      form.courseId,
+    ]);
 
-  function getEntriesCount(
-    drawId: string
+  function selectCourse(
+    courseId: string
   ) {
-    return entries.filter(
-      (item) =>
-        item.draw_id ===
-        drawId
-    ).length;
+    setForm(
+      (current) => ({
+        ...current,
+        courseId,
+      })
+    );
+
+    setSelectedGroupIds(
+      []
+    );
+
+    setParticipantCount(
+      0
+    );
+
+    setError("");
+  }
+
+  function toggleGroup(
+    groupId: string
+  ) {
+    setSelectedGroupIds(
+      (current) =>
+        current.includes(
+          groupId
+        )
+          ? current.filter(
+              (id) =>
+                id !== groupId
+            )
+          : [
+              ...current,
+              groupId,
+            ]
+    );
+  }
+
+  function toggleAllGroups() {
+    if (
+      selectedGroupIds.length ===
+        availableGroups.length &&
+      availableGroups.length >
+        0
+    ) {
+      setSelectedGroupIds(
+        []
+      );
+    } else {
+      setSelectedGroupIds(
+        availableGroups.map(
+          (group) =>
+            group.id
+        )
+      );
+    }
+  }
+
+  async function previewCount() {
+    const supabaseUrl =
+      process.env
+        .NEXT_PUBLIC_SUPABASE_URL;
+
+    const supabaseKey =
+      process.env
+        .NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+    const accessToken =
+      getAccessToken();
+
+    if (
+      !supabaseUrl ||
+      !supabaseKey ||
+      !accessToken
+    ) {
+      return;
+    }
+
+    setLoadingCount(
+      true
+    );
+
+    try {
+      const minimumPoints =
+        form.participantSource ===
+          "points_eligible" &&
+        form.minimumPoints.trim()
+          ? Number(
+              form.minimumPoints
+            )
+          : null;
+
+      const response =
+        await fetch(
+          `${supabaseUrl}/rest/v1/rpc/preview_reward_draw_count`,
+          {
+            method:
+              "POST",
+
+            headers: {
+              apikey:
+                supabaseKey,
+
+              Authorization:
+                `Bearer ${accessToken}`,
+
+              "Content-Type":
+                "application/json",
+            },
+
+            body:
+              JSON.stringify({
+                p_course_id:
+                  form.courseId,
+
+                p_group_ids:
+                  selectedGroupIds,
+
+                p_participant_source:
+                  form.participantSource,
+
+                p_minimum_points:
+                  minimumPoints,
+              }),
+          }
+        );
+
+      const result =
+        await response
+          .json()
+          .catch(
+            () =>
+              0
+          );
+
+      if (
+        response.ok
+      ) {
+        setParticipantCount(
+          Number(result) || 0
+        );
+      }
+    } finally {
+      setLoadingCount(
+        false
+      );
+    }
   }
 
   async function createDraw() {
@@ -431,30 +659,99 @@ export default function RewardDrawsPage() {
       return;
     }
 
-    const customMinimum =
-      form.minimum_points.trim()
-        ? Number(
-            form.minimum_points
-          )
-        : null;
-
     if (
-      customMinimum !==
-        null &&
-      (
-        Number.isNaN(
-          customMinimum
-        ) ||
-        customMinimum <=
-          0
-      )
+      !form.courseId
     ) {
       setError(
-        "حد النقاط يجب أن يكون أكبر من صفر."
+        "اختاري البرنامج."
       );
 
       return;
     }
+
+    if (
+      selectedGroupIds.length ===
+      0
+    ) {
+      setError(
+        "اختاري مجموعة واحدة على الأقل."
+      );
+
+      return;
+    }
+
+    const winnersCount =
+      Number(
+        form.winnersCount
+      );
+
+    if (
+      Number.isNaN(
+        winnersCount
+      ) ||
+      winnersCount < 1
+    ) {
+      setError(
+        "عدد الفائزين يجب أن يكون 1 أو أكثر."
+      );
+
+      return;
+    }
+
+    if (
+      winnersCount >
+      participantCount
+    ) {
+      setError(
+        `عدد الفائزين أكبر من عدد المشاركين (${participantCount}).`
+      );
+
+      return;
+    }
+
+    if (
+      !form.prizeName.trim()
+    ) {
+      setError(
+        "اكتبي اسم الجائزة."
+      );
+
+      return;
+    }
+
+    const prizeAmount =
+      form.prizeAmount.trim()
+        ? Number(
+            form.prizeAmount
+          )
+        : null;
+
+    if (
+      prizeAmount !==
+        null &&
+      (
+        Number.isNaN(
+          prizeAmount
+        ) ||
+        prizeAmount <
+          0
+      )
+    ) {
+      setError(
+        "قيمة الجائزة غير صحيحة."
+      );
+
+      return;
+    }
+
+    const minimumPoints =
+      form.participantSource ===
+        "points_eligible" &&
+      form.minimumPoints.trim()
+        ? Number(
+            form.minimumPoints
+          )
+        : null;
 
     const supabaseUrl =
       process.env
@@ -484,7 +781,7 @@ export default function RewardDrawsPage() {
     try {
       const response =
         await fetch(
-          `${supabaseUrl}/rest/v1/rpc/create_reward_draw`,
+          `${supabaseUrl}/rest/v1/rpc/create_reward_draw_v2`,
           {
             method:
               "POST",
@@ -505,12 +802,37 @@ export default function RewardDrawsPage() {
                 p_title:
                   form.title.trim(),
 
-                p_prize_description:
-                  form.prize_description.trim() ||
+                p_course_id:
+                  form.courseId,
+
+                p_group_ids:
+                  selectedGroupIds,
+
+                p_participant_source:
+                  form.participantSource,
+
+                p_winners_count:
+                  winnersCount,
+
+                p_prize_name:
+                  form.prizeName.trim(),
+
+                p_prize_amount:
+                  prizeAmount,
+
+                p_prize_unit:
+                  prizeAmount !==
+                  null
+                    ? form.prizeUnit.trim() ||
+                      null
+                    : null,
+
+                p_prize_notes:
+                  form.prizeNotes.trim() ||
                   null,
 
                 p_minimum_points:
-                  customMinimum,
+                  minimumPoints,
               }),
           }
         );
@@ -528,32 +850,30 @@ export default function RewardDrawsPage() {
       ) {
         throw new Error(
           result?.message ||
-            "تعذر إنشاء السحب."
+            "تعذر تجهيز السحب."
         );
       }
 
       setSuccess(
-        "تم إنشاء السحب وتثبيت قائمة المؤهلين."
-      );
-
-      setForm({
-        title: "",
-        prize_description: "",
-        minimum_points: "",
-      });
-
-      setShowCreate(
-        false
+        "تم تجهيز السحب وتثبيت قائمة المشاركين. يمكنك الآن بدء السحب أمام المتدربين."
       );
 
       await loadPage(
         true
       );
+
+      window.scrollTo({
+        top:
+          document.body
+            .scrollHeight,
+        behavior:
+          "smooth",
+      });
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
-          : "حدث خطأ أثناء إنشاء السحب."
+          : "حدث خطأ أثناء تجهيز السحب."
       );
     } finally {
       setCreating(false);
@@ -563,20 +883,9 @@ export default function RewardDrawsPage() {
   async function runDraw(
     draw: RewardDraw
   ) {
-    if (
-      draw.total_eligible <
-      1
-    ) {
-      setError(
-        "لا يوجد مؤهلون لهذا السحب."
-      );
-
-      return;
-    }
-
     const confirmed =
       window.confirm(
-        `سيتم الآن اختيار فائز عشوائي من ${draw.total_eligible} مؤهل. هل تريدين إجراء السحب؟`
+        `سيتم اختيار ${draw.winners_count} فائز من ${draw.total_eligible} مشارك بدون تكرار. هل تريدين بدء السحب؟`
       );
 
     if (!confirmed) {
@@ -619,7 +928,7 @@ export default function RewardDrawsPage() {
     try {
       const response =
         await fetch(
-          `${supabaseUrl}/rest/v1/rpc/run_reward_draw`,
+          `${supabaseUrl}/rest/v1/rpc/run_reward_draw_multi`,
           {
             method:
               "POST",
@@ -660,22 +969,22 @@ export default function RewardDrawsPage() {
         );
       }
 
-      const row:
-        WinnerResult | null =
+      const winnerRows:
+        Winner[] =
         Array.isArray(
           result
         )
-          ? result[0]
-          : result;
+          ? result
+          : result
+          ? [result]
+          : [];
 
-      if (!row) {
-        throw new Error(
-          "لم يتم إرجاع نتيجة السحب."
-        );
-      }
+      setWinners(
+        winnerRows
+      );
 
-      setWinner(
-        row
+      setShowWinnerScreen(
+        true
       );
 
       await loadPage(
@@ -694,113 +1003,42 @@ export default function RewardDrawsPage() {
     }
   }
 
-  async function cancelDraw(
-    draw: RewardDraw
+  function getCourseTitle(
+    courseId:
+      | string
+      | null
   ) {
-    const confirmed =
-      window.confirm(
-        `هل تريدين إلغاء السحب "${draw.title}"؟`
-      );
-
-    if (!confirmed) {
-      return;
-    }
-
-    setError("");
-    setSuccess("");
-    setCancellingId(
-      draw.id
+    return (
+      courses.find(
+        (course) =>
+          course.id ===
+          courseId
+      )?.title ||
+      "برنامج تدريبي"
     );
+  }
 
-    const supabaseUrl =
-      process.env
-        .NEXT_PUBLIC_SUPABASE_URL;
-
-    const supabaseKey =
-      process.env
-        .NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-    const accessToken =
-      getAccessToken();
-
-    if (
-      !supabaseUrl ||
-      !supabaseKey ||
-      !accessToken
-    ) {
-      setError(
-        "انتهت جلسة الدخول."
-      );
-
-      setCancellingId(
-        null
-      );
-
-      return;
-    }
-
-    try {
-      const response =
-        await fetch(
-          `${supabaseUrl}/rest/v1/rpc/cancel_reward_draw`,
-          {
-            method:
-              "POST",
-
-            headers: {
-              apikey:
-                supabaseKey,
-
-              Authorization:
-                `Bearer ${accessToken}`,
-
-              "Content-Type":
-                "application/json",
-            },
-
-            body:
-              JSON.stringify({
-                p_draw_id:
-                  draw.id,
-              }),
-          }
+  function getDrawGroups(
+    drawId: string
+  ) {
+    const ids =
+      drawGroups
+        .filter(
+          (item) =>
+            item.draw_id ===
+            drawId
+        )
+        .map(
+          (item) =>
+            item.group_id
         );
 
-      const result =
-        await response
-          .json()
-          .catch(
-            () =>
-              null
-          );
-
-      if (
-        !response.ok
-      ) {
-        throw new Error(
-          result?.message ||
-            "تعذر إلغاء السحب."
-        );
-      }
-
-      setSuccess(
-        "تم إلغاء السحب."
-      );
-
-      await loadPage(
-        true
-      );
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "حدث خطأ أثناء إلغاء السحب."
-      );
-    } finally {
-      setCancellingId(
-        null
-      );
-    }
+    return groups.filter(
+      (group) =>
+        ids.includes(
+          group.id
+        )
+    );
   }
 
   if (loading) {
@@ -816,7 +1054,7 @@ export default function RewardDrawsPage() {
           />
 
           <p className="mt-4 font-bold">
-            جاري تحميل السحوبات...
+            جاري تحميل شاشة السحب...
           </p>
         </div>
       </main>
@@ -828,7 +1066,7 @@ export default function RewardDrawsPage() {
       dir="rtl"
       className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
     >
-      <div className="mx-auto max-w-[1350px] px-4 py-7 sm:px-6 lg:px-10">
+      <div className="mx-auto max-w-[1400px] px-4 py-7 sm:px-6 lg:px-10">
         {/* Header */}
         <div className="mb-7 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
@@ -844,7 +1082,7 @@ export default function RewardDrawsPage() {
             </Link>
 
             <p className="text-sm font-bold text-[#b88739]">
-              المكافآت والولاء
+              السحب المباشر
             </p>
 
             <h1 className="mt-2 text-3xl font-bold sm:text-4xl">
@@ -852,51 +1090,33 @@ export default function RewardDrawsPage() {
             </h1>
 
             <p className="mt-3 max-w-3xl text-sm leading-7 text-[#758397]">
-              أنشئي سحبًا للمؤهلين، وثبتي قائمة المشاركين، ثم نفذي السحب باستخدام أرقام السجلات التدريبية فقط.
+              اختاري البرنامج والمجموعات المشاركة، ثم حددي عدد الفائزين والجائزة وابدئي السحب أمام المتدربين.
             </p>
           </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <button
-              type="button"
-              onClick={() =>
-                loadPage(
-                  true
-                )
-              }
-              disabled={
+          <button
+            type="button"
+            onClick={() =>
+              loadPage(
+                true
+              )
+            }
+            disabled={
+              refreshing
+            }
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#ded5c7] bg-white px-4 py-3 text-sm font-bold shadow-sm disabled:opacity-50"
+          >
+            <RefreshCw
+              size={17}
+              className={
                 refreshing
+                  ? "animate-spin"
+                  : ""
               }
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#ded5c7] bg-white px-4 py-3 text-sm font-bold shadow-sm disabled:opacity-50"
-            >
-              <RefreshCw
-                size={17}
-                className={
-                  refreshing
-                    ? "animate-spin"
-                    : ""
-                }
-              />
+            />
 
-              تحديث
-            </button>
-
-            <button
-              type="button"
-              onClick={() =>
-                setShowCreate(
-                  true
-                )
-              }
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-5 py-3 text-sm font-bold text-white"
-            >
-              <Plus
-                size={18}
-              />
-
-              إنشاء سحب جديد
-            </button>
-          </div>
+            تحديث
+          </button>
         </div>
 
         {error && (
@@ -916,373 +1136,273 @@ export default function RewardDrawsPage() {
           </div>
         )}
 
-        {/* Stats */}
-        <div className="mb-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard
-            icon={
+        {/* إعداد السحب */}
+        <section className="rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-7">
+          <div className="flex items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f7eddf] text-[#b88739]">
               <Gift
-                size={22}
+                size={23}
               />
-            }
-            label="إجمالي السحوبات"
-            value={String(
-              draws.length
-            )}
-          />
+            </div>
 
-          <StatCard
-            icon={
-              <Ticket
-                size={22}
-              />
-            }
-            label="جاهزة للسحب"
-            value={String(
-              readyCount
-            )}
-          />
+            <div>
+              <h2 className="text-xl font-bold">
+                تجهيز سحب جديد
+              </h2>
 
-          <StatCard
-            icon={
-              <Trophy
-                size={22}
-              />
-            }
-            label="سحوبات مكتملة"
-            value={String(
-              completedCount
-            )}
-          />
+              <p className="mt-1 text-sm text-[#758397]">
+                اختاري من يدخل السحب قبل تثبيت القائمة.
+              </p>
+            </div>
+          </div>
 
-          <StatCard
-            icon={
-              <Award
-                size={22}
-              />
-            }
-            label="حد التأهل الافتراضي"
-            value={`${rewardThreshold} نقطة`}
-          />
-        </div>
-
-        {/* Draws */}
-        {draws.length ===
-        0 ? (
-          <div className="rounded-3xl border border-dashed border-[#d9c7aa] bg-white p-10 text-center">
-            <Gift
-              size={48}
-              className="mx-auto text-[#b88739]"
-            />
-
-            <h2 className="mt-4 text-xl font-bold">
-              لا توجد سحوبات حتى الآن
-            </h2>
-
-            <p className="mt-2 text-sm leading-7 text-[#758397]">
-              أنشئي أول سحب وسيتم إدخال كل المتدربين المؤهلين تلقائيًا.
-            </p>
-
-            <button
-              type="button"
-              onClick={() =>
-                setShowCreate(
-                  true
-                )
-              }
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#102f4c] px-5 py-3 font-bold text-white"
+          <div className="mt-7 grid gap-6 lg:grid-cols-2">
+            {/* عنوان السحب */}
+            <Field
+              label="عنوان السحب *"
             >
-              <Plus
-                size={18}
+              <input
+                value={
+                  form.title
+                }
+                onChange={(
+                  event
+                ) =>
+                  setForm(
+                    (
+                      current
+                    ) => ({
+                      ...current,
+                      title:
+                        event
+                          .target
+                          .value,
+                    })
+                  )
+                }
+                placeholder="مثال: سحب الحضور - برنامج الذكاء الاصطناعي"
+                className="input-style"
               />
+            </Field>
 
-              إنشاء أول سحب
-            </button>
-          </div>
-        ) : (
-          <div className="grid gap-5 xl:grid-cols-2">
-            {draws.map(
-              (
-                draw
-              ) => (
-                <article
-                  key={
-                    draw.id
-                  }
-                  className="rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6"
-                >
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                    <div>
-                      <span
-                        className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ${statusStyle(
-                          draw.status
-                        )}`}
-                      >
-                        {statusLabel(
-                          draw.status
-                        )}
-                      </span>
+            {/* البرنامج */}
+            <Field
+              label="البرنامج التدريبي *"
+            >
+              <select
+                value={
+                  form.courseId
+                }
+                onChange={(
+                  event
+                ) =>
+                  selectCourse(
+                    event.target
+                      .value
+                  )
+                }
+                className="input-style"
+              >
+                <option value="">
+                  اختاري البرنامج
+                </option>
 
-                      <h2 className="mt-3 text-xl font-bold">
-                        {
-                          draw.title
-                        }
-                      </h2>
-
-                      {draw.prize_description && (
-                        <p className="mt-2 text-sm leading-7 text-[#758397]">
-                          {
-                            draw.prize_description
-                          }
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="rounded-2xl bg-[#faf8f4] px-5 py-3 text-center">
-                      <p className="text-xs text-[#758397]">
-                        المؤهلون
-                      </p>
-
-                      <p className="mt-1 text-3xl font-bold text-[#a8752e]">
-                        {
-                          draw.total_eligible
-                        }
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                    <InfoBox
-                      icon={
-                        <Award
-                          size={17}
-                        />
+                {courses.map(
+                  (course) => (
+                    <option
+                      key={
+                        course.id
                       }
-                      label="حد التأهل"
-                      value={`${draw.minimum_points} نقطة`}
-                    />
-
-                    <InfoBox
-                      icon={
-                        <UsersRound
-                          size={17}
-                        />
-                      }
-                      label="القائمة المثبتة"
-                      value={`${getEntriesCount(
-                        draw.id
-                      )} مشارك`}
-                    />
-
-                    <InfoBox
-                      icon={
-                        <CalendarDays
-                          size={17}
-                        />
-                      }
-                      label="تاريخ الإنشاء"
-                      value={formatDateTime(
-                        draw.created_at
-                      )}
-                    />
-
-                    <InfoBox
-                      icon={
-                        <Trophy
-                          size={17}
-                        />
-                      }
-                      label="نتيجة السحب"
                       value={
-                        draw.winner_training_record_number ||
-                        "لم يتم بعد"
+                        course.id
                       }
-                    />
-                  </div>
-
-                  {draw.status ===
-                    "completed" &&
-                    draw.winner_training_record_number && (
-                      <div className="mt-5 rounded-2xl border border-[#ead49c] bg-[#fff7df] p-5 text-center">
-                        <Sparkles
-                          size={28}
-                          className="mx-auto text-[#b88739]"
-                        />
-
-                        <p className="mt-2 text-xs font-bold text-[#8a6a2e]">
-                          الفائز
-                        </p>
-
-                        <p className="mt-1 text-3xl font-bold text-[#102f4c]">
-                          {
-                            draw.winner_training_record_number
-                          }
-                        </p>
-
-                        <p className="mt-2 text-xs text-[#8a7a5c]">
-                          {formatDateTime(
-                            draw.drawn_at
-                          )}
-                        </p>
-                      </div>
-                    )}
-
-                  {(draw.status ===
-                    "ready" ||
-                    draw.status ===
-                      "draft") && (
-                    <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          runDraw(
-                            draw
-                          )
-                        }
-                        disabled={
-                          draw.total_eligible <
-                            1 ||
-                          runningId ===
-                            draw.id
-                        }
-                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-4 py-3.5 font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"
-                      >
-                        {runningId ===
-                        draw.id ? (
-                          <Loader2
-                            size={18}
-                            className="animate-spin"
-                          />
-                        ) : (
-                          <Trophy
-                            size={18}
-                          />
-                        )}
-
-                        إجراء السحب
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() =>
-                          cancelDraw(
-                            draw
-                          )
-                        }
-                        disabled={
-                          cancellingId ===
-                          draw.id
-                        }
-                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-50 px-4 py-3.5 font-bold text-red-700 disabled:opacity-50"
-                      >
-                        {cancellingId ===
-                        draw.id ? (
-                          <Loader2
-                            size={18}
-                            className="animate-spin"
-                          />
-                        ) : (
-                          <XCircle
-                            size={18}
-                          />
-                        )}
-
-                        إلغاء
-                      </button>
-                    </div>
-                  )}
-                </article>
-              )
-            )}
+                    >
+                      {
+                        course.title
+                      }
+                    </option>
+                  )
+                )}
+              </select>
+            </Field>
           </div>
-        )}
-      </div>
 
-      {/* Create Modal */}
-      {showCreate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4">
-          <div className="w-full max-w-xl rounded-3xl bg-white p-6 shadow-xl">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-sm font-bold text-[#b88739]">
-                  سحب جديد
+          {/* المجموعات */}
+          {form.courseId && (
+            <div className="mt-7">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 className="font-bold">
+                    المجموعات المشاركة *
+                  </h3>
+
+                  <p className="mt-1 text-xs text-[#758397]">
+                    يمكنك اختيار مجموعة واحدة أو عدة مجموعات.
+                  </p>
+                </div>
+
+                {availableGroups.length >
+                  0 && (
+                  <button
+                    type="button"
+                    onClick={
+                      toggleAllGroups
+                    }
+                    className="rounded-xl border border-[#ded5c7] bg-white px-4 py-2 text-sm font-bold"
+                  >
+                    {selectedGroupIds.length ===
+                    availableGroups.length
+                      ? "إلغاء تحديد الكل"
+                      : "تحديد الكل"}
+                  </button>
+                )}
+              </div>
+
+              {availableGroups.length ===
+              0 ? (
+                <div className="rounded-2xl bg-[#fff8ed] p-4 text-sm font-bold text-[#9d6d2a]">
+                  لا توجد مجموعات لهذا البرنامج.
+                </div>
+              ) : (
+                <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                  {availableGroups.map(
+                    (
+                      group
+                    ) => {
+                      const checked =
+                        selectedGroupIds.includes(
+                          group.id
+                        );
+
+                      return (
+                        <label
+                          key={
+                            group.id
+                          }
+                          className={`flex cursor-pointer items-center gap-4 rounded-2xl border p-4 transition ${
+                            checked
+                              ? "border-[#b88739] bg-[#fffaf2]"
+                              : "border-[#eee3d3] bg-white"
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={
+                              checked
+                            }
+                            onChange={() =>
+                              toggleGroup(
+                                group.id
+                              )
+                            }
+                            className="h-5 w-5 accent-[#b88739]"
+                          />
+
+                          <div>
+                            <p className="font-bold">
+                              {
+                                group.name
+                              }
+                            </p>
+
+                            <p className="mt-1 text-xs text-[#758397]">
+                              المجموعة رقم{" "}
+                              {
+                                group.group_number
+                              }
+                            </p>
+                          </div>
+                        </label>
+                      );
+                    }
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* نوع المشاركين */}
+          <div className="mt-7">
+            <h3 className="mb-3 font-bold">
+              من يدخل السحب؟
+            </h3>
+
+            <div className="grid gap-3 md:grid-cols-2">
+              <button
+                type="button"
+                onClick={() =>
+                  setForm(
+                    (
+                      current
+                    ) => ({
+                      ...current,
+
+                      participantSource:
+                        "all_registered",
+                    })
+                  )
+                }
+                className={`rounded-2xl border p-5 text-right ${
+                  form.participantSource ===
+                  "all_registered"
+                    ? "border-[#b88739] bg-[#fffaf2]"
+                    : "border-[#eee3d3]"
+                }`}
+              >
+                <UsersRound
+                  size={22}
+                  className="text-[#b88739]"
+                />
+
+                <p className="mt-3 font-bold">
+                  جميع المسجلين
                 </p>
 
-                <h2 className="mt-1 text-xl font-bold text-[#102f4c]">
-                  إنشاء سحب للمؤهلين
-                </h2>
-              </div>
+                <p className="mt-2 text-xs leading-6 text-[#758397]">
+                  مناسب للسحب داخل برنامج مجاني أو سحب خاص بالحضور.
+                </p>
+              </button>
 
               <button
                 type="button"
                 onClick={() =>
-                  setShowCreate(
-                    false
+                  setForm(
+                    (
+                      current
+                    ) => ({
+                      ...current,
+
+                      participantSource:
+                        "points_eligible",
+                    })
                   )
                 }
-                className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#f4f1ec] text-[#657487]"
+                className={`rounded-2xl border p-5 text-right ${
+                  form.participantSource ===
+                  "points_eligible"
+                    ? "border-[#b88739] bg-[#fffaf2]"
+                    : "border-[#eee3d3]"
+                }`}
               >
-                <X
-                  size={18}
+                <Award
+                  size={22}
+                  className="text-[#b88739]"
                 />
+
+                <p className="mt-3 font-bold">
+                  المؤهلون بالنقاط
+                </p>
+
+                <p className="mt-2 text-xs leading-6 text-[#758397]">
+                  يدخل فقط من وصل إلى حد النقاط المطلوب.
+                </p>
               </button>
             </div>
+          </div>
 
-            <div className="mt-6 space-y-5">
-              <Field
-                label="عنوان السحب *"
-              >
-                <input
-                  value={
-                    form.title
-                  }
-                  onChange={(
-                    event
-                  ) =>
-                    setForm(
-                      (
-                        current
-                      ) => ({
-                        ...current,
-
-                        title:
-                          event.target
-                            .value,
-                      })
-                    )
-                  }
-                  placeholder="مثال: سحب شهر نوفمبر"
-                  className="input-style"
-                />
-              </Field>
-
-              <Field
-                label="وصف المكافأة"
-              >
-                <textarea
-                  rows={4}
-                  value={
-                    form.prize_description
-                  }
-                  onChange={(
-                    event
-                  ) =>
-                    setForm(
-                      (
-                        current
-                      ) => ({
-                        ...current,
-
-                        prize_description:
-                          event.target
-                            .value,
-                      })
-                    )
-                  }
-                  placeholder="مثال: مقعد مجاني في برنامج تدريبي قادم"
-                  className="input-style resize-none"
-                />
-              </Field>
-
+          {form.participantSource ===
+            "points_eligible" && (
+            <div className="mt-5 max-w-md">
               <Field
                 label="الحد الأدنى للنقاط"
               >
@@ -1290,7 +1410,7 @@ export default function RewardDrawsPage() {
                   type="number"
                   min="1"
                   value={
-                    form.minimum_points
+                    form.minimumPoints
                   }
                   onChange={(
                     event
@@ -1301,121 +1421,536 @@ export default function RewardDrawsPage() {
                       ) => ({
                         ...current,
 
-                        minimum_points:
+                        minimumPoints:
                           event.target
                             .value,
                       })
                     )
                   }
-                  placeholder={`اتركيه فارغًا لاستخدام ${rewardThreshold} نقطة`}
+                  placeholder={`اتركيه فارغًا لاستخدام ${rewardThreshold}`}
                   className="input-style"
                 />
+              </Field>
+            </div>
+          )}
 
-                <p className="mt-2 text-xs leading-6 text-[#7c8898]">
-                  إذا تركته فارغًا سيستخدم النظام حد المكافأة الحالي وهو{" "}
-                  <strong>
-                    {
-                      rewardThreshold
-                    }{" "}
-                    نقطة
-                  </strong>.
+          {/* العدد المباشر */}
+          <div className="mt-7 rounded-3xl bg-[#102f4c] p-6 text-white">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-sm text-white/70">
+                  إجمالي المشاركين في السحب
                 </p>
+
+                <div className="mt-2 flex items-center gap-3">
+                  {loadingCount ? (
+                    <Loader2
+                      size={30}
+                      className="animate-spin text-[#e8c783]"
+                    />
+                  ) : (
+                    <p className="text-5xl font-bold">
+                      {
+                        participantCount
+                      }
+                    </p>
+                  )}
+
+                  <span className="text-lg text-white/70">
+                    متدرب
+                  </span>
+                </div>
+              </div>
+
+              <Ticket
+                size={48}
+                className="text-[#e5bb76]"
+              />
+            </div>
+          </div>
+
+          {/* الجائزة */}
+          <div className="mt-7">
+            <h3 className="mb-4 text-lg font-bold">
+              تفاصيل الجائزة
+            </h3>
+
+            <div className="grid gap-5 lg:grid-cols-2">
+              <Field
+                label="اسم الجائزة *"
+              >
+                <input
+                  value={
+                    form.prizeName
+                  }
+                  onChange={(
+                    event
+                  ) =>
+                    setForm(
+                      (
+                        current
+                      ) => ({
+                        ...current,
+
+                        prizeName:
+                          event.target
+                            .value,
+                      })
+                    )
+                  }
+                  placeholder="مثال: شهادة مجانية"
+                  className="input-style"
+                />
               </Field>
 
-              <div className="rounded-2xl border border-[#eadfce] bg-[#fffaf2] p-4">
-                <p className="text-sm font-bold text-[#8a672e]">
-                  عند إنشاء السحب
-                </p>
+              <Field
+                label="عدد الفائزين *"
+              >
+                <input
+                  type="number"
+                  min="1"
+                  max={
+                    participantCount ||
+                    undefined
+                  }
+                  value={
+                    form.winnersCount
+                  }
+                  onChange={(
+                    event
+                  ) =>
+                    setForm(
+                      (
+                        current
+                      ) => ({
+                        ...current,
 
-                <p className="mt-2 text-xs leading-6 text-[#7c6c51]">
-                  سيتم تثبيت قائمة كل المتدربين الذين وصلوا إلى الحد المطلوب في تلك اللحظة، حتى لا تتغير قائمة المشاركين بعد ذلك.
-                </p>
+                        winnersCount:
+                          event.target
+                            .value,
+                      })
+                    )
+                  }
+                  placeholder="مثال: 50"
+                  className="input-style"
+                />
+              </Field>
+
+              <Field
+                label="قيمة الجائزة المالية - اختياري"
+              >
+                <input
+                  type="number"
+                  min="0"
+                  value={
+                    form.prizeAmount
+                  }
+                  onChange={(
+                    event
+                  ) =>
+                    setForm(
+                      (
+                        current
+                      ) => ({
+                        ...current,
+
+                        prizeAmount:
+                          event.target
+                            .value,
+                      })
+                    )
+                  }
+                  placeholder="مثال: 200"
+                  className="input-style"
+                />
+              </Field>
+
+              <Field
+                label="الوحدة"
+              >
+                <input
+                  value={
+                    form.prizeUnit
+                  }
+                  onChange={(
+                    event
+                  ) =>
+                    setForm(
+                      (
+                        current
+                      ) => ({
+                        ...current,
+
+                        prizeUnit:
+                          event.target
+                            .value,
+                      })
+                    )
+                  }
+                  placeholder="ريال"
+                  className="input-style"
+                />
+              </Field>
+            </div>
+
+            <div className="mt-5">
+              <Field
+                label="ملاحظات الجائزة"
+              >
+                <textarea
+                  rows={3}
+                  value={
+                    form.prizeNotes
+                  }
+                  onChange={(
+                    event
+                  ) =>
+                    setForm(
+                      (
+                        current
+                      ) => ({
+                        ...current,
+
+                        prizeNotes:
+                          event.target
+                            .value,
+                      })
+                    )
+                  }
+                  placeholder="مثال: شهادة مجانية تصدر عن طريق مركز التدريب"
+                  className="input-style resize-none"
+                />
+              </Field>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={
+              createDraw
+            }
+            disabled={
+              creating ||
+              participantCount ===
+                0
+            }
+            className="mt-7 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#102f4c] px-5 py-4 text-lg font-bold text-white disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
+          >
+            {creating ? (
+              <Loader2
+                size={20}
+                className="animate-spin"
+              />
+            ) : (
+              <Gift
+                size={20}
+              />
+            )}
+
+            تجهيز السحب
+          </button>
+        </section>
+
+        {/* السحوبات الجاهزة والسجل */}
+        <section className="mt-8">
+          <div className="mb-4 flex items-center gap-2">
+            <Trophy
+              size={21}
+              className="text-[#b88739]"
+            />
+
+            <h2 className="text-xl font-bold">
+              السحوبات
+            </h2>
+          </div>
+
+          {draws.length ===
+          0 ? (
+            <div className="rounded-3xl border border-dashed border-[#d9c7aa] bg-white p-9 text-center">
+              لا توجد سحوبات حتى الآن.
+            </div>
+          ) : (
+            <div className="grid gap-5 xl:grid-cols-2">
+              {draws.map(
+                (draw) => {
+                  const selected =
+                    getDrawGroups(
+                      draw.id
+                    );
+
+                  return (
+                    <article
+                      key={
+                        draw.id
+                      }
+                      className="rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6"
+                    >
+                      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                        <div>
+                          <span
+                            className={`rounded-full px-3 py-1 text-xs font-bold ${
+                              draw.status ===
+                              "ready"
+                                ? "bg-green-50 text-green-700"
+                                : draw.status ===
+                                  "completed"
+                                ? "bg-[#fff2d8] text-[#8b641e]"
+                                : "bg-gray-100 text-gray-600"
+                            }`}
+                          >
+                            {draw.status ===
+                            "ready"
+                              ? "جاهز للسحب"
+                              : draw.status ===
+                                "completed"
+                              ? "تم السحب"
+                              : draw.status ===
+                                "cancelled"
+                              ? "ملغي"
+                              : "مسودة"}
+                          </span>
+
+                          <h3 className="mt-3 text-xl font-bold">
+                            {
+                              draw.title
+                            }
+                          </h3>
+
+                          <p className="mt-2 text-sm text-[#758397]">
+                            {getCourseTitle(
+                              draw.course_id
+                            )}
+                          </p>
+                        </div>
+
+                        <div className="rounded-2xl bg-[#faf8f4] px-5 py-3 text-center">
+                          <p className="text-xs text-[#758397]">
+                            المشاركون
+                          </p>
+
+                          <p className="mt-1 text-3xl font-bold text-[#a8752e]">
+                            {
+                              draw.total_eligible
+                            }
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="mt-5 flex flex-wrap gap-2">
+                        {selected.map(
+                          (
+                            group
+                          ) => (
+                            <span
+                              key={
+                                group.id
+                              }
+                              className="rounded-full bg-[#f4efe7] px-3 py-1.5 text-xs font-bold text-[#80643a]"
+                            >
+                              {
+                                group.name
+                              }
+                            </span>
+                          )
+                        )}
+                      </div>
+
+                      <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                        <InfoBox
+                          label="نوع المشاركين"
+                          value={sourceLabel(
+                            draw.participant_source
+                          )}
+                        />
+
+                        <InfoBox
+                          label="عدد الفائزين"
+                          value={`${draw.winners_count}`}
+                        />
+
+                        <InfoBox
+                          label="الجائزة"
+                          value={
+                            draw.prize_name ||
+                            "—"
+                          }
+                        />
+
+                        <InfoBox
+                          label="قيمة الجائزة"
+                          value={
+                            draw.prize_amount !==
+                            null
+                              ? `${draw.prize_amount} ${
+                                  draw.prize_unit ||
+                                  ""
+                                }`
+                              : "غير مالية"
+                          }
+                        />
+                      </div>
+
+                      {draw.status ===
+                        "ready" && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            runDraw(
+                              draw
+                            )
+                          }
+                          disabled={
+                            runningId ===
+                            draw.id
+                          }
+                          className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#102f4c] px-5 py-4 text-lg font-bold text-white disabled:opacity-50"
+                        >
+                          {runningId ===
+                          draw.id ? (
+                            <Loader2
+                              size={21}
+                              className="animate-spin"
+                            />
+                          ) : (
+                            <Trophy
+                              size={21}
+                            />
+                          )}
+
+                          بدء السحب الآن
+                        </button>
+                      )}
+
+                      {draw.status ===
+                        "completed" && (
+                        <div className="mt-5 rounded-2xl bg-green-50 p-4 text-center text-sm font-bold text-green-700">
+                          تم إجراء السحب{" "}
+                          {formatDateTime(
+                            draw.drawn_at
+                          )}
+                        </div>
+                      )}
+                    </article>
+                  );
+                }
+              )}
+            </div>
+          )}
+        </section>
+      </div>
+
+      {/* شاشة إعلان الفائزين */}
+      {showWinnerScreen &&
+        winners.length >
+          0 && (
+          <div className="fixed inset-0 z-[100] overflow-y-auto bg-[#102f4c] p-4 sm:p-8">
+            <div className="mx-auto max-w-[1400px] py-8 text-center text-white">
+              <Sparkles
+                size={42}
+                className="mx-auto text-[#e5bb76]"
+              />
+
+              <p className="mt-4 text-lg font-bold text-[#e5bb76]">
+                مبروك للفائزين 🎉
+              </p>
+
+              <h2 className="mt-3 text-4xl font-bold sm:text-6xl">
+                نتائج السحب
+              </h2>
+
+              <p className="mt-4 text-lg text-white/70">
+                عدد الفائزين:{" "}
+                <strong className="text-white">
+                  {
+                    winners.length
+                  }
+                </strong>
+              </p>
+
+              {winners[0]
+                ?.prize_name && (
+                <div className="mx-auto mt-5 inline-block rounded-2xl bg-white/10 px-6 py-4">
+                  <p className="text-sm text-white/60">
+                    الجائزة
+                  </p>
+
+                  <p className="mt-1 text-xl font-bold">
+                    {
+                      winners[0]
+                        .prize_name
+                    }
+
+                    {winners[0]
+                      .prize_amount !==
+                      null && (
+                      <>
+                        {" "}
+                        —{" "}
+                        {
+                          winners[0]
+                            .prize_amount
+                        }{" "}
+                        {
+                          winners[0]
+                            .prize_unit
+                        }
+                      </>
+                    )}
+                  </p>
+                </div>
+              )}
+
+              <div className="mt-10 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                {winners.map(
+                  (
+                    winner,
+                    index
+                  ) => (
+                    <div
+                      key={
+                        winner.winner_trainee_id
+                      }
+                      className="rounded-3xl border border-white/15 bg-white/10 p-6"
+                    >
+                      <Trophy
+                        size={26}
+                        className="mx-auto text-[#e5bb76]"
+                      />
+
+                      <p className="mt-3 text-xs text-white/50">
+                        الفائز{" "}
+                        {index +
+                          1}
+                      </p>
+
+                      <p className="mt-2 text-2xl font-bold tracking-wide sm:text-3xl">
+                        {
+                          winner.winner_training_record_number
+                        }
+                      </p>
+                    </div>
+                  )
+                )}
               </div>
 
               <button
                 type="button"
-                onClick={
-                  createDraw
-                }
-                disabled={
-                  creating
-                }
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-5 py-4 font-bold text-white disabled:opacity-50"
-              >
-                {creating ? (
-                  <Loader2
-                    size={19}
-                    className="animate-spin"
-                  />
-                ) : (
-                  <Gift
-                    size={19}
-                  />
-                )}
+                onClick={() => {
+                  setShowWinnerScreen(
+                    false
+                  );
 
-                إنشاء السحب
+                  setWinners(
+                    []
+                  );
+                }}
+                className="mt-10 rounded-2xl bg-[#e5bb76] px-10 py-4 text-lg font-bold text-[#102f4c]"
+              >
+                إنهاء عرض النتائج
               </button>
             </div>
           </div>
-        </div>
-      )}
-
-      {/* Winner Modal */}
-      {winner && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[#102f4c]/90 p-4">
-          <div className="w-full max-w-xl rounded-[32px] bg-white p-7 text-center shadow-2xl sm:p-10">
-            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#fff2cf]">
-              <Trophy
-                size={42}
-                className="text-[#b88739]"
-              />
-            </div>
-
-            <Sparkles
-              size={26}
-              className="mx-auto mt-5 text-[#d3a84f]"
-            />
-
-            <p className="mt-3 text-sm font-bold text-[#b88739]">
-              الفائز في السحب
-            </p>
-
-            <h2 className="mt-4 text-4xl font-bold tracking-wide text-[#102f4c] sm:text-5xl">
-              {
-                winner.winner_training_record_number
-              }
-            </h2>
-
-            <p className="mt-4 text-sm text-[#758397]">
-              رصيد الفائز عند دخول السحب:{" "}
-              <strong className="text-[#102f4c]">
-                {
-                  winner.points_at_entry
-                }{" "}
-                نقطة
-              </strong>
-            </p>
-
-            <p className="mt-2 text-xs text-[#9aa3af]">
-              {formatDateTime(
-                winner.drawn_at
-              )}
-            </p>
-
-            <button
-              type="button"
-              onClick={() =>
-                setWinner(
-                  null
-                )
-              }
-              className="mt-7 w-full rounded-xl bg-[#102f4c] px-5 py-4 font-bold text-white"
-            >
-              تم
-            </button>
-          </div>
-        </div>
-      )}
+        )}
     </main>
   );
 }
@@ -1429,7 +1964,7 @@ function Field({
 }) {
   return (
     <div>
-      <label className="mb-2 block text-sm font-bold text-[#102f4c]">
+      <label className="mb-2 block text-sm font-bold">
         {label}
       </label>
 
@@ -1439,49 +1974,19 @@ function Field({
 }
 
 function InfoBox({
-  icon,
   label,
   value,
 }: {
-  icon: React.ReactNode;
   label: string;
   value: string;
 }) {
   return (
     <div className="rounded-xl bg-[#faf8f4] p-4">
-      <div className="flex items-center gap-2 text-xs text-[#7c8898]">
-        {icon}
-
+      <p className="text-xs text-[#758397]">
         {label}
-      </div>
+      </p>
 
       <p className="mt-2 text-sm font-bold">
-        {value}
-      </p>
-    </div>
-  );
-}
-
-function StatCard({
-  icon,
-  label,
-  value,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm">
-      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#f7eddf] text-[#b88739]">
-        {icon}
-      </div>
-
-      <p className="mt-4 text-xs text-[#758397]">
-        {label}
-      </p>
-
-      <p className="mt-1 text-2xl font-bold">
         {value}
       </p>
     </div>
