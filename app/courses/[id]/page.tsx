@@ -1,32 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 import {
+  ArrowLeft,
   ArrowRight,
+  Award,
   BookOpen,
   CalendarDays,
   CheckCircle2,
   Clock3,
-  Download,
-  ExternalLink,
   FileText,
   GraduationCap,
-  ImageIcon,
   Loader2,
-  Mail,
   MapPin,
-  MessageCircle,
   MonitorPlay,
+  ShieldCheck,
+  Target,
   Users,
-  Video,
+  WalletCards,
 } from "lucide-react";
-
-type TrainingType =
-  | "live_remote"
-  | "in_person"
-  | "asynchronous";
 
 type Course = {
   id: string;
@@ -35,9 +29,13 @@ type Course = {
   short_description: string | null;
   description: string | null;
 
-  training_type: TrainingType;
+  training_type:
+    | "live_remote"
+    | "in_person"
+    | "asynchronous"
+    | null;
 
-  price: number | string | null;
+  price: number | null;
   seats: number | null;
 
   image_url: string | null;
@@ -49,107 +47,87 @@ type Course = {
   target_audience: string | null;
   course_topics: string | null;
 
-  training_hours: number | string | null;
+  training_hours: number | null;
   training_days: number | null;
-
-  meeting_url: string | null;
-
-  certificate_enabled: boolean;
-  certificate_issuer: string | null;
-  certificate_notes: string | null;
-
-  allow_recordings: boolean;
-  allow_materials: boolean;
-
-  contact_whatsapp: string | null;
-  contact_email: string | null;
-
-  registration_open: boolean;
-  is_visible: boolean;
-
-  status: "draft" | "published" | "archived";
 
   start_at: string | null;
   end_at: string | null;
 
-  brochure_url: string | null;
-  brochure_type: "image" | "pdf" | null;
-  brochure_download_allowed: boolean;
+  meeting_url: string | null;
+
+  certificate_enabled: boolean | null;
+  certificate_issuer: string | null;
+  certificate_notes: string | null;
+
+  allow_recordings: boolean | null;
+  allow_materials: boolean | null;
+
+  contact_whatsapp: string | null;
+  contact_email: string | null;
+
+  registration_open: boolean | null;
+  is_visible: boolean | null;
+  status: string | null;
+
+  brochure_url?: string | null;
 };
 
 function formatDate(value: string | null) {
   if (!value) {
-    return "غير محدد";
+    return "يحدد لاحقًا";
   }
 
   try {
     return new Intl.DateTimeFormat(
       "ar-SA-u-ca-gregory-nu-latn",
       {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
         year: "numeric",
+        month: "long",
+        day: "numeric",
       }
     ).format(new Date(value));
   } catch {
-    return "غير محدد";
+    return "يحدد لاحقًا";
   }
 }
 
-function formatTime(value: string | null) {
+function formatDateTime(value: string | null) {
   if (!value) {
-    return "";
+    return "يحدد لاحقًا";
   }
 
   try {
-    return new Intl.DateTimeFormat("ar-SA", {
-      hour: "numeric",
-      minute: "2-digit",
-    }).format(new Date(value));
+    return new Intl.DateTimeFormat(
+      "ar-SA-u-ca-gregory-nu-latn",
+      {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+      }
+    ).format(new Date(value));
   } catch {
-    return "";
+    return "يحدد لاحقًا";
   }
 }
 
 function getTrainingTypeLabel(
-  type: TrainingType
+  value: Course["training_type"]
 ) {
-  if (type === "live_remote") {
+  if (value === "live_remote") {
     return "عن بُعد مباشر";
   }
 
-  if (type === "in_person") {
+  if (value === "in_person") {
     return "حضوري";
   }
 
-  return "غير متزامن";
-}
-
-function getTrainingTypeIcon(
-  type: TrainingType
-) {
-  if (type === "live_remote") {
-    return Video;
+  if (value === "asynchronous") {
+    return "غير متزامن";
   }
 
-  if (type === "in_person") {
-    return MapPin;
-  }
-
-  return MonitorPlay;
-}
-
-function formatPrice(
-  value: number | string | null
-) {
-  const price = Number(value || 0);
-
-  if (price === 0) {
-    return "مجانية";
-  }
-
-  return `${price.toLocaleString("en-US")} ر.س`;
+  return "يحدد لاحقًا";
 }
 
 function splitText(value: string | null) {
@@ -158,7 +136,7 @@ function splitText(value: string | null) {
   }
 
   return value
-    .split(/\n|،|,/)
+    .split(/\r?\n|•|،(?=\s*)/)
     .map((item) => item.trim())
     .filter(Boolean);
 }
@@ -166,11 +144,17 @@ function splitText(value: string | null) {
 export default function CourseDetailsPage() {
   const params = useParams();
 
-  const rawId = Array.isArray(params?.id)
-    ? params.id[0]
-    : params?.id;
+  const courseId = useMemo(() => {
+    const rawId = params?.id;
 
-  const courseId = String(rawId || "");
+    if (Array.isArray(rawId)) {
+      return rawId[0] || "";
+    }
+
+    return typeof rawId === "string"
+      ? rawId
+      : "";
+  }, [params]);
 
   const [course, setCourse] =
     useState<Course | null>(null);
@@ -194,19 +178,14 @@ export default function CourseDetailsPage() {
     setError("");
 
     const supabaseUrl =
-      process.env
-        .NEXT_PUBLIC_SUPABASE_URL;
+      process.env.NEXT_PUBLIC_SUPABASE_URL;
 
     const supabaseKey =
-      process.env
-        .NEXT_PUBLIC_SUPABASE_ANON_KEY;
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-    if (
-      !supabaseUrl ||
-      !supabaseKey
-    ) {
+    if (!supabaseUrl || !supabaseKey) {
       setError(
-        "تعذر الاتصال بالمنصة."
+        "تعذر تحميل بيانات البرنامج."
       );
 
       setLoading(false);
@@ -214,37 +193,30 @@ export default function CourseDetailsPage() {
     }
 
     try {
-      const response =
-        await fetch(
-          `${supabaseUrl}/rest/v1/courses?id=eq.${encodeURIComponent(
-            courseId
-          )}&status=eq.published&is_visible=eq.true&select=*&limit=1`,
-          {
-            headers: {
-              apikey:
-                supabaseKey,
-
-              Authorization:
-                `Bearer ${supabaseKey}`,
-            },
-
-            cache:
-              "no-store",
-          }
-        );
+      const response = await fetch(
+        `${supabaseUrl}/rest/v1/courses?id=eq.${encodeURIComponent(
+          courseId
+        )}&select=*&limit=1`,
+        {
+          headers: {
+            apikey: supabaseKey,
+          },
+          cache: "no-store",
+        }
+      );
 
       if (!response.ok) {
         throw new Error(
-          "تعذر تحميل تفاصيل الدورة."
+          "تعذر تحميل تفاصيل البرنامج."
         );
       }
 
       const data: Course[] =
         await response.json();
 
-      if (!data.length) {
+      if (!data[0]) {
         throw new Error(
-          "هذه الدورة غير متاحة للعرض حاليًا."
+          "البرنامج غير موجود أو غير متاح."
         );
       }
 
@@ -253,7 +225,7 @@ export default function CourseDetailsPage() {
       setError(
         err instanceof Error
           ? err.message
-          : "حدث خطأ أثناء تحميل الدورة."
+          : "حدث خطأ أثناء تحميل البرنامج."
       );
     } finally {
       setLoading(false);
@@ -264,54 +236,48 @@ export default function CourseDetailsPage() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f8f5ef]"
+        className="flex min-h-screen items-center justify-center bg-[#f8f5ef] text-[#102f4c]"
       >
-        <div className="text-center text-[#102f4c]">
+        <div className="text-center">
           <Loader2
             size={38}
             className="mx-auto animate-spin text-[#b88739]"
           />
 
           <p className="mt-4 font-bold">
-            جاري تحميل تفاصيل الدورة...
+            جاري تحميل تفاصيل البرنامج...
           </p>
         </div>
       </main>
     );
   }
 
-  if (
-    error ||
-    !course
-  ) {
+  if (error || !course) {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f8f5ef] px-4"
+        className="flex min-h-screen items-center justify-center bg-[#f8f5ef] px-4 text-[#102f4c]"
       >
         <div className="w-full max-w-xl rounded-3xl border border-[#eee3d3] bg-white p-8 text-center shadow-sm">
           <BookOpen
-            size={48}
+            size={45}
             className="mx-auto text-[#b88739]"
           />
 
-          <h1 className="mt-5 text-2xl font-bold text-[#102f4c]">
-            تعذر عرض الدورة
+          <h1 className="mt-5 text-2xl font-bold">
+            تعذر فتح البرنامج
           </h1>
 
           <p className="mt-3 leading-7 text-[#758397]">
             {error ||
-              "الدورة غير متاحة حاليًا."}
+              "البرنامج غير موجود أو غير متاح حاليًا."}
           </p>
 
           <Link
             href="/"
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#102f4c] px-6 py-3 font-bold text-white"
+            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#102f4c] px-5 py-3 font-bold text-white"
           >
-            <ArrowRight
-              size={17}
-            />
-
+            <ArrowRight size={17} />
             العودة للرئيسية
           </Link>
         </div>
@@ -319,137 +285,137 @@ export default function CourseDetailsPage() {
     );
   }
 
-  const TrainingIcon =
-    getTrainingTypeIcon(
-      course.training_type
-    );
-
   const objectives =
-    splitText(
-      course.objectives
-    );
+    splitText(course.objectives);
 
   const topics =
-    splitText(
-      course.course_topics
-    );
+    splitText(course.course_topics);
 
-  const audience =
-    splitText(
-      course.target_audience
-    );
+  const targetAudience =
+    splitText(course.target_audience);
+
+  const price =
+    course.price &&
+    course.price > 0
+      ? `${course.price} ر.س`
+      : "مجاني";
 
   return (
     <main
       dir="rtl"
       className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
     >
-      {/* الرأس */}
-      <header className="border-b border-[#eadfce] bg-white">
-        <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-4 py-5 sm:px-6 lg:px-10">
+      {/* رأس الموقع */}
+      <header className="border-b border-[#eee3d3] bg-white">
+        <div className="mx-auto flex max-w-[1450px] items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-10">
           <Link
             href="/"
             className="flex items-center gap-3"
           >
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#b88739] text-white">
-              <BookOpen
-                size={25}
-              />
-            </span>
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#b88739] text-xl font-bold text-white">
+              م
+            </div>
 
-            <span>
-              <span className="block text-lg font-bold">
+            <div>
+              <p className="font-bold">
                 أكاديمية المنال
-              </span>
+              </p>
 
-              <span className="text-xs text-[#a77936]">
+              <p className="text-[11px] text-[#9b7a47]">
                 للتدريب والتطوير
-              </span>
-            </span>
+              </p>
+            </div>
           </Link>
 
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
-          >
-            <ArrowRight
-              size={16}
-            />
+          <div className="flex items-center gap-2">
+            <Link
+              href="/"
+              className="hidden rounded-xl border border-[#ddd2c3] bg-white px-4 py-2.5 text-sm font-bold sm:block"
+            >
+              الرئيسية
+            </Link>
 
-            العودة
-          </Link>
+            <Link
+              href="/login"
+              className="rounded-xl bg-[#102f4c] px-4 py-2.5 text-sm font-bold text-white"
+            >
+              تسجيل الدخول
+            </Link>
+          </div>
         </div>
       </header>
 
-      <div className="mx-auto max-w-[1400px] px-4 py-7 sm:px-6 lg:px-10">
-        {/* رأس الدورة */}
-        <section className="overflow-hidden rounded-3xl border border-[#eadfce] bg-white shadow-sm">
-          <div className="grid lg:grid-cols-[1.05fr_1fr]">
-            {/* الصورة */}
-            <div className="relative min-h-[300px] bg-[#f1ece4] lg:min-h-[520px]">
-              {course.image_url ? (
-                <img
-                  src={
-                    course.image_url
-                  }
-                  alt={
-                    course.title
-                  }
-                  className="h-full min-h-[300px] w-full object-cover lg:min-h-[520px]"
-                />
-              ) : (
-                <div className="flex h-full min-h-[300px] flex-col items-center justify-center text-center lg:min-h-[520px]">
-                  <ImageIcon
-                    size={64}
-                    className="text-[#c6a56f]"
-                  />
+      {/* صورة البرنامج */}
+      <section className="bg-[#123552]">
+        <div className="mx-auto max-w-[1450px] px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
+          <Link
+            href="/"
+            className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-[#e6c791]"
+          >
+            <ArrowRight size={16} />
+            العودة إلى البرامج
+          </Link>
 
-                  <p className="mt-4 font-bold text-[#728196]">
-                    صورة الدورة
-                  </p>
-                </div>
-              )}
-            </div>
-
-            {/* البيانات */}
-            <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-10">
+          <div className="grid overflow-hidden rounded-[32px] border border-white/10 bg-[#102f4c] shadow-xl lg:grid-cols-[1fr_1.05fr]">
+            {/* المعلومات */}
+            <div className="order-2 flex flex-col justify-center p-6 text-white sm:p-8 lg:order-1 lg:p-12">
               <div className="flex flex-wrap gap-2">
                 {course.category && (
-                  <span className="rounded-full bg-[#f7eddf] px-3 py-1.5 text-xs font-bold text-[#a8752e]">
+                  <span className="rounded-full bg-[#b88739] px-3 py-1.5 text-xs font-bold text-white">
                     {course.category}
                   </span>
                 )}
 
-                <span className="rounded-full bg-[#edf4fa] px-3 py-1.5 text-xs font-bold text-[#315f82]">
+                <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-bold text-white/90">
                   {getTrainingTypeLabel(
                     course.training_type
                   )}
                 </span>
 
                 {course.certificate_enabled && (
-                  <span className="rounded-full bg-[#eaf6ef] px-3 py-1.5 text-xs font-bold text-[#34825d]">
-                    شهادة
+                  <span className="rounded-full border border-green-300/20 bg-green-400/10 px-3 py-1.5 text-xs font-bold text-green-100">
+                    شهادة متاحة
                   </span>
                 )}
               </div>
 
-              <h1 className="mt-5 text-3xl font-bold leading-[1.5] sm:text-4xl">
+              <h1 className="mt-5 text-3xl font-bold leading-[1.45] sm:text-4xl lg:text-5xl">
                 {course.title}
               </h1>
 
               {course.short_description && (
-                <p className="mt-4 text-base leading-8 text-[#657487] sm:text-lg">
-                  {
-                    course.short_description
-                  }
+                <p className="mt-5 max-w-2xl text-base leading-8 text-white/75 sm:text-lg">
+                  {course.short_description}
                 </p>
               )}
 
               <div className="mt-7 grid gap-3 sm:grid-cols-2">
-                <QuickInfo
+                <HeroInfo
                   icon={
-                    <TrainingIcon
-                      size={19}
+                    <CalendarDays
+                      size={18}
+                    />
+                  }
+                  label="تاريخ البداية"
+                  value={formatDate(
+                    course.start_at
+                  )}
+                />
+
+                <HeroInfo
+                  icon={<Clock3 size={18} />}
+                  label="عدد الساعات"
+                  value={
+                    course.training_hours
+                      ? `${course.training_hours} ساعة تدريبية`
+                      : "يحدد لاحقًا"
+                  }
+                />
+
+                <HeroInfo
+                  icon={
+                    <MonitorPlay
+                      size={18}
                     />
                   }
                   label="نوع التدريب"
@@ -458,461 +424,301 @@ export default function CourseDetailsPage() {
                   )}
                 />
 
-                <QuickInfo
+                <HeroInfo
                   icon={
-                    <Clock3
-                      size={19}
+                    <WalletCards
+                      size={18}
                     />
                   }
-                  label="الساعات التدريبية"
+                  label="رسوم البرنامج"
+                  value={price}
+                />
+              </div>
+            </div>
+
+            {/* الصورة */}
+            <div className="order-1 min-h-[280px] overflow-hidden bg-[#173e61] lg:order-2 lg:min-h-[540px]">
+              {course.image_url ? (
+                <img
+                  src={course.image_url}
+                  alt={course.title}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="relative flex h-full min-h-[320px] items-center justify-center overflow-hidden text-white">
+                  <div className="absolute -left-20 -top-20 h-72 w-72 rounded-full border-[45px] border-white/5" />
+
+                  <GraduationCap
+                    size={80}
+                    className="relative text-[#e7c78f]"
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* المحتوى */}
+      <section className="py-10 sm:py-14">
+        <div className="mx-auto grid max-w-[1450px] gap-7 px-4 sm:px-6 lg:grid-cols-[1fr_340px] lg:px-10">
+          {/* اليمين */}
+          <div className="space-y-6">
+            {course.description && (
+              <ContentSection
+                icon={<BookOpen size={22} />}
+                title="نبذة عن البرنامج"
+              >
+                <p className="whitespace-pre-line leading-8 text-[#66768a]">
+                  {course.description}
+                </p>
+              </ContentSection>
+            )}
+
+            {objectives.length > 0 && (
+              <ContentSection
+                icon={<Target size={22} />}
+                title="أهداف البرنامج"
+              >
+                <BulletList
+                  items={objectives}
+                />
+              </ContentSection>
+            )}
+
+            {topics.length > 0 && (
+              <ContentSection
+                icon={<FileText size={22} />}
+                title="محاور البرنامج"
+              >
+                <BulletList
+                  items={topics}
+                />
+              </ContentSection>
+            )}
+
+            {targetAudience.length > 0 && (
+              <ContentSection
+                icon={<Users size={22} />}
+                title="الفئة المستهدفة"
+              >
+                <BulletList
+                  items={targetAudience}
+                />
+              </ContentSection>
+            )}
+
+            {(course.provider_name ||
+              course.accreditation_number) && (
+              <ContentSection
+                icon={
+                  <ShieldCheck size={22} />
+                }
+                title="الجهة التدريبية والاعتماد"
+              >
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {course.provider_name && (
+                    <InfoBox
+                      title="الجهة المقدمة"
+                      value={
+                        course.provider_name
+                      }
+                    />
+                  )}
+
+                  {course.accreditation_number && (
+                    <InfoBox
+                      title="رقم الاعتماد"
+                      value={
+                        course.accreditation_number
+                      }
+                    />
+                  )}
+                </div>
+              </ContentSection>
+            )}
+
+            {course.certificate_enabled && (
+              <ContentSection
+                icon={<Award size={22} />}
+                title="الشهادة"
+              >
+                <div className="rounded-2xl border border-green-100 bg-green-50 p-5">
+                  <div className="flex items-start gap-3">
+                    <CheckCircle2
+                      size={21}
+                      className="mt-1 shrink-0 text-green-700"
+                    />
+
+                    <div>
+                      <p className="font-bold text-green-800">
+                        البرنامج يشمل شهادة
+                      </p>
+
+                      {course.certificate_issuer && (
+                        <p className="mt-2 text-sm leading-7 text-green-800/80">
+                          جهة إصدار الشهادة:{" "}
+                          <strong>
+                            {
+                              course.certificate_issuer
+                            }
+                          </strong>
+                        </p>
+                      )}
+
+                      {course.certificate_notes && (
+                        <p className="mt-2 whitespace-pre-line text-sm leading-7 text-green-800/80">
+                          {
+                            course.certificate_notes
+                          }
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </ContentSection>
+            )}
+
+            {(course.allow_materials ||
+              course.allow_recordings) && (
+              <ContentSection
+                icon={
+                  <GraduationCap size={22} />
+                }
+                title="ما يتضمنه البرنامج"
+              >
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {course.allow_materials && (
+                    <FeatureCard
+                      title="مواد تدريبية"
+                      description="يتضمن البرنامج ملفات أو مواد تدريبية بحسب محتوى الدورة."
+                    />
+                  )}
+
+                  {course.allow_recordings && (
+                    <FeatureCard
+                      title="تسجيلات"
+                      description="قد تتوفر تسجيلات للقاءات حسب إعداد البرنامج."
+                    />
+                  )}
+                </div>
+              </ContentSection>
+            )}
+          </div>
+
+          {/* البطاقة الجانبية */}
+          <aside>
+            <div className="sticky top-6 rounded-3xl border border-[#eadfce] bg-white p-5 shadow-sm sm:p-6">
+              <p className="text-sm font-bold text-[#a8752e]">
+                التسجيل في البرنامج
+              </p>
+
+              <p className="mt-2 text-3xl font-bold">
+                {price}
+              </p>
+
+              <div className="mt-6 space-y-4">
+                <SideInfo
+                  label="بداية البرنامج"
+                  value={formatDateTime(
+                    course.start_at
+                  )}
+                />
+
+                <SideInfo
+                  label="نهاية البرنامج"
+                  value={formatDateTime(
+                    course.end_at
+                  )}
+                />
+
+                <SideInfo
+                  label="عدد الساعات"
                   value={
                     course.training_hours
                       ? `${course.training_hours} ساعة`
-                      : "غير محددة"
+                      : "يحدد لاحقًا"
                   }
                 />
 
-                <QuickInfo
-                  icon={
-                    <CalendarDays
-                      size={19}
-                    />
-                  }
+                <SideInfo
                   label="عدد الأيام"
                   value={
                     course.training_days
                       ? `${course.training_days} يوم`
-                      : "غير محدد"
+                      : "يحدد لاحقًا"
                   }
                 />
 
-                <QuickInfo
-                  icon={
-                    <Users
-                      size={19}
-                    />
-                  }
+                <SideInfo
+                  label="نوع التدريب"
+                  value={getTrainingTypeLabel(
+                    course.training_type
+                  )}
+                />
+
+                <SideInfo
                   label="المقاعد"
                   value={
                     course.seats
                       ? `${course.seats} مقعد`
-                      : "غير محدودة"
+                      : "مفتوحة"
                   }
                 />
               </div>
 
-              <div className="mt-7 flex flex-col gap-3 rounded-2xl bg-[#faf7f1] p-5 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <p className="text-sm text-[#758397]">
-                    رسوم الدورة
-                  </p>
+              <div className="my-6 h-px bg-[#eee3d3]" />
 
-                  <p className="mt-1 text-2xl font-bold text-[#a8752e]">
-                    {formatPrice(
-                      course.price
-                    )}
-                  </p>
+              {course.registration_open ? (
+                <Link
+                  href={`/courses/${course.id}/register`}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#b88739] px-5 py-3.5 font-bold text-white transition hover:bg-[#a8752e]"
+                >
+                  التسجيل في البرنامج
+                  <ArrowLeft size={17} />
+                </Link>
+              ) : (
+                <div className="rounded-xl bg-[#f3f4f6] px-5 py-3.5 text-center font-bold text-[#66768a]">
+                  التسجيل مغلق حاليًا
                 </div>
+              )}
 
-                {course.registration_open ? (
-                  <Link
-                    href={`/courses/${courseId}/register`}
-                    className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#102f4c] px-7 py-3 font-bold text-white transition hover:bg-[#173e61]"
-                  >
-                    التسجيل في الدورة
-                  </Link>
-                ) : (
-                  <span className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#e7e3dc] px-7 py-3 font-bold text-[#6d7782]">
-                    التسجيل مغلق
-                  </span>
-                )}
-              </div>
+              <p className="mt-4 text-center text-xs leading-6 text-[#8a96a5]">
+                يمكنك الاطلاع على تفاصيل البرنامج
+                كاملة قبل إنشاء الحساب أو تسجيل
+                الدخول.
+              </p>
             </div>
-          </div>
-        </section>
+          </aside>
+        </div>
+      </section>
 
-        {/* الموعد */}
-        <section className="mt-6 grid gap-4 md:grid-cols-2">
-          <DateCard
-            title="بداية الدورة"
-            date={formatDate(
-              course.start_at
-            )}
-            time={formatTime(
-              course.start_at
-            )}
-          />
-
-          <DateCard
-            title="نهاية الدورة"
-            date={formatDate(
-              course.end_at
-            )}
-            time={formatTime(
-              course.end_at
-            )}
-          />
-        </section>
-
-        {/* الوصف */}
-        {course.description && (
-          <ContentSection
-            icon={
-              <FileText
-                size={22}
-              />
-            }
-            title="عن الدورة"
-          >
-            <p className="whitespace-pre-line text-sm leading-8 text-[#5f7083] sm:text-base">
-              {
-                course.description
-              }
+      <footer className="border-t border-[#e7ddcf] bg-white">
+        <div className="mx-auto flex max-w-[1450px] flex-col gap-5 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-10">
+          <div>
+            <p className="font-bold">
+              أكاديمية المنال
             </p>
-          </ContentSection>
-        )}
 
-        {/* الأهداف */}
-        {objectives.length >
-          0 && (
-          <ContentSection
-            icon={
-              <CheckCircle2
-                size={22}
-              />
-            }
-            title="أهداف الدورة"
-          >
-            <div className="grid gap-3 md:grid-cols-2">
-              {objectives.map(
-                (
-                  item,
-                  index
-                ) => (
-                  <InfoItem
-                    key={
-                      `${item}-${index}`
-                    }
-                    text={
-                      item
-                    }
-                  />
-                )
-              )}
-            </div>
-          </ContentSection>
-        )}
-
-        {/* المحاور */}
-        {topics.length > 0 && (
-          <ContentSection
-            icon={
-              <BookOpen
-                size={22}
-              />
-            }
-            title="محاور الدورة"
-          >
-            <div className="grid gap-3 md:grid-cols-2">
-              {topics.map(
-                (
-                  item,
-                  index
-                ) => (
-                  <InfoItem
-                    key={
-                      `${item}-${index}`
-                    }
-                    text={
-                      item
-                    }
-                  />
-                )
-              )}
-            </div>
-          </ContentSection>
-        )}
-
-        {/* الفئة المستهدفة */}
-        {audience.length >
-          0 && (
-          <ContentSection
-            icon={
-              <Users
-                size={22}
-              />
-            }
-            title="الفئة المستهدفة"
-          >
-            <div className="flex flex-wrap gap-3">
-              {audience.map(
-                (
-                  item,
-                  index
-                ) => (
-                  <span
-                    key={`${item}-${index}`}
-                    className="rounded-xl bg-[#faf7f1] px-4 py-3 text-sm font-bold text-[#53677b]"
-                  >
-                    {item}
-                  </span>
-                )
-              )}
-            </div>
-          </ContentSection>
-        )}
-
-        {/* الجهة والشهادة */}
-        {(course.provider_name ||
-          course
-            .accreditation_number ||
-          course
-            .certificate_enabled) && (
-          <ContentSection
-            icon={
-              <GraduationCap
-                size={22}
-              />
-            }
-            title="الجهة والشهادة"
-          >
-            <div className="grid gap-4 md:grid-cols-2">
-              {course.provider_name && (
-                <DetailBox
-                  title="الجهة المقدمة"
-                  value={
-                    course.provider_name
-                  }
-                />
-              )}
-
-              {course
-                .accreditation_number && (
-                <DetailBox
-                  title="رقم الاعتماد"
-                  value={
-                    course
-                      .accreditation_number
-                  }
-                />
-              )}
-
-              {course
-                .certificate_enabled && (
-                <DetailBox
-                  title="الشهادة"
-                  value={
-                    course.certificate_issuer
-                      ? `شهادة من ${course.certificate_issuer}`
-                      : "تشمل شهادة"
-                  }
-                />
-              )}
-
-              {course
-                .certificate_notes && (
-                <DetailBox
-                  title="ملاحظات الشهادة"
-                  value={
-                    course
-                      .certificate_notes
-                  }
-                />
-              )}
-            </div>
-          </ContentSection>
-        )}
-
-        {/* المزايا */}
-        {(course.allow_materials ||
-          course.allow_recordings) && (
-          <ContentSection
-            icon={
-              <GraduationCap
-                size={22}
-              />
-            }
-            title="ماذا تشمل الدورة؟"
-          >
-            <div className="grid gap-4 sm:grid-cols-2">
-              {course.allow_materials && (
-                <FeatureCard
-                  title="مواد تدريبية"
-                  description="محتوى وملفات تدريبية مرتبطة بالدورة."
-                  icon={
-                    <FileText
-                      size={24}
-                    />
-                  }
-                />
-              )}
-
-              {course.allow_recordings && (
-                <FeatureCard
-                  title="تسجيلات"
-                  description="إمكانية إتاحة تسجيلات اللقاءات بحسب إعدادات الدورة."
-                  icon={
-                    <Video
-                      size={24}
-                    />
-                  }
-                />
-              )}
-            </div>
-          </ContentSection>
-        )}
-
-        {/* البروشور */}
-        {course.brochure_url && (
-          <ContentSection
-            icon={
-              <ImageIcon
-                size={22}
-              />
-            }
-            title="بروشور الدورة"
-          >
-            {course.brochure_type ===
-            "image" ? (
-              <div className="overflow-hidden rounded-2xl border border-[#eee3d3] bg-[#faf8f4]">
-                <img
-                  src={
-                    course.brochure_url
-                  }
-                  alt={`بروشور ${course.title}`}
-                  className="mx-auto max-h-[850px] w-auto max-w-full object-contain"
-                />
-              </div>
-            ) : (
-              <div className="rounded-2xl border border-[#eee3d3] bg-[#faf8f4] p-6 text-center">
-                <FileText
-                  size={46}
-                  className="mx-auto text-[#b88739]"
-                />
-
-                <h3 className="mt-3 font-bold">
-                  بروشور الدورة PDF
-                </h3>
-              </div>
-            )}
-
-            <div className="mt-4 flex flex-wrap gap-3">
-              <Link
-                href={`/courses/${courseId}/brochure`}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#102f4c] px-5 py-3 text-sm font-bold text-white"
-              >
-                <ExternalLink
-                  size={17}
-                />
-
-                عرض البروشور
-              </Link>
-
-              {course
-                .brochure_download_allowed && (
-                <a
-                  href={
-                    course.brochure_url
-                  }
-                  target="_blank"
-                  rel="noreferrer"
-                  download
-                  className="inline-flex items-center gap-2 rounded-xl border border-[#b88739] px-5 py-3 text-sm font-bold text-[#a8752e]"
-                >
-                  <Download
-                    size={17}
-                  />
-
-                  تحميل البروشور
-                </a>
-              )}
-            </div>
-          </ContentSection>
-        )}
-
-        {/* التواصل */}
-        {(course.contact_whatsapp ||
-          course.contact_email) && (
-          <ContentSection
-            icon={
-              <MessageCircle
-                size={22}
-              />
-            }
-            title="التواصل والاستفسارات"
-          >
-            <div className="flex flex-wrap gap-3">
-              {course.contact_whatsapp && (
-                <a
-                  href={`https://wa.me/${course.contact_whatsapp.replace(
-                    /\D/g,
-                    ""
-                  )}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#102f4c] px-5 py-3 text-sm font-bold text-white"
-                >
-                  <MessageCircle
-                    size={18}
-                  />
-
-                  واتساب
-                </a>
-              )}
-
-              {course.contact_email && (
-                <a
-                  href={`mailto:${course.contact_email}`}
-                  className="inline-flex items-center gap-2 rounded-xl border border-[#b88739] px-5 py-3 text-sm font-bold text-[#a8752e]"
-                >
-                  <Mail
-                    size={18}
-                  />
-
-                  البريد الإلكتروني
-                </a>
-              )}
-            </div>
-          </ContentSection>
-        )}
-
-        {/* التسجيل الأخير */}
-        <section className="mt-8 rounded-3xl bg-[#123552] p-6 text-white sm:p-8">
-          <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-            <div>
-              <p className="text-sm font-bold text-[#e6c791]">
-                أكاديمية المنال
-              </p>
-
-              <h2 className="mt-2 text-2xl font-bold">
-                {course.registration_open
-                  ? "هل ترغبين في الالتحاق بالدورة؟"
-                  : "التسجيل مغلق حاليًا"}
-              </h2>
-
-              <p className="mt-2 text-sm leading-7 text-white/70">
-                {course.registration_open
-                  ? "أكملي التسجيل واختاري الباقة المناسبة ثم تابعي إجراءات السداد."
-                  : "يمكنك متابعة المنصة لمعرفة مواعيد فتح التسجيل القادمة."}
-              </p>
-            </div>
-
-            {course.registration_open && (
-              <Link
-                href={`/courses/${courseId}/register`}
-                className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl bg-[#b88739] px-7 py-3 font-bold text-white"
-              >
-                التسجيل الآن
-              </Link>
-            )}
+            <p className="mt-1 text-xs text-[#8390a0]">
+              للتدريب والتطوير
+            </p>
           </div>
-        </section>
-      </div>
+
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+          >
+            <ArrowRight size={16} />
+            العودة إلى الصفحة الرئيسية
+          </Link>
+        </div>
+      </footer>
     </main>
   );
 }
 
-function QuickInfo({
+function HeroInfo({
   icon,
   label,
   value,
@@ -922,58 +728,18 @@ function QuickInfo({
   value: string;
 }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-[#eee3d3] p-4">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+    <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+      <div className="flex items-center gap-2 text-[#e7c78f]">
         {icon}
-      </span>
 
-      <div>
-        <p className="text-xs text-[#7c8898]">
+        <span className="text-xs font-bold">
           {label}
-        </p>
-
-        <p className="mt-1 text-sm font-bold">
-          {value}
-        </p>
-      </div>
-    </div>
-  );
-}
-
-function DateCard({
-  title,
-  date,
-  time,
-}: {
-  title: string;
-  date: string;
-  time: string;
-}) {
-  return (
-    <div className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm">
-      <div className="flex items-start gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
-          <CalendarDays
-            size={21}
-          />
         </span>
-
-        <div>
-          <p className="text-sm text-[#758397]">
-            {title}
-          </p>
-
-          <p className="mt-1 font-bold">
-            {date}
-          </p>
-
-          {time && (
-            <p className="mt-1 text-sm text-[#a8752e]">
-              {time}
-            </p>
-          )}
-        </div>
       </div>
+
+      <p className="mt-2 text-sm font-bold text-white">
+        {value}
+      </p>
     </div>
   );
 }
@@ -988,11 +754,11 @@ function ContentSection({
   children: React.ReactNode;
 }) {
   return (
-    <section className="mt-6 rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-7">
+    <section className="rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-7">
       <div className="mb-5 flex items-center gap-3">
-        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
           {icon}
-        </span>
+        </div>
 
         <h2 className="text-xl font-bold">
           {title}
@@ -1004,26 +770,33 @@ function ContentSection({
   );
 }
 
-function InfoItem({
-  text,
+function BulletList({
+  items,
 }: {
-  text: string;
+  items: string[];
 }) {
   return (
-    <div className="flex items-start gap-3 rounded-xl bg-[#faf8f4] p-4">
-      <CheckCircle2
-        size={18}
-        className="mt-1 shrink-0 text-[#b88739]"
-      />
+    <div className="space-y-3">
+      {items.map((item, index) => (
+        <div
+          key={`${item}-${index}`}
+          className="flex items-start gap-3 rounded-2xl bg-[#faf8f4] px-4 py-3"
+        >
+          <CheckCircle2
+            size={18}
+            className="mt-1 shrink-0 text-[#b88739]"
+          />
 
-      <p className="text-sm leading-7 text-[#53677b]">
-        {text}
-      </p>
+          <p className="leading-7 text-[#66768a]">
+            {item}
+          </p>
+        </div>
+      ))}
     </div>
   );
 }
 
-function DetailBox({
+function InfoBox({
   title,
   value,
 }: {
@@ -1031,12 +804,12 @@ function DetailBox({
   value: string;
 }) {
   return (
-    <div className="rounded-xl bg-[#faf8f4] p-4">
-      <p className="text-xs text-[#7c8898]">
+    <div className="rounded-2xl bg-[#faf8f4] p-4">
+      <p className="text-xs font-bold text-[#9a7b51]">
         {title}
       </p>
 
-      <p className="mt-2 font-bold leading-7">
+      <p className="mt-2 font-bold">
         {value}
       </p>
     </div>
@@ -1046,27 +819,44 @@ function DetailBox({
 function FeatureCard({
   title,
   description,
-  icon,
 }: {
   title: string;
   description: string;
-  icon: React.ReactNode;
 }) {
   return (
-    <div className="flex gap-4 rounded-2xl border border-[#eee3d3] p-5">
-      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
-        {icon}
+    <div className="rounded-2xl border border-[#eee3d3] bg-[#faf8f4] p-5">
+      <CheckCircle2
+        size={20}
+        className="text-[#b88739]"
+      />
+
+      <h3 className="mt-3 font-bold">
+        {title}
+      </h3>
+
+      <p className="mt-2 text-sm leading-7 text-[#758397]">
+        {description}
+      </p>
+    </div>
+  );
+}
+
+function SideInfo({
+  label,
+  value,
+}: {
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="flex items-start justify-between gap-4">
+      <span className="text-sm text-[#7c8898]">
+        {label}
       </span>
 
-      <div>
-        <h3 className="font-bold">
-          {title}
-        </h3>
-
-        <p className="mt-2 text-sm leading-7 text-[#758397]">
-          {description}
-        </p>
-      </div>
+      <span className="text-left text-sm font-bold">
+        {value}
+      </span>
     </div>
   );
 }
