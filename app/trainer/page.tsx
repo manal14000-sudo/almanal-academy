@@ -12,7 +12,9 @@ import {
   CheckCircle2,
   ChevronLeft,
   ClipboardList,
+  FileSpreadsheet,
   FileText,
+  Gift,
   GraduationCap,
   Home,
   ImageIcon,
@@ -23,6 +25,7 @@ import {
   Plus,
   Settings,
   Target,
+  Trophy,
   Users,
   Video,
   WalletCards,
@@ -166,6 +169,21 @@ const menuItems = [
     icon: BarChart3,
   },
   {
+    label: "النقاط والمكافآت",
+    href: "/trainer/rewards",
+    icon: Gift,
+  },
+  {
+    label: "السحوبات",
+    href: "/trainer/rewards/draws",
+    icon: Trophy,
+  },
+  {
+    label: "سجل الفائزين",
+    href: "/trainer/rewards/winners",
+    icon: FileSpreadsheet,
+  },
+  {
     label: "الشهادات",
     href: "/trainer/certificates",
     icon: GraduationCap,
@@ -232,10 +250,6 @@ export default function TrainerPage() {
 
     updateDates();
 
-    /*
-      يتم التحقق كل دقيقة حتى يتغير التاريخ تلقائيًا
-      إذا بقيت الصفحة مفتوحة عند منتصف الليل.
-    */
     const interval =
       window.setInterval(
         updateDates,
