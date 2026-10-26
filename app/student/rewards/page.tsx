@@ -4,6 +4,9 @@ import Link from "next/link";
 import {
   Award,
   ArrowRight,
+  Bell,
+  BellRing,
+  Check,
   CheckCircle2,
   Gift,
   Loader2,
@@ -39,6 +42,17 @@ type LedgerItem = {
   course_id: string | null;
 };
 
+type RewardNotification = {
+  id: string;
+  draw_id: string;
+  trainee_id: string;
+  title: string;
+  message: string;
+  is_read: boolean;
+  created_at: string;
+  read_at: string | null;
+};
+
 function getAccessToken() {
   if (
     typeof window ===
@@ -67,6 +81,27 @@ function formatDate(
         year: "numeric",
         month: "long",
         day: "numeric",
+      }
+    ).format(
+      new Date(value)
+    );
+  } catch {
+    return value;
+  }
+}
+
+function formatDateTime(
+  value: string
+) {
+  try {
+    return new Intl.DateTimeFormat(
+      "ar-SA-u-ca-gregory-nu-latn",
+      {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
       }
     ).format(
       new Date(value)
@@ -128,10 +163,26 @@ export default function StudentRewardsPage() {
     >([]);
 
   const [
+    notifications,
+    setNotifications,
+  ] =
+    useState<
+      RewardNotification[]
+    >([]);
+
+  const [
     loading,
     setLoading,
   ] =
     useState(true);
+
+  const [
+    markingId,
+    setMarkingId,
+  ] =
+    useState<string | null>(
+      null
+    );
 
   const [
     error,
@@ -184,6 +235,7 @@ export default function StudentRewardsPage() {
       const [
         summaryResponse,
         ledgerResponse,
+        notificationsResponse,
       ] =
         await Promise.all([
           fetch(
@@ -211,6 +263,15 @@ export default function StudentRewardsPage() {
 
           fetch(
             `${supabaseUrl}/rest/v1/trainee_points_ledger?select=id,points,transaction_type,note,created_at,course_id&order=created_at.desc&limit=50`,
+            {
+              headers,
+              cache:
+                "no-store",
+            }
+          ),
+
+          fetch(
+            `${supabaseUrl}/rest/v1/reward_winner_notifications?select=id,draw_id,trainee_id,title,message,is_read,created_at,read_at&order=created_at.desc`,
             {
               headers,
               cache:
@@ -261,6 +322,18 @@ export default function StudentRewardsPage() {
           []
         );
       }
+
+      if (
+        notificationsResponse.ok
+      ) {
+        setNotifications(
+          await notificationsResponse.json()
+        );
+      } else {
+        setNotifications(
+          []
+        );
+      }
     } catch (err) {
       setError(
         err instanceof Error
@@ -271,6 +344,106 @@ export default function StudentRewardsPage() {
       setLoading(false);
     }
   }
+
+  async function markNotificationRead(
+    notificationId: string
+  ) {
+    const supabaseUrl =
+      process.env
+        .NEXT_PUBLIC_SUPABASE_URL;
+
+    const supabaseKey =
+      process.env
+        .NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+    const accessToken =
+      getAccessToken();
+
+    if (
+      !supabaseUrl ||
+      !supabaseKey ||
+      !accessToken
+    ) {
+      return;
+    }
+
+    setMarkingId(
+      notificationId
+    );
+
+    try {
+      const response =
+        await fetch(
+          `${supabaseUrl}/rest/v1/rpc/mark_reward_notification_read`,
+          {
+            method:
+              "POST",
+
+            headers: {
+              apikey:
+                supabaseKey,
+
+              Authorization:
+                `Bearer ${accessToken}`,
+
+              "Content-Type":
+                "application/json",
+            },
+
+            body:
+              JSON.stringify({
+                p_notification_id:
+                  notificationId,
+              }),
+          }
+        );
+
+      if (
+        response.ok
+      ) {
+        setNotifications(
+          (
+            current
+          ) =>
+            current.map(
+              (
+                item
+              ) =>
+                item.id ===
+                notificationId
+                  ? {
+                      ...item,
+
+                      is_read:
+                        true,
+
+                      read_at:
+                        new Date().toISOString(),
+                    }
+                  : item
+            )
+        );
+      }
+    } finally {
+      setMarkingId(
+        null
+      );
+    }
+  }
+
+  const unreadCount =
+    useMemo(
+      () =>
+        notifications.filter(
+          (
+            item
+          ) =>
+            !item.is_read
+        ).length,
+      [
+        notifications,
+      ]
+    );
 
   const starProgress =
     useMemo(() => {
@@ -407,18 +580,152 @@ export default function StudentRewardsPage() {
             العودة إلى لوحة المتدرب
           </Link>
 
-          <p className="text-sm font-bold text-[#b88739]">
-            برنامج الولاء
-          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="text-sm font-bold text-[#b88739]">
+              برنامج الولاء
+            </p>
+
+            {unreadCount >
+              0 && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-3 py-1 text-xs font-bold text-red-700">
+                <BellRing
+                  size={14}
+                />
+
+                {
+                  unreadCount
+                }{" "}
+                إشعار جديد
+              </span>
+            )}
+          </div>
 
           <h1 className="mt-2 text-3xl font-bold sm:text-4xl">
             نقاطي ومكافآتي
           </h1>
 
           <p className="mt-3 max-w-3xl text-sm leading-7 text-[#758397]">
-            اجمع نقاطك من البرامج التدريبية، وراقب تقدمك في النجوم والمكافآت.
+            اجمع نقاطك من البرامج التدريبية، وراقب تقدمك في النجوم والمكافآت ونتائج السحوبات.
           </p>
         </div>
+
+        {/* Winner notifications */}
+        {notifications.length >
+          0 && (
+          <section className="mb-7">
+            <div className="mb-4 flex items-center gap-2">
+              <Bell
+                size={21}
+                className="text-[#b88739]"
+              />
+
+              <h2 className="text-xl font-bold">
+                إشعارات المكافآت
+              </h2>
+            </div>
+
+            <div className="space-y-4">
+              {notifications.map(
+                (
+                  notification
+                ) => (
+                  <article
+                    key={
+                      notification.id
+                    }
+                    className={`rounded-3xl border p-5 shadow-sm sm:p-6 ${
+                      notification.is_read
+                        ? "border-[#eee3d3] bg-white"
+                        : "border-[#e2bd69] bg-[#fff9e9]"
+                    }`}
+                  >
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                      <div className="flex items-start gap-4">
+                        <div
+                          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${
+                            notification.is_read
+                              ? "bg-[#f4f1ec] text-[#8c7a60]"
+                              : "bg-[#f6e1a9] text-[#936b1f]"
+                          }`}
+                        >
+                          <Trophy
+                            size={25}
+                          />
+                        </div>
+
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="text-lg font-bold">
+                              {
+                                notification.title
+                              }
+                            </h3>
+
+                            {!notification.is_read && (
+                              <span className="rounded-full bg-red-500 px-2.5 py-1 text-[11px] font-bold text-white">
+                                جديد
+                              </span>
+                            )}
+                          </div>
+
+                          <p className="mt-2 text-sm leading-7 text-[#5f6f82]">
+                            {
+                              notification.message
+                            }
+                          </p>
+
+                          <p className="mt-2 text-xs text-[#9aa3af]">
+                            {formatDateTime(
+                              notification.created_at
+                            )}
+                          </p>
+                        </div>
+                      </div>
+
+                      {!notification.is_read ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            markNotificationRead(
+                              notification.id
+                            )
+                          }
+                          disabled={
+                            markingId ===
+                            notification.id
+                          }
+                          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
+                        >
+                          {markingId ===
+                          notification.id ? (
+                            <Loader2
+                              size={16}
+                              className="animate-spin"
+                            />
+                          ) : (
+                            <Check
+                              size={16}
+                            />
+                          )}
+
+                          تم الاطلاع
+                        </button>
+                      ) : (
+                        <span className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-green-50 px-4 py-3 text-xs font-bold text-green-700">
+                          <CheckCircle2
+                            size={16}
+                          />
+
+                          تمت القراءة
+                        </span>
+                      )}
+                    </div>
+                  </article>
+                )
+              )}
+            </div>
+          </section>
+        )}
 
         {/* Hero */}
         <section className="mb-6 overflow-hidden rounded-3xl bg-[#102f4c] p-6 text-white shadow-sm sm:p-8">
@@ -438,7 +745,10 @@ export default function StudentRewardsPage() {
                   </p>
 
                   <p className="mt-1 text-4xl font-bold">
-                    {summary.total_points}
+                    {
+                      summary.total_points
+                    }
+
                     <span className="mr-2 text-lg font-normal text-white/70">
                       نقطة
                     </span>
