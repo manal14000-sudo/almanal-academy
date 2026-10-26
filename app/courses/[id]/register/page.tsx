@@ -1,13 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import {
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+
 import {
   ArrowRight,
   Banknote,
   Check,
   CheckCircle2,
+  Clock3,
   Copy,
   CreditCard,
   FileText,
@@ -20,7 +25,12 @@ import {
   ShieldCheck,
   Upload,
   WalletCards,
+  XCircle,
 } from "lucide-react";
+
+import {
+  useParams,
+} from "next/navigation";
 
 type Course = {
   id: string;
@@ -65,79 +75,320 @@ type BankAccount = {
   qr_code_url: string | null;
 };
 
+type Registration = {
+  id: string;
+  course_id: string;
+  trainee_id: string;
+  package_id: string | null;
+
+  status:
+    | "pending_payment"
+    | "payment_uploaded"
+    | "under_review"
+    | "approved"
+    | "rejected"
+    | "cancelled"
+    | string;
+
+  payment_status:
+    | "unpaid"
+    | "receipt_uploaded"
+    | "paid"
+    | "rejected"
+    | "refunded"
+    | string
+    | null;
+
+  amount_due: number | null;
+  created_at: string | null;
+};
+
 function getAccessToken() {
-  if (typeof window === "undefined") return null;
+  if (
+    typeof window ===
+    "undefined"
+  ) {
+    return null;
+  }
 
   return (
-    localStorage.getItem("academy_access_token") ||
-    sessionStorage.getItem("academy_access_token")
+    localStorage.getItem(
+      "academy_access_token"
+    ) ||
+    sessionStorage.getItem(
+      "academy_access_token"
+    )
   );
 }
 
-function storagePathEncode(path: string) {
+function storagePathEncode(
+  path: string
+) {
   return path
     .split("/")
-    .map((part) => encodeURIComponent(part))
+    .map(
+      (part) =>
+        encodeURIComponent(
+          part
+        )
+    )
     .join("/");
 }
 
+function registrationStatusInfo(
+  registration: Registration
+) {
+  if (
+    registration.status ===
+      "approved" ||
+    registration.payment_status ===
+      "paid"
+  ) {
+    return {
+      title:
+        "تم اعتماد التسجيل",
+      description:
+        "تم اعتماد تسجيلك وسدادك بنجاح، وأصبح محتوى البرنامج متاحًا لك.",
+      type: "approved" as const,
+    };
+  }
+
+  if (
+    registration.status ===
+      "under_review" ||
+    registration.status ===
+      "payment_uploaded" ||
+    registration.payment_status ===
+      "receipt_uploaded"
+  ) {
+    return {
+      title:
+        "بانتظار مراجعة السداد",
+      description:
+        "تم استلام طلب التسجيل وإيصال السداد، وهو الآن بانتظار مراجعة الإدارة.",
+      type: "review" as const,
+    };
+  }
+
+  if (
+    registration.status ===
+      "pending_payment" ||
+    registration.payment_status ===
+      "unpaid"
+  ) {
+    return {
+      title:
+        "بانتظار السداد",
+      description:
+        "لديك تسجيل سابق في هذا البرنامج، ويمكنك إكمال السداد ورفع الإيصال.",
+      type: "pending" as const,
+    };
+  }
+
+  if (
+    registration.status ===
+      "rejected" ||
+    registration.payment_status ===
+      "rejected"
+  ) {
+    return {
+      title:
+        "تم رفض السداد السابق",
+      description:
+        "يمكنك مراجعة بيانات السداد ورفع إيصال جديد لإعادة إرسال الطلب.",
+      type: "rejected" as const,
+    };
+  }
+
+  if (
+    registration.status ===
+    "cancelled"
+  ) {
+    return {
+      title:
+        "تم إلغاء التسجيل السابق",
+      description:
+        "يمكنك التسجيل في البرنامج مرة أخرى إذا رغبت.",
+      type: "rejected" as const,
+    };
+  }
+
+  return {
+    title:
+      "حالة التسجيل",
+    description:
+      "يوجد لديك تسجيل سابق في هذا البرنامج.",
+    type: "review" as const,
+  };
+}
+
 export default function CourseRegistrationPage() {
-  const params = useParams();
-  const router = useRouter();
+  const params =
+    useParams();
 
-  const rawId = Array.isArray(params?.id)
-    ? params.id[0]
-    : params?.id;
+  const rawId =
+    Array.isArray(
+      params?.id
+    )
+      ? params.id[0]
+      : params?.id;
 
-  const courseId = String(rawId || "");
+  const courseId =
+    String(
+      rawId || ""
+    );
 
-  const [course, setCourse] =
-    useState<Course | null>(null);
+  const [
+    course,
+    setCourse,
+  ] =
+    useState<Course | null>(
+      null
+    );
 
-  const [packages, setPackages] =
-    useState<CoursePackage[]>([]);
+  const [
+    packages,
+    setPackages,
+  ] =
+    useState<
+      CoursePackage[]
+    >([]);
 
-  const [selectedPackageId, setSelectedPackageId] =
+  const [
+    selectedPackageId,
+    setSelectedPackageId,
+  ] =
     useState("");
 
-  const [settings, setSettings] =
-    useState<AcademySettings | null>(null);
+  const [
+    settings,
+    setSettings,
+  ] =
+    useState<AcademySettings | null>(
+      null
+    );
 
-  const [bankAccount, setBankAccount] =
-    useState<BankAccount | null>(null);
+  const [
+    bankAccount,
+    setBankAccount,
+  ] =
+    useState<BankAccount | null>(
+      null
+    );
 
-  const [receiptFile, setReceiptFile] =
-    useState<File | null>(null);
+  const [
+    existingRegistration,
+    setExistingRegistration,
+  ] =
+    useState<Registration | null>(
+      null
+    );
 
-  const [paymentDate, setPaymentDate] =
+  const [
+    receiptFile,
+    setReceiptFile,
+  ] =
+    useState<File | null>(
+      null
+    );
+
+  const [
+    paymentDate,
+    setPaymentDate,
+  ] =
     useState("");
 
-  const [loading, setLoading] =
+  const [
+    loading,
+    setLoading,
+  ] =
     useState(true);
 
-  const [submitting, setSubmitting] =
+  const [
+    submitting,
+    setSubmitting,
+  ] =
     useState(false);
 
-  const [error, setError] =
+  const [
+    error,
+    setError,
+  ] =
     useState("");
 
-  const [success, setSuccess] =
+  const [
+    success,
+    setSuccess,
+  ] =
     useState("");
 
-  const [copied, setCopied] =
+  const [
+    copied,
+    setCopied,
+  ] =
     useState(false);
 
-  const selectedPackage = useMemo(() => {
-    return (
-      packages.find(
-        (item) =>
-          item.id === selectedPackageId
-      ) || null
-    );
-  }, [packages, selectedPackageId]);
+  const selectedPackage =
+    useMemo(() => {
+      return (
+        packages.find(
+          (item) =>
+            item.id ===
+            selectedPackageId
+        ) || null
+      );
+    }, [
+      packages,
+      selectedPackageId,
+    ]);
+
+  const registrationInfo =
+    useMemo(() => {
+      if (
+        !existingRegistration
+      ) {
+        return null;
+      }
+
+      return registrationStatusInfo(
+        existingRegistration
+      );
+    }, [
+      existingRegistration,
+    ]);
+
+  /*
+    الحالات التي لا نسمح فيها
+    بإرسال إيصال جديد.
+  */
+  const registrationLocked =
+    useMemo(() => {
+      if (
+        !existingRegistration
+      ) {
+        return false;
+      }
+
+      return (
+        existingRegistration.status ===
+          "payment_uploaded" ||
+        existingRegistration.status ===
+          "under_review" ||
+        existingRegistration.status ===
+          "approved" ||
+        existingRegistration.payment_status ===
+          "receipt_uploaded" ||
+        existingRegistration.payment_status ===
+          "paid"
+      );
+    }, [
+      existingRegistration,
+    ]);
 
   useEffect(() => {
-    if (!courseId) return;
+    if (!courseId) {
+      return;
+    }
 
     loadPage();
   }, [courseId]);
@@ -147,39 +398,96 @@ export default function CourseRegistrationPage() {
     setError("");
 
     const supabaseUrl =
-      process.env.NEXT_PUBLIC_SUPABASE_URL;
+      process.env
+        .NEXT_PUBLIC_SUPABASE_URL;
 
     const supabaseKey =
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+      process.env
+        .NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
     const accessToken =
       getAccessToken();
 
-    if (!supabaseUrl || !supabaseKey) {
+    if (
+      !supabaseUrl ||
+      !supabaseKey
+    ) {
       setError(
         "إعدادات Supabase غير مكتملة."
       );
 
       setLoading(false);
+
       return;
     }
 
     if (!accessToken) {
-      setError(
-        "يجب تسجيل الدخول أولًا قبل التسجيل في الدورة."
+      const next =
+        `/courses/${courseId}/register`;
+
+      localStorage.setItem(
+        "academy_return_to",
+        next
       );
 
-      setLoading(false);
+      window.location.href =
+        `/login?next=${encodeURIComponent(
+          next
+        )}`;
+
       return;
     }
 
     try {
       const headers = {
-        apikey: supabaseKey,
+        apikey:
+          supabaseKey,
+
         Authorization:
           `Bearer ${accessToken}`,
       };
 
+      /*
+        1 ـ التحقق من المستخدم الحالي
+      */
+      const userResponse =
+        await fetch(
+          `${supabaseUrl}/auth/v1/user`,
+          {
+            headers,
+            cache:
+              "no-store",
+          }
+        );
+
+      if (
+        !userResponse.ok
+      ) {
+        localStorage.setItem(
+          "academy_return_to",
+          `/courses/${courseId}/register`
+        );
+
+        window.location.href =
+          `/login?next=${encodeURIComponent(
+            `/courses/${courseId}/register`
+          )}`;
+
+        return;
+      }
+
+      const user =
+        await userResponse.json();
+
+      if (!user?.id) {
+        throw new Error(
+          "تعذر التعرف على حساب المستخدم."
+        );
+      }
+
+      /*
+        2 ـ تحميل بيانات الدورة
+      */
       const courseResponse =
         await fetch(
           `${supabaseUrl}/rest/v1/courses?id=eq.${encodeURIComponent(
@@ -187,20 +495,26 @@ export default function CourseRegistrationPage() {
           )}&status=eq.published&is_visible=eq.true&select=id,title,short_description,training_type,registration_open,certificate_enabled,contact_whatsapp,contact_email`,
           {
             headers,
-            cache: "no-store",
+            cache:
+              "no-store",
           }
         );
 
-      if (!courseResponse.ok) {
+      if (
+        !courseResponse.ok
+      ) {
         throw new Error(
           "تعذر تحميل بيانات الدورة."
         );
       }
 
-      const courseData: Course[] =
+      const courseData:
+        Course[] =
         await courseResponse.json();
 
-      if (!courseData.length) {
+      if (
+        !courseData.length
+      ) {
         throw new Error(
           "الدورة غير موجودة أو غير متاحة للتسجيل."
         );
@@ -217,8 +531,13 @@ export default function CourseRegistrationPage() {
         );
       }
 
-      setCourse(currentCourse);
+      setCourse(
+        currentCourse
+      );
 
+      /*
+        3 ـ تحميل الباقات
+      */
       const packagesResponse =
         await fetch(
           `${supabaseUrl}/rest/v1/course_packages?course_id=eq.${encodeURIComponent(
@@ -226,41 +545,120 @@ export default function CourseRegistrationPage() {
           )}&is_active=eq.true&select=*&order=sort_order.asc`,
           {
             headers,
-            cache: "no-store",
+            cache:
+              "no-store",
           }
         );
 
-      if (!packagesResponse.ok) {
+      if (
+        !packagesResponse.ok
+      ) {
         throw new Error(
           "تعذر تحميل باقات الدورة."
         );
       }
 
-      const packagesData: CoursePackage[] =
+      const packagesData:
+        CoursePackage[] =
         await packagesResponse.json();
 
-      setPackages(packagesData);
+      setPackages(
+        packagesData
+      );
 
-      if (packagesData.length > 0) {
+      if (
+        packagesData.length >
+        0
+      ) {
         setSelectedPackageId(
           packagesData[0].id
         );
       }
 
+      /*
+        4 ـ البحث عن آخر تسجيل
+        للمتدرب في نفس الدورة
+      */
+      const registrationResponse =
+        await fetch(
+          `${supabaseUrl}/rest/v1/course_registrations?course_id=eq.${encodeURIComponent(
+            courseId
+          )}&trainee_id=eq.${encodeURIComponent(
+            user.id
+          )}&select=*&order=created_at.desc&limit=1`,
+          {
+            headers,
+            cache:
+              "no-store",
+          }
+        );
+
+      if (
+        registrationResponse.ok
+      ) {
+        const registrations:
+          Registration[] =
+          await registrationResponse.json();
+
+        if (
+          registrations.length >
+          0
+        ) {
+          const registration =
+            registrations[0];
+
+          setExistingRegistration(
+            registration
+          );
+
+          /*
+            إذا كان التسجيل مرتبطًا
+            بباقة موجودة نختارها
+            تلقائيًا.
+          */
+          if (
+            registration.package_id &&
+            packagesData.some(
+              (item) =>
+                item.id ===
+                registration.package_id
+            )
+          ) {
+            setSelectedPackageId(
+              registration.package_id
+            );
+          }
+        } else {
+          setExistingRegistration(
+            null
+          );
+        }
+      }
+
+      /*
+        5 ـ إعدادات الأكاديمية
+      */
       const settingsResponse =
         await fetch(
           `${supabaseUrl}/rest/v1/academy_settings?select=academy_name,whatsapp_number,contact_email,bank_account_id,payment_instructions&limit=1`,
           {
             headers,
-            cache: "no-store",
+            cache:
+              "no-store",
           }
         );
 
-      if (settingsResponse.ok) {
-        const settingsData: AcademySettings[] =
+      if (
+        settingsResponse.ok
+      ) {
+        const settingsData:
+          AcademySettings[] =
           await settingsResponse.json();
 
-        if (settingsData.length > 0) {
+        if (
+          settingsData.length >
+          0
+        ) {
           const currentSettings =
             settingsData[0];
 
@@ -269,7 +667,8 @@ export default function CourseRegistrationPage() {
           );
 
           if (
-            currentSettings.bank_account_id
+            currentSettings
+              .bank_account_id
           ) {
             const bankResponse =
               await fetch(
@@ -278,16 +677,21 @@ export default function CourseRegistrationPage() {
                 )}&is_active=eq.true&select=id,account_name,bank_name,beneficiary_name,iban,account_number,qr_code_url&limit=1`,
                 {
                   headers,
-                  cache: "no-store",
+                  cache:
+                    "no-store",
                 }
               );
 
-            if (bankResponse.ok) {
-              const bankData: BankAccount[] =
+            if (
+              bankResponse.ok
+            ) {
+              const bankData:
+                BankAccount[] =
                 await bankResponse.json();
 
               if (
-                bankData.length > 0
+                bankData.length >
+                0
               ) {
                 setBankAccount(
                   bankData[0]
@@ -309,7 +713,11 @@ export default function CourseRegistrationPage() {
   }
 
   async function copyIban() {
-    if (!bankAccount?.iban) return;
+    if (
+      !bankAccount?.iban
+    ) {
+      return;
+    }
 
     try {
       await navigator.clipboard.writeText(
@@ -318,9 +726,12 @@ export default function CourseRegistrationPage() {
 
       setCopied(true);
 
-      window.setTimeout(() => {
-        setCopied(false);
-      }, 1800);
+      window.setTimeout(
+        () => {
+          setCopied(false);
+        },
+        1800
+      );
     } catch {
       setError(
         "تعذر نسخ الآيبان. يمكنك نسخه يدويًا."
@@ -329,12 +740,16 @@ export default function CourseRegistrationPage() {
   }
 
   function handleReceiptFile(
-    event: React.ChangeEvent<HTMLInputElement>
+    event:
+      React.ChangeEvent<HTMLInputElement>
   ) {
     const file =
-      event.target.files?.[0];
+      event.target
+        .files?.[0];
 
-    if (!file) return;
+    if (!file) {
+      return;
+    }
 
     const allowedTypes = [
       "image/jpeg",
@@ -351,23 +766,34 @@ export default function CourseRegistrationPage() {
         "الإيصال يجب أن يكون JPG أو PNG أو PDF."
       );
 
-      setReceiptFile(null);
+      setReceiptFile(
+        null
+      );
+
       return;
     }
 
     if (
       file.size >
-      10 * 1024 * 1024
+      10 *
+        1024 *
+        1024
     ) {
       setError(
         "حجم الإيصال يجب ألا يتجاوز 10 MB."
       );
 
-      setReceiptFile(null);
+      setReceiptFile(
+        null
+      );
+
       return;
     }
 
-    setReceiptFile(file);
+    setReceiptFile(
+      file
+    );
+
     setError("");
   }
 
@@ -375,7 +801,23 @@ export default function CourseRegistrationPage() {
     setError("");
     setSuccess("");
 
-    if (!selectedPackage) {
+    /*
+      حماية إضافية من
+      الإرسال المكرر.
+    */
+    if (
+      registrationLocked
+    ) {
+      setError(
+        "لديك طلب تسجيل قائم بالفعل في هذه الدورة."
+      );
+
+      return;
+    }
+
+    if (
+      !selectedPackage
+    ) {
       setError(
         "يرجى اختيار الباقة."
       );
@@ -383,7 +825,26 @@ export default function CourseRegistrationPage() {
       return;
     }
 
-    if (!receiptFile) {
+    /*
+      التسجيل المجاني سنربطه
+      في الخطوة التالية بمسار
+      مستقل دون إيصال.
+    */
+    if (
+      Number(
+        selectedPackage.price
+      ) === 0
+    ) {
+      setError(
+        "هذه الباقة مجانية ولا تحتاج إلى إيصال. سيتم تفعيل التسجيل المجاني في الخطوة التالية."
+      );
+
+      return;
+    }
+
+    if (
+      !receiptFile
+    ) {
       setError(
         "يرجى رفع إيصال السداد."
       );
@@ -391,11 +852,23 @@ export default function CourseRegistrationPage() {
       return;
     }
 
+    if (
+      !bankAccount
+    ) {
+      setError(
+        "بيانات الحساب البنكي غير متاحة حاليًا."
+      );
+
+      return;
+    }
+
     const supabaseUrl =
-      process.env.NEXT_PUBLIC_SUPABASE_URL;
+      process.env
+        .NEXT_PUBLIC_SUPABASE_URL;
 
     const supabaseKey =
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+      process.env
+        .NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
     const accessToken =
       getAccessToken();
@@ -414,9 +887,13 @@ export default function CourseRegistrationPage() {
 
     setSubmitting(true);
 
-    let uploadedPath = "";
+    let uploadedPath =
+      "";
 
     try {
+      /*
+        التحقق من الحساب
+      */
       const userResponse =
         await fetch(
           `${supabaseUrl}/auth/v1/user`,
@@ -431,7 +908,9 @@ export default function CourseRegistrationPage() {
           }
         );
 
-      if (!userResponse.ok) {
+      if (
+        !userResponse.ok
+      ) {
         throw new Error(
           "تعذر التحقق من الحساب."
         );
@@ -440,24 +919,101 @@ export default function CourseRegistrationPage() {
       const user =
         await userResponse.json();
 
+      if (!user?.id) {
+        throw new Error(
+          "تعذر التعرف على المستخدم."
+        );
+      }
+
+      /*
+        نتحقق مرة أخرى مباشرة
+        قبل الإرسال حتى لا يحدث
+        تسجيل مزدوج من تبويبين.
+      */
+      const checkResponse =
+        await fetch(
+          `${supabaseUrl}/rest/v1/course_registrations?course_id=eq.${encodeURIComponent(
+            courseId
+          )}&trainee_id=eq.${encodeURIComponent(
+            user.id
+          )}&select=*&order=created_at.desc&limit=1`,
+          {
+            headers: {
+              apikey:
+                supabaseKey,
+
+              Authorization:
+                `Bearer ${accessToken}`,
+            },
+
+            cache:
+              "no-store",
+          }
+        );
+
+      if (
+        checkResponse.ok
+      ) {
+        const checkData:
+          Registration[] =
+          await checkResponse.json();
+
+        const latest =
+          checkData[0];
+
+        if (
+          latest &&
+          (
+            latest.status ===
+              "payment_uploaded" ||
+            latest.status ===
+              "under_review" ||
+            latest.status ===
+              "approved" ||
+            latest.payment_status ===
+              "receipt_uploaded" ||
+            latest.payment_status ===
+              "paid"
+          )
+        ) {
+          setExistingRegistration(
+            latest
+          );
+
+          throw new Error(
+            "لديك طلب تسجيل قائم بالفعل لهذه الدورة."
+          );
+        }
+      }
+
       const extension =
         receiptFile.name
           .split(".")
-          .pop() || "file";
+          .pop() ||
+        "file";
 
+      /*
+        اسم التخزين ASCII
+        بينما نرسل الاسم العربي
+        الأصلي إلى قاعدة البيانات.
+      */
       const safeFileName =
         `receipt-${Date.now()}.${extension}`;
 
       uploadedPath =
         `${user.id}/${courseId}/${safeFileName}`;
 
+      /*
+        رفع الإيصال
+      */
       const storageResponse =
         await fetch(
           `${supabaseUrl}/storage/v1/object/payment-receipts/${storagePathEncode(
             uploadedPath
           )}`,
           {
-            method: "POST",
+            method:
+              "POST",
 
             headers: {
               apikey:
@@ -478,11 +1034,16 @@ export default function CourseRegistrationPage() {
           }
         );
 
-      if (!storageResponse.ok) {
+      if (
+        !storageResponse.ok
+      ) {
         const result =
           await storageResponse
             .json()
-            .catch(() => null);
+            .catch(
+              () =>
+                null
+            );
 
         throw new Error(
           result?.message ||
@@ -490,11 +1051,16 @@ export default function CourseRegistrationPage() {
         );
       }
 
+      /*
+        إرسال التسجيل والسداد
+        من خلال RPC الموجودة.
+      */
       const rpcResponse =
         await fetch(
           `${supabaseUrl}/rest/v1/rpc/submit_course_payment`,
           {
-            method: "POST",
+            method:
+              "POST",
 
             headers: {
               apikey:
@@ -528,19 +1094,30 @@ export default function CourseRegistrationPage() {
           }
         );
 
-      if (!rpcResponse.ok) {
+      if (
+        !rpcResponse.ok
+      ) {
         const result =
           await rpcResponse
             .json()
-            .catch(() => null);
+            .catch(
+              () =>
+                null
+            );
 
+        /*
+          إذا فشلت قاعدة البيانات
+          نحذف الملف المرفوع حتى
+          لا يبقى إيصال يتيم.
+        */
         try {
           await fetch(
             `${supabaseUrl}/storage/v1/object/payment-receipts/${storagePathEncode(
               uploadedPath
             )}`,
             {
-              method: "DELETE",
+              method:
+                "DELETE",
 
               headers: {
                 apikey:
@@ -563,13 +1140,22 @@ export default function CourseRegistrationPage() {
         "تم رفع الإيصال وإرسال طلب التسجيل بنجاح. طلبك الآن بانتظار مراجعة واعتماد السداد."
       );
 
-      setReceiptFile(null);
+      setReceiptFile(
+        null
+      );
 
-      window.setTimeout(() => {
-        router.push(
-          `/courses/${courseId}/content`
-        );
-      }, 2500);
+      /*
+        نعيد قراءة الصفحة بدلاً
+        من إرسال المتدرب للمحتوى
+        مباشرة، حتى يرى حالة
+        «بانتظار المراجعة».
+      */
+      window.setTimeout(
+        async () => {
+          await loadPage();
+        },
+        800
+      );
     } catch (err) {
       setError(
         err instanceof Error
@@ -577,18 +1163,24 @@ export default function CourseRegistrationPage() {
           : "حدث خطأ أثناء إرسال الطلب."
       );
     } finally {
-      setSubmitting(false);
+      setSubmitting(
+        false
+      );
     }
   }
 
   const whatsappNumber =
-    course?.contact_whatsapp ||
-    settings?.whatsapp_number ||
+    course
+      ?.contact_whatsapp ||
+    settings
+      ?.whatsapp_number ||
     "";
 
   const contactEmail =
-    course?.contact_email ||
-    settings?.contact_email ||
+    course
+      ?.contact_email ||
+    settings
+      ?.contact_email ||
     "";
 
   const whatsappUrl =
@@ -654,15 +1246,6 @@ export default function CourseRegistrationPage() {
             {error ||
               "الدورة غير متاحة للتسجيل حاليًا."}
           </p>
-
-          {!getAccessToken() && (
-            <Link
-              href="/login"
-              className="mt-6 inline-flex rounded-xl bg-[#102f4c] px-5 py-3 font-bold text-white"
-            >
-              تسجيل الدخول
-            </Link>
-          )}
         </div>
       </main>
     );
@@ -720,6 +1303,18 @@ export default function CourseRegistrationPage() {
           </div>
         )}
 
+        {/* حالة التسجيل الحالية */}
+        {registrationInfo && (
+          <RegistrationStatusCard
+            info={
+              registrationInfo
+            }
+            courseId={
+              courseId
+            }
+          />
+        )}
+
         <div className="grid gap-6 xl:grid-cols-[1fr_390px]">
           <section className="space-y-6">
             <Card
@@ -729,18 +1324,24 @@ export default function CourseRegistrationPage() {
                 />
               }
               title="اختيار الباقة"
-              subtitle="اختاري الباقة المناسبة لك"
+              subtitle={
+                registrationLocked
+                  ? "الباقة المرتبطة بطلب التسجيل الحالي"
+                  : "اختر الباقة المناسبة لك"
+              }
             >
               {packages.length ===
               0 ? (
                 <div className="rounded-xl bg-[#fff4df] p-4 text-sm font-bold text-[#ad772c]">
-                  لم تتم إضافة باقات
-                  لهذه الدورة بعد.
+                  لم تتم إضافة باقات لهذه
+                  الدورة بعد.
                 </div>
               ) : (
                 <div className="grid gap-4 md:grid-cols-2">
                   {packages.map(
-                    (item) => {
+                    (
+                      item
+                    ) => {
                       const selected =
                         selectedPackageId ===
                         item.id;
@@ -751,6 +1352,9 @@ export default function CourseRegistrationPage() {
                             item.id
                           }
                           type="button"
+                          disabled={
+                            registrationLocked
+                          }
                           onClick={() =>
                             setSelectedPackageId(
                               item.id
@@ -760,6 +1364,10 @@ export default function CourseRegistrationPage() {
                             selected
                               ? "border-[#b88739] bg-[#fffaf2] shadow-sm"
                               : "border-[#eee3d3] bg-white hover:border-[#c9aa78]"
+                          } ${
+                            registrationLocked
+                              ? "cursor-not-allowed opacity-80"
+                              : ""
                           }`}
                         >
                           <div className="flex items-start justify-between gap-3">
@@ -788,9 +1396,7 @@ export default function CourseRegistrationPage() {
                             >
                               {selected && (
                                 <Check
-                                  size={
-                                    14
-                                  }
+                                  size={14}
                                 />
                               )}
                             </span>
@@ -833,260 +1439,265 @@ export default function CourseRegistrationPage() {
               )}
             </Card>
 
-            <Card
-              icon={
-                <Banknote
-                  size={21}
-                />
-              }
-              title="بيانات التحويل البنكي"
-              subtitle="حوّلي قيمة الباقة ثم ارفعي الإيصال"
-            >
-              {bankAccount ? (
-                <div className="space-y-4">
-                  <div className="grid gap-4 md:grid-cols-2">
-                    <Info
-                      label="البنك"
-                      value={
-                        bankAccount.bank_name
-                      }
+            {!registrationLocked && (
+              <>
+                <Card
+                  icon={
+                    <Banknote
+                      size={21}
                     />
-
-                    <Info
-                      label="اسم المستفيد"
-                      value={
-                        bankAccount.beneficiary_name
-                      }
-                    />
-                  </div>
-
-                  <div className="rounded-2xl border border-[#eadfce] bg-[#fffaf2] p-5">
-                    <p className="text-xs text-[#7c8898]">
-                      رقم الآيبان
-                    </p>
-
-                    <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                      <p
-                        dir="ltr"
-                        className="break-all text-lg font-bold"
-                      >
-                        {
-                          bankAccount.iban
-                        }
-                      </p>
-
-                      <button
-                        type="button"
-                        onClick={
-                          copyIban
-                        }
-                        className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#b88739] px-4 py-2.5 text-sm font-bold text-[#9d6d2a]"
-                      >
-                        {copied ? (
-                          <>
-                            <Check
-                              size={
-                                16
-                              }
-                            />
-                            تم النسخ
-                          </>
-                        ) : (
-                          <>
-                            <Copy
-                              size={
-                                16
-                              }
-                            />
-                            نسخ الآيبان
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  </div>
-
-                  {bankAccount.account_number && (
-                    <Info
-                      label="رقم الحساب"
-                      value={
-                        bankAccount.account_number
-                      }
-                    />
-                  )}
-
-                  {bankAccount.qr_code_url && (
-                    <div className="rounded-2xl bg-[#faf8f4] p-5 text-center">
-                      <p className="mb-4 text-sm font-bold">
-                        باركود التحويل
-                      </p>
-
-                      <img
-                        src={
-                          bankAccount.qr_code_url
-                        }
-                        alt="باركود التحويل"
-                        className="mx-auto max-h-56 rounded-xl object-contain"
-                      />
-                    </div>
-                  )}
-
-                  {settings?.payment_instructions && (
-                    <div className="rounded-xl bg-[#faf8f4] p-4 text-sm leading-7 text-[#657487]">
-                      {
-                        settings.payment_instructions
-                      }
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="rounded-xl bg-[#fff4df] p-4 text-sm font-bold leading-7 text-[#ad772c]">
-                  بيانات الحساب البنكي
-                  غير متاحة حاليًا.
-                </div>
-              )}
-            </Card>
-
-            <Card
-              icon={
-                <ReceiptText
-                  size={21}
-                />
-              }
-              title="رفع إيصال السداد"
-              subtitle="بعد التحويل ارفعي صورة الإيصال أو PDF"
-            >
-              <div className="grid gap-5 md:grid-cols-2">
-                <div>
-                  <label className="mb-2 block text-sm font-bold">
-                    إيصال السداد *
-                  </label>
-
-                  <label className="flex min-h-44 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#ddccb5] bg-[#fcfaf6] p-5 text-center">
-                    <Upload
-                      size={32}
-                      className="text-[#b88739]"
-                    />
-
-                    <p className="mt-3 font-bold">
-                      اختيار الإيصال
-                    </p>
-
-                    <p className="mt-1 text-xs text-[#8a96a5]">
-                      JPG أو PNG أو PDF
-                      — بحد أقصى 10 MB
-                    </p>
-
-                    {receiptFile && (
-                      <div className="mt-4 flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-xs font-bold">
-                        <FileText
-                          size={15}
+                  }
+                  title="بيانات التحويل البنكي"
+                  subtitle="حوّل قيمة الباقة ثم ارفع الإيصال"
+                >
+                  {bankAccount ? (
+                    <div className="space-y-4">
+                      <div className="grid gap-4 md:grid-cols-2">
+                        <Info
+                          label="البنك"
+                          value={
+                            bankAccount.bank_name
+                          }
                         />
 
-                        {
-                          receiptFile.name
-                        }
+                        <Info
+                          label="اسم المستفيد"
+                          value={
+                            bankAccount.beneficiary_name
+                          }
+                        />
                       </div>
-                    )}
 
-                    <input
-                      type="file"
-                      accept="image/jpeg,image/png,application/pdf"
-                      onChange={
-                        handleReceiptFile
-                      }
-                      className="hidden"
+                      <div className="rounded-2xl border border-[#eadfce] bg-[#fffaf2] p-5">
+                        <p className="text-xs text-[#7c8898]">
+                          رقم الآيبان
+                        </p>
+
+                        <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                          <p
+                            dir="ltr"
+                            className="break-all text-lg font-bold"
+                          >
+                            {
+                              bankAccount.iban
+                            }
+                          </p>
+
+                          <button
+                            type="button"
+                            onClick={
+                              copyIban
+                            }
+                            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#b88739] px-4 py-2.5 text-sm font-bold text-[#9d6d2a]"
+                          >
+                            {copied ? (
+                              <>
+                                <Check
+                                  size={16}
+                                />
+
+                                تم النسخ
+                              </>
+                            ) : (
+                              <>
+                                <Copy
+                                  size={16}
+                                />
+
+                                نسخ الآيبان
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </div>
+
+                      {bankAccount.account_number && (
+                        <Info
+                          label="رقم الحساب"
+                          value={
+                            bankAccount.account_number
+                          }
+                        />
+                      )}
+
+                      {bankAccount.qr_code_url && (
+                        <div className="rounded-2xl bg-[#faf8f4] p-5 text-center">
+                          <p className="mb-4 text-sm font-bold">
+                            باركود التحويل
+                          </p>
+
+                          <img
+                            src={
+                              bankAccount.qr_code_url
+                            }
+                            alt="باركود التحويل"
+                            className="mx-auto max-h-56 rounded-xl object-contain"
+                          />
+                        </div>
+                      )}
+
+                      {settings?.payment_instructions && (
+                        <div className="rounded-xl bg-[#faf8f4] p-4 text-sm leading-7 text-[#657487]">
+                          {
+                            settings.payment_instructions
+                          }
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="rounded-xl bg-[#fff4df] p-4 text-sm font-bold leading-7 text-[#ad772c]">
+                      بيانات الحساب البنكي
+                      غير متاحة حاليًا.
+                    </div>
+                  )}
+                </Card>
+
+                <Card
+                  icon={
+                    <ReceiptText
+                      size={21}
                     />
-                  </label>
-                </div>
+                  }
+                  title="رفع إيصال السداد"
+                  subtitle="بعد التحويل ارفع صورة الإيصال أو PDF"
+                >
+                  <div className="grid gap-5 md:grid-cols-2">
+                    <div>
+                      <label className="mb-2 block text-sm font-bold">
+                        إيصال السداد *
+                      </label>
 
-                <div>
-                  <label className="mb-2 block text-sm font-bold">
-                    تاريخ التحويل
-                  </label>
+                      <label className="flex min-h-44 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#ddccb5] bg-[#fcfaf6] p-5 text-center">
+                        <Upload
+                          size={32}
+                          className="text-[#b88739]"
+                        />
 
-                  <input
-                    type="date"
-                    value={
-                      paymentDate
-                    }
-                    onChange={(
-                      event
-                    ) =>
-                      setPaymentDate(
-                        event.target.value
-                      )
-                    }
-                    className="input-style"
-                  />
+                        <p className="mt-3 font-bold">
+                          اختيار الإيصال
+                        </p>
 
-                  <div className="mt-4 rounded-xl bg-[#faf8f4] p-4">
-                    <p className="text-xs text-[#7c8898]">
-                      بعد الإرسال
-                    </p>
+                        <p className="mt-1 text-xs text-[#8a96a5]">
+                          JPG أو PNG أو PDF
+                          — بحد أقصى 10 MB
+                        </p>
 
-                    <p className="mt-2 font-bold text-[#ad772c]">
-                      بانتظار اعتماد
-                      السداد
-                    </p>
+                        {receiptFile && (
+                          <div className="mt-4 flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-xs font-bold">
+                            <FileText
+                              size={15}
+                            />
+
+                            {
+                              receiptFile.name
+                            }
+                          </div>
+                        )}
+
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,application/pdf"
+                          onChange={
+                            handleReceiptFile
+                          }
+                          className="hidden"
+                        />
+                      </label>
+                    </div>
+
+                    <div>
+                      <label className="mb-2 block text-sm font-bold">
+                        تاريخ التحويل
+                      </label>
+
+                      <input
+                        type="date"
+                        value={
+                          paymentDate
+                        }
+                        onChange={(
+                          event
+                        ) =>
+                          setPaymentDate(
+                            event.target
+                              .value
+                          )
+                        }
+                        className="input-style"
+                      />
+
+                      <div className="mt-4 rounded-xl bg-[#faf8f4] p-4">
+                        <p className="text-xs text-[#7c8898]">
+                          بعد الإرسال
+                        </p>
+
+                        <p className="mt-2 font-bold text-[#ad772c]">
+                          بانتظار اعتماد
+                          السداد
+                        </p>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
-            </Card>
+                </Card>
 
-            <div className="rounded-2xl border border-[#eadfce] bg-white p-5 shadow-sm sm:p-6">
-              <div className="flex items-start gap-3">
-                <ShieldCheck
-                  size={22}
-                  className="mt-1 shrink-0 text-[#b88739]"
-                />
-
-                <div>
-                  <h3 className="font-bold">
-                    بعد إرسال الطلب
-                  </h3>
-
-                  <p className="mt-2 text-sm leading-7 text-[#657487]">
-                    تتم مراجعة إيصال
-                    السداد، وبعد اعتماده
-                    يتم تفعيل محتوى
-                    الدورة والمواد التي
-                    تشملها الباقة.
-                  </p>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                disabled={
-                  submitting ||
-                  !selectedPackage ||
-                  !receiptFile ||
-                  !bankAccount
-                }
-                onClick={
-                  handleSubmit
-                }
-                className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-5 py-4 font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {submitting ? (
-                  <>
-                    <Loader2
-                      size={19}
-                      className="animate-spin"
+                <div className="rounded-2xl border border-[#eadfce] bg-white p-5 shadow-sm sm:p-6">
+                  <div className="flex items-start gap-3">
+                    <ShieldCheck
+                      size={22}
+                      className="mt-1 shrink-0 text-[#b88739]"
                     />
-                    جاري إرسال الطلب...
-                  </>
-                ) : (
-                  <>
-                    <CreditCard
-                      size={19}
-                    />
-                    لقد سددت — إرسال
-                    الطلب
-                  </>
-                )}
-              </button>
-            </div>
+
+                    <div>
+                      <h3 className="font-bold">
+                        بعد إرسال الطلب
+                      </h3>
+
+                      <p className="mt-2 text-sm leading-7 text-[#657487]">
+                        تتم مراجعة إيصال
+                        السداد، وبعد اعتماده
+                        يتم تفعيل محتوى الدورة
+                        والمواد التي تشملها
+                        الباقة.
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={
+                      submitting ||
+                      !selectedPackage ||
+                      !receiptFile ||
+                      !bankAccount
+                    }
+                    onClick={
+                      handleSubmit
+                    }
+                    className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-5 py-4 font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {submitting ? (
+                      <>
+                        <Loader2
+                          size={19}
+                          className="animate-spin"
+                        />
+
+                        جاري إرسال الطلب...
+                      </>
+                    ) : (
+                      <>
+                        <CreditCard
+                          size={19}
+                        />
+
+                        لقد سددت — إرسال
+                        الطلب
+                      </>
+                    )}
+                  </button>
+                </div>
+              </>
+            )}
           </section>
 
           <aside className="space-y-6">
@@ -1160,7 +1771,7 @@ export default function CourseRegistrationPage() {
                 </div>
               ) : (
                 <p className="mt-5 text-sm text-[#7c8898]">
-                  اختاري إحدى الباقات.
+                  اختر إحدى الباقات.
                 </p>
               )}
             </div>
@@ -1173,9 +1784,8 @@ export default function CourseRegistrationPage() {
                 </h3>
 
                 <p className="mt-2 text-sm leading-7 text-[#7c8898]">
-                  يمكن التواصل معنا
-                  بخصوص التسجيل أو
-                  السداد.
+                  يمكن التواصل معنا بخصوص
+                  التسجيل أو السداد.
                 </p>
 
                 <div className="mt-4 space-y-3">
@@ -1191,6 +1801,7 @@ export default function CourseRegistrationPage() {
                       <MessageCircle
                         size={18}
                       />
+
                       واتساب
                     </a>
                   )}
@@ -1205,6 +1816,7 @@ export default function CourseRegistrationPage() {
                       <Mail
                         size={18}
                       />
+
                       البريد الإلكتروني
                     </a>
                   )}
@@ -1215,6 +1827,103 @@ export default function CourseRegistrationPage() {
         </div>
       </div>
     </main>
+  );
+}
+
+function RegistrationStatusCard({
+  info,
+  courseId,
+}: {
+  info: {
+    title: string;
+    description: string;
+    type:
+      | "approved"
+      | "review"
+      | "pending"
+      | "rejected";
+  };
+
+  courseId: string;
+}) {
+  const approved =
+    info.type ===
+    "approved";
+
+  const rejected =
+    info.type ===
+    "rejected";
+
+  return (
+    <div
+      className={`mb-6 rounded-2xl border p-5 shadow-sm ${
+        approved
+          ? "border-green-200 bg-green-50"
+          : rejected
+            ? "border-red-200 bg-red-50"
+            : "border-[#ead8b9] bg-[#fff8ed]"
+      }`}
+    >
+      <div className="flex items-start gap-3">
+        {approved ? (
+          <CheckCircle2
+            size={23}
+            className="mt-0.5 shrink-0 text-green-700"
+          />
+        ) : rejected ? (
+          <XCircle
+            size={23}
+            className="mt-0.5 shrink-0 text-red-600"
+          />
+        ) : (
+          <Clock3
+            size={23}
+            className="mt-0.5 shrink-0 text-[#b88739]"
+          />
+        )}
+
+        <div className="flex-1">
+          <h2
+            className={`font-bold ${
+              approved
+                ? "text-green-800"
+                : rejected
+                  ? "text-red-700"
+                  : "text-[#9d6d2a]"
+            }`}
+          >
+            {info.title}
+          </h2>
+
+          <p
+            className={`mt-2 text-sm leading-7 ${
+              approved
+                ? "text-green-800/80"
+                : rejected
+                  ? "text-red-700/80"
+                  : "text-[#80683e]"
+            }`}
+          >
+            {
+              info.description
+            }
+          </p>
+
+          {approved && (
+            <Link
+              href={`/courses/${courseId}/content`}
+              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-green-700 px-5 py-2.5 text-sm font-bold text-white"
+            >
+              <GraduationCap
+                size={17}
+              />
+
+              الدخول إلى محتوى البرنامج
+            </Link>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }
 
