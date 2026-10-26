@@ -5,18 +5,14 @@ import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
   BookOpen,
-  Briefcase,
   CalendarDays,
-  ChevronLeft,
   Clock3,
-  Cpu,
   GraduationCap,
   Loader2,
   LogIn,
   MonitorPlay,
   Search,
   Sparkles,
-  TrendingUp,
   UserPlus,
   Users,
 } from "lucide-react";
@@ -45,97 +41,68 @@ type Course = {
   status: string | null;
 };
 
-type MainCategory = {
+type TrainingCategory = {
   id: string;
+  slug: string;
   title: string;
-  description: string;
-  keywords: string[];
-  icon: React.ReactNode;
+  description: string | null;
+  image_url: string | null;
+  sort_order: number;
+  is_active: boolean;
 };
 
-const MAIN_CATEGORIES: MainCategory[] = [
-  {
-    id: "trading",
-    title: "التداول والأسواق المالية",
-    description:
-      "برامج تدريبية متخصصة في التداول والأسواق المالية والتحليل.",
-    keywords: [
-      "تداول",
-      "الأسواق المالية",
-      "السوق المالي",
-      "التحليل الفني",
-      "أسهم",
-      "الأسهم",
-      "أوبشن",
-      "استثمار",
-    ],
-    icon: <TrendingUp size={36} />,
-  },
-  {
-    id: "self-development",
-    title: "تطوير الذات",
-    description:
-      "برامج تساعد على تنمية المهارات الشخصية وبناء القدرات.",
-    keywords: [
-      "تطوير الذات",
-      "ذات",
-      "مهارات شخصية",
-      "تنمية ذاتية",
-    ],
-    icon: <Sparkles size={36} />,
-  },
-  {
-    id: "professional-development",
-    title: "التطوير المهني",
-    description:
-      "برامج لتطوير الأداء والمهارات المهنية في بيئات العمل.",
-    keywords: [
-      "التطوير المهني",
-      "مهني",
-      "التدريب",
-      "إدارة",
-      "قيادة",
-      "جودة",
-      "مشاريع",
-    ],
-    icon: <Briefcase size={36} />,
-  },
-  {
-    id: "technology",
-    title: "الحاسب والتقنية والذكاء الاصطناعي",
-    description:
-      "برامج في الحاسب والتقنية والذكاء الاصطناعي والأدوات الرقمية.",
-    keywords: [
-      "الحاسب",
-      "حاسب",
-      "تقنية",
-      "التقنية",
-      "الذكاء الاصطناعي",
-      "ذكاء اصطناعي",
-      "برمجة",
-      "التصميم",
-      "رقمي",
-    ],
-    icon: <Cpu size={36} />,
-  },
-  {
-    id: "education",
-    title: "التعليم",
-    description:
-      "برامج تعليمية وتربوية لتطوير الممارسات والمهارات التعليمية.",
-    keywords: [
-      "التعليم",
-      "تعليم",
-      "تربوي",
-      "تربوية",
-      "تقنيات التعليم",
-      "التدريس",
-      "معلمين",
-      "معلمات",
-    ],
-    icon: <GraduationCap size={36} />,
-  },
-];
+const CATEGORY_KEYWORDS: Record<string, string[]> = {
+  trading: [
+    "تداول",
+    "الأسواق المالية",
+    "السوق المالي",
+    "التحليل الفني",
+    "أسهم",
+    "الأسهم",
+    "أوبشن",
+    "استثمار",
+  ],
+
+  "self-development": [
+    "تطوير الذات",
+    "ذات",
+    "مهارات شخصية",
+    "تنمية ذاتية",
+  ],
+
+  "professional-development": [
+    "التطوير المهني",
+    "مهني",
+    "التدريب",
+    "إدارة",
+    "قيادة",
+    "جودة",
+    "مشاريع",
+  ],
+
+  technology: [
+    "الحاسب",
+    "حاسب",
+    "تقنية",
+    "التقنية",
+    "الذكاء الاصطناعي",
+    "ذكاء اصطناعي",
+    "برمجة",
+    "التصميم",
+    "رقمي",
+  ],
+
+  education: [
+    "التعليم",
+    "تعليم",
+    "تربوي",
+    "تربوية",
+    "تقنيات التعليم",
+    "التدريس",
+    "معلمين",
+    "معلمات",
+  ],
+};
 
 function formatDate(value: string | null) {
   if (!value) {
@@ -176,35 +143,46 @@ function getTrainingTypeLabel(
 
 function courseMatchesCategory(
   course: Course,
-  category: MainCategory
+  category: TrainingCategory
 ) {
+  const keywords =
+    CATEGORY_KEYWORDS[category.slug] || [
+      category.title,
+    ];
+
   const text = [
     course.title,
     course.category || "",
     course.short_description || "",
+    course.description || "",
   ]
     .join(" ")
     .toLowerCase();
 
-  return category.keywords.some((keyword) =>
+  return keywords.some((keyword) =>
     text.includes(keyword.toLowerCase())
   );
 }
 
 export default function HomePage() {
   const [courses, setCourses] = useState<Course[]>([]);
+
+  const [categories, setCategories] = useState<
+    TrainingCategory[]
+  >([]);
+
   const [loading, setLoading] = useState(true);
 
   const [selectedCategory, setSelectedCategory] =
-    useState<string>("all");
+    useState("all");
 
   const [searchText, setSearchText] = useState("");
 
   useEffect(() => {
-    loadCourses();
+    loadHomeData();
   }, []);
 
-  async function loadCourses() {
+  async function loadHomeData() {
     const supabaseUrl =
       process.env.NEXT_PUBLIC_SUPABASE_URL;
 
@@ -217,26 +195,51 @@ export default function HomePage() {
     }
 
     try {
-      const response = await fetch(
-        `${supabaseUrl}/rest/v1/courses?select=id,title,category,short_description,description,training_type,price,seats,image_url,training_hours,training_days,start_at,end_at,certificate_enabled,registration_open,is_visible,status&is_visible=eq.true&status=eq.published&order=start_at.asc.nullslast`,
-        {
-          headers: {
-            apikey: supabaseKey,
-          },
-          cache: "no-store",
-        }
-      );
+      const [
+        coursesResponse,
+        categoriesResponse,
+      ] = await Promise.all([
+        fetch(
+          `${supabaseUrl}/rest/v1/courses?select=id,title,category,short_description,description,training_type,price,seats,image_url,training_hours,training_days,start_at,end_at,certificate_enabled,registration_open,is_visible,status&is_visible=eq.true&status=eq.published&order=start_at.asc.nullslast`,
+          {
+            headers: {
+              apikey: supabaseKey,
+            },
+            cache: "no-store",
+          }
+        ),
 
-      if (!response.ok) {
+        fetch(
+          `${supabaseUrl}/rest/v1/training_categories?select=id,slug,title,description,image_url,sort_order,is_active&is_active=eq.true&order=sort_order.asc`,
+          {
+            headers: {
+              apikey: supabaseKey,
+            },
+            cache: "no-store",
+          }
+        ),
+      ]);
+
+      if (coursesResponse.ok) {
+        const coursesData: Course[] =
+          await coursesResponse.json();
+
+        setCourses(coursesData);
+      } else {
         setCourses([]);
-        return;
       }
 
-      const data: Course[] = await response.json();
+      if (categoriesResponse.ok) {
+        const categoriesData: TrainingCategory[] =
+          await categoriesResponse.json();
 
-      setCourses(data);
+        setCategories(categoriesData);
+      } else {
+        setCategories([]);
+      }
     } catch {
       setCourses([]);
+      setCategories([]);
     } finally {
       setLoading(false);
     }
@@ -246,19 +249,26 @@ export default function HomePage() {
     let result = [...courses];
 
     if (selectedCategory !== "all") {
-      const category = MAIN_CATEGORIES.find(
-        (item) => item.id === selectedCategory
+      const category = categories.find(
+        (item) =>
+          item.slug === selectedCategory
       );
 
       if (category) {
         result = result.filter((course) =>
-          courseMatchesCategory(course, category)
+          courseMatchesCategory(
+            course,
+            category
+          )
         );
       }
     }
 
     if (searchText.trim()) {
-      const text = searchText.trim().toLowerCase();
+      const text =
+        searchText
+          .trim()
+          .toLowerCase();
 
       result = result.filter((course) => {
         const searchable = [
@@ -275,16 +285,28 @@ export default function HomePage() {
     }
 
     return result;
-  }, [courses, selectedCategory, searchText]);
+  }, [
+    courses,
+    categories,
+    selectedCategory,
+    searchText,
+  ]);
 
-  const featuredCourses = filteredCourses.slice(0, 6);
+  const featuredCourses =
+    filteredCourses.slice(0, 6);
 
-  function chooseCategory(categoryId: string) {
-    setSelectedCategory(categoryId);
+  function chooseCategory(
+    categorySlug: string
+  ) {
+    setSelectedCategory(
+      categorySlug
+    );
 
     window.setTimeout(() => {
       document
-        .getElementById("training-programs")
+        .getElementById(
+          "training-programs"
+        )
         ?.scrollIntoView({
           behavior: "smooth",
           block: "start",
@@ -331,9 +353,12 @@ export default function HomePage() {
               type="button"
               onClick={() =>
                 document
-                  .getElementById("fields")
+                  .getElementById(
+                    "fields"
+                  )
                   ?.scrollIntoView({
-                    behavior: "smooth",
+                    behavior:
+                      "smooth",
                   })
               }
               className="transition hover:text-[#b88739]"
@@ -345,9 +370,12 @@ export default function HomePage() {
               type="button"
               onClick={() =>
                 document
-                  .getElementById("training-programs")
+                  .getElementById(
+                    "training-programs"
+                  )
                   ?.scrollIntoView({
-                    behavior: "smooth",
+                    behavior:
+                      "smooth",
                   })
               }
               className="transition hover:text-[#b88739]"
@@ -407,9 +435,10 @@ export default function HomePage() {
             </h1>
 
             <p className="mt-6 max-w-2xl text-base leading-8 text-white/75 sm:text-lg">
-              استكشف البرامج التدريبية في التداول،
-              وتطوير الذات، والتطوير المهني، والتقنية
-              والذكاء الاصطناعي، والتعليم.
+              استكشف البرامج التدريبية في
+              التداول، وتطوير الذات، والتطوير
+              المهني، والتقنية والذكاء
+              الاصطناعي، والتعليم.
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
@@ -417,24 +446,32 @@ export default function HomePage() {
                 type="button"
                 onClick={() =>
                   document
-                    .getElementById("training-programs")
+                    .getElementById(
+                      "training-programs"
+                    )
                     ?.scrollIntoView({
-                      behavior: "smooth",
+                      behavior:
+                        "smooth",
                     })
                 }
                 className="inline-flex items-center gap-2 rounded-xl bg-[#b88739] px-6 py-3.5 font-bold text-white transition hover:bg-[#a8752e]"
               >
                 استعرض البرامج
-                <ArrowLeft size={18} />
+                <ArrowLeft
+                  size={18}
+                />
               </button>
 
               <button
                 type="button"
                 onClick={() =>
                   document
-                    .getElementById("fields")
+                    .getElementById(
+                      "fields"
+                    )
                     ?.scrollIntoView({
-                      behavior: "smooth",
+                      behavior:
+                        "smooth",
                     })
                 }
                 className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-6 py-3.5 font-bold text-white transition hover:bg-white/10"
@@ -444,57 +481,92 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* لوحة رسومية */}
+          {/* صور من المجالات المرفوعة */}
           <div className="hidden lg:block">
-            <div className="relative mx-auto h-[420px] max-w-[500px]">
-              <div className="absolute inset-12 rounded-[48px] border border-white/10 bg-white/5 backdrop-blur" />
+            {categories.length > 0 ? (
+              <div className="grid grid-cols-2 gap-4">
+                {categories
+                  .slice(0, 4)
+                  .map(
+                    (
+                      category,
+                      index
+                    ) => (
+                      <button
+                        type="button"
+                        key={
+                          category.id
+                        }
+                        onClick={() =>
+                          chooseCategory(
+                            category.slug
+                          )
+                        }
+                        className={`group relative overflow-hidden rounded-3xl border border-white/10 bg-white/5 text-right shadow-xl ${
+                          index ===
+                          0
+                            ? "translate-y-7"
+                            : ""
+                        } ${
+                          index ===
+                          3
+                            ? "-translate-y-7"
+                            : ""
+                        }`}
+                      >
+                        {category.image_url ? (
+                          <img
+                            src={
+                              category.image_url
+                            }
+                            alt={
+                              category.title
+                            }
+                            className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-105"
+                          />
+                        ) : (
+                          <div className="flex aspect-[16/10] items-center justify-center text-[#e7c78f]">
+                            <GraduationCap
+                              size={
+                                34
+                              }
+                            />
+                          </div>
+                        )}
 
-              <div className="absolute right-0 top-12 w-[260px] rounded-3xl border border-white/10 bg-white/10 p-6 shadow-2xl backdrop-blur">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#b88739]">
-                  <GraduationCap size={29} />
-                </div>
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#102f4c]/85 via-[#102f4c]/10 to-transparent" />
 
-                <p className="mt-5 text-xl font-bold">
-                  تعلم بمرونة
-                </p>
-
-                <p className="mt-2 text-sm leading-7 text-white/70">
-                  حضوري، عن بُعد مباشر، أو محتوى
-                  تدريبي غير متزامن.
-                </p>
+                        <p className="absolute bottom-3 right-4 left-4 text-sm font-bold text-white">
+                          {
+                            category.title
+                          }
+                        </p>
+                      </button>
+                    )
+                  )}
               </div>
+            ) : (
+              <div className="relative mx-auto h-[420px] max-w-[500px]">
+                <div className="absolute inset-12 rounded-[48px] border border-white/10 bg-white/5 backdrop-blur" />
 
-              <div className="absolute bottom-10 left-0 w-[260px] rounded-3xl border border-white/10 bg-[#f8f5ef] p-6 text-[#102f4c] shadow-2xl">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f4eadb] text-[#b88739]">
-                    <BookOpen size={22} />
-                  </div>
-
-                  <div>
-                    <p className="text-xs text-[#7c8898]">
-                      برامج متخصصة
-                    </p>
-
-                    <p className="font-bold">
-                      خمسة مجالات رئيسية
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-5 grid grid-cols-5 gap-2">
-                  {MAIN_CATEGORIES.map((category) => (
-                    <div
-                      key={category.id}
-                      className="h-2 rounded-full bg-[#d9c09a]"
+                <div className="absolute right-0 top-12 w-[260px] rounded-3xl border border-white/10 bg-white/10 p-6 shadow-2xl backdrop-blur">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#b88739]">
+                    <GraduationCap
+                      size={29}
                     />
-                  ))}
+                  </div>
+
+                  <p className="mt-5 text-xl font-bold">
+                    تعلم بمرونة
+                  </p>
+
+                  <p className="mt-2 text-sm leading-7 text-white/70">
+                    حضوري، عن بُعد مباشر، أو
+                    محتوى تدريبي غير متزامن.
+                  </p>
                 </div>
               </div>
-
-              <div className="absolute bottom-3 right-14 flex h-24 w-24 items-center justify-center rounded-full border-[10px] border-[#123552] bg-[#b88739] text-white shadow-xl">
-                <Sparkles size={30} />
-              </div>
-            </div>
+            )}
           </div>
         </div>
       </section>
@@ -516,74 +588,125 @@ export default function HomePage() {
               </h2>
 
               <p className="mt-3 max-w-2xl leading-7 text-[#758397]">
-                استعرض البرامج حسب المجال، ثم اطلع
-                على تفاصيل البرنامج قبل التسجيل.
+                استعرض البرامج حسب المجال، ثم
+                اطلع على تفاصيل البرنامج قبل
+                التسجيل.
               </p>
             </div>
 
             <button
               type="button"
               onClick={() =>
-                chooseCategory("all")
+                chooseCategory(
+                  "all"
+                )
               }
               className="inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
             >
               عرض جميع البرامج
-              <ChevronLeft size={17} />
+              <ArrowLeft
+                size={17}
+              />
             </button>
           </div>
 
-          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-5">
-            {MAIN_CATEGORIES.map((category, index) => (
-              <button
-                type="button"
-                key={category.id}
-                onClick={() =>
-                  chooseCategory(category.id)
-                }
-                className="group overflow-hidden rounded-3xl border border-[#eee3d3] bg-white text-right shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
-              >
-                {/* الجزء الرسومي للصورة */}
-                <div
-                  className={`relative flex h-44 items-end overflow-hidden p-5 ${
-                    index % 2 === 0
-                      ? "bg-[#123552]"
-                      : "bg-[#173c5c]"
-                  }`}
-                >
-                  <div className="absolute -left-8 -top-10 h-40 w-40 rounded-full border-[28px] border-white/5" />
+          {loading ? (
+            <div className="flex min-h-[250px] items-center justify-center">
+              <Loader2
+                size={34}
+                className="animate-spin text-[#b88739]"
+              />
+            </div>
+          ) : categories.length ===
+            0 ? (
+            <div className="rounded-3xl border border-dashed border-[#d8cbb9] bg-white px-6 py-14 text-center">
+              <GraduationCap
+                size={42}
+                className="mx-auto text-[#b88739]"
+              />
 
-                  <div className="absolute left-5 top-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 text-[#e7c78f] backdrop-blur">
-                    {category.icon}
-                  </div>
+              <h3 className="mt-4 text-xl font-bold">
+                تعذر تحميل المجالات
+                التدريبية
+              </h3>
 
-                  <div className="relative z-10">
-                    <span className="text-xs font-bold text-[#e7c78f]">
-                      مجال تدريبي
-                    </span>
-                  </div>
-                </div>
+              <p className="mt-2 text-sm text-[#758397]">
+                تحققي من إعدادات المجالات في لوحة
+                المدربة.
+              </p>
+            </div>
+          ) : (
+            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-5">
+              {categories.map(
+                (category) => (
+                  <button
+                    type="button"
+                    key={
+                      category.id
+                    }
+                    onClick={() =>
+                      chooseCategory(
+                        category.slug
+                      )
+                    }
+                    className="group overflow-hidden rounded-3xl border border-[#eee3d3] bg-white text-right shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+                  >
+                    {/* الصورة الحقيقية للمجال */}
+                    <div className="relative aspect-[16/10] overflow-hidden bg-[#123552]">
+                      {category.image_url ? (
+                        <img
+                          src={
+                            category.image_url
+                          }
+                          alt={
+                            category.title
+                          }
+                          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="flex h-full items-center justify-center text-[#e7c78f]">
+                          <GraduationCap
+                            size={
+                              40
+                            }
+                          />
+                        </div>
+                      )}
+                    </div>
 
-                <div className="p-5">
-                  <h3 className="min-h-[56px] text-lg font-bold leading-7">
-                    {category.title}
-                  </h3>
+                    <div className="p-5">
+                      <p className="text-xs font-bold text-[#b88739]">
+                        مجال تدريبي
+                      </p>
 
-                  <p className="mt-3 min-h-[72px] text-sm leading-6 text-[#758397]">
-                    {category.description}
-                  </p>
+                      <h3 className="mt-2 min-h-[56px] text-lg font-bold leading-7">
+                        {
+                          category.title
+                        }
+                      </h3>
 
-                  <div className="mt-5 flex items-center gap-2 text-sm font-bold text-[#a8752e]">
-                    استعرض البرامج
-                    <ArrowLeft
-                      size={16}
-                      className="transition group-hover:-translate-x-1"
-                    />
-                  </div>
-                </div>
-              </button>
-            ))}
-          </div>
+                      {category.description && (
+                        <p className="mt-3 min-h-[72px] text-sm leading-6 text-[#758397]">
+                          {
+                            category.description
+                          }
+                        </p>
+                      )}
+
+                      <div className="mt-5 flex items-center gap-2 text-sm font-bold text-[#a8752e]">
+                        استعرض البرامج
+
+                        <ArrowLeft
+                          size={16}
+                          className="transition group-hover:-translate-x-1"
+                        />
+                      </div>
+                    </div>
+                  </button>
+                )
+              )}
+            </div>
+          )}
         </div>
       </section>
 
@@ -605,8 +728,8 @@ export default function HomePage() {
 
               <p className="mt-3 text-[#758397]">
                 اختر البرنامج ثم افتح التفاصيل
-                للاطلاع على الأهداف والمحاور والرسوم
-                ومعلومات التسجيل.
+                للاطلاع على الأهداف والمحاور
+                والرسوم ومعلومات التسجيل.
               </p>
             </div>
 
@@ -617,9 +740,16 @@ export default function HomePage() {
               />
 
               <input
-                value={searchText}
-                onChange={(event) =>
-                  setSearchText(event.target.value)
+                value={
+                  searchText
+                }
+                onChange={(
+                  event
+                ) =>
+                  setSearchText(
+                    event.target
+                      .value
+                  )
                 }
                 placeholder="ابحث عن برنامج تدريبي..."
                 className="w-full rounded-xl border border-[#e5dacb] bg-[#faf8f4] py-3 pr-11 pl-4 outline-none transition focus:border-[#b88739]"
@@ -632,10 +762,13 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() =>
-                setSelectedCategory("all")
+                setSelectedCategory(
+                  "all"
+                )
               }
               className={`whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-bold transition ${
-                selectedCategory === "all"
+                selectedCategory ===
+                "all"
                   ? "bg-[#102f4c] text-white"
                   : "border border-[#e6ddd0] bg-[#faf8f4] text-[#657487]"
               }`}
@@ -643,22 +776,31 @@ export default function HomePage() {
               جميع البرامج
             </button>
 
-            {MAIN_CATEGORIES.map((category) => (
-              <button
-                type="button"
-                key={category.id}
-                onClick={() =>
-                  setSelectedCategory(category.id)
-                }
-                className={`whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-bold transition ${
-                  selectedCategory === category.id
-                    ? "bg-[#102f4c] text-white"
-                    : "border border-[#e6ddd0] bg-[#faf8f4] text-[#657487]"
-                }`}
-              >
-                {category.title}
-              </button>
-            ))}
+            {categories.map(
+              (category) => (
+                <button
+                  type="button"
+                  key={
+                    category.id
+                  }
+                  onClick={() =>
+                    setSelectedCategory(
+                      category.slug
+                    )
+                  }
+                  className={`whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-bold transition ${
+                    selectedCategory ===
+                    category.slug
+                      ? "bg-[#102f4c] text-white"
+                      : "border border-[#e6ddd0] bg-[#faf8f4] text-[#657487]"
+                  }`}
+                >
+                  {
+                    category.title
+                  }
+                </button>
+              )
+            )}
           </div>
 
           {loading ? (
@@ -674,7 +816,8 @@ export default function HomePage() {
                 </p>
               </div>
             </div>
-          ) : featuredCourses.length === 0 ? (
+          ) : featuredCourses.length ===
+            0 ? (
             <div className="rounded-3xl border border-dashed border-[#d8cbb9] bg-[#faf8f4] px-6 py-16 text-center">
               <BookOpen
                 size={44}
@@ -682,33 +825,43 @@ export default function HomePage() {
               />
 
               <h3 className="mt-5 text-xl font-bold">
-                لا توجد برامج منشورة في هذا المجال حاليًا
+                لا توجد برامج منشورة في هذا
+                المجال حاليًا
               </h3>
 
               <p className="mt-2 text-sm leading-7 text-[#758397]">
-                ستظهر هنا البرامج التي يتم نشرها من
-                لوحة المدربة.
+                ستظهر هنا البرامج التي يتم نشرها
+                من لوحة المدربة.
               </p>
             </div>
           ) : (
             <div className="grid gap-6 lg:grid-cols-2">
-              {featuredCourses.map((course) => (
-                <CourseCard
-                  key={course.id}
-                  course={course}
-                />
-              ))}
+              {featuredCourses.map(
+                (course) => (
+                  <CourseCard
+                    key={
+                      course.id
+                    }
+                    course={
+                      course
+                    }
+                  />
+                )
+              )}
             </div>
           )}
 
-          {filteredCourses.length > 6 && (
+          {filteredCourses.length >
+            6 && (
             <div className="mt-10 text-center">
               <Link
                 href="/courses"
                 className="inline-flex items-center gap-2 rounded-xl bg-[#102f4c] px-6 py-3.5 font-bold text-white"
               >
                 عرض جميع الدورات
-                <ArrowLeft size={17} />
+                <ArrowLeft
+                  size={17}
+                />
               </Link>
             </div>
           )}
@@ -728,13 +881,15 @@ export default function HomePage() {
                 <h2 className="mt-3 text-3xl font-bold leading-[1.4]">
                   استكشف أولًا،
                   <br />
-                  وسجّل عندما تجد البرنامج المناسب
+                  وسجّل عندما تجد البرنامج
+                  المناسب
                 </h2>
 
                 <p className="mt-4 max-w-xl leading-8 text-white/70">
                   لا تحتاج إلى إنشاء حساب لمشاهدة
-                  البرامج وتفاصيلها. التسجيل مطلوب فقط
-                  عندما ترغب في الالتحاق ببرنامج.
+                  البرامج وتفاصيلها. التسجيل مطلوب
+                  فقط عندما ترغب في الالتحاق
+                  ببرنامج.
                 </p>
               </div>
 
@@ -814,12 +969,14 @@ function CourseCard({
   return (
     <article className="group overflow-hidden rounded-3xl border border-[#eee3d3] bg-[#faf8f4] shadow-sm transition hover:shadow-md">
       <div className="grid min-h-[300px] sm:grid-cols-[1.25fr_.75fr]">
-        {/* المعلومات - يمين */}
+        {/* المعلومات */}
         <div className="order-2 flex flex-col p-5 sm:order-1 sm:p-6">
           <div className="mb-3 flex flex-wrap gap-2">
             {course.category && (
               <span className="rounded-full bg-[#f4eadb] px-3 py-1 text-xs font-bold text-[#a8752e]">
-                {course.category}
+                {
+                  course.category
+                }
               </span>
             )}
 
@@ -837,23 +994,37 @@ function CourseCard({
           </div>
 
           <h3 className="text-xl font-bold leading-8 sm:text-2xl">
-            {course.title}
+            {
+              course.title
+            }
           </h3>
 
           {course.short_description && (
             <p className="mt-3 line-clamp-2 text-sm leading-7 text-[#758397]">
-              {course.short_description}
+              {
+                course.short_description
+              }
             </p>
           )}
 
           <div className="mt-5 grid gap-3 text-sm sm:grid-cols-2">
             <CourseInfo
-              icon={<CalendarDays size={16} />}
-              text={formatDate(course.start_at)}
+              icon={
+                <CalendarDays
+                  size={16}
+                />
+              }
+              text={formatDate(
+                course.start_at
+              )}
             />
 
             <CourseInfo
-              icon={<Clock3 size={16} />}
+              icon={
+                <Clock3
+                  size={16}
+                />
+              }
               text={
                 course.training_hours
                   ? `${course.training_hours} ساعة تدريبية`
@@ -862,14 +1033,22 @@ function CourseCard({
             />
 
             <CourseInfo
-              icon={<MonitorPlay size={16} />}
+              icon={
+                <MonitorPlay
+                  size={16}
+                />
+              }
               text={getTrainingTypeLabel(
                 course.training_type
               )}
             />
 
             <CourseInfo
-              icon={<Users size={16} />}
+              icon={
+                <Users
+                  size={16}
+                />
+              }
               text={
                 course.seats
                   ? `${course.seats} مقعد`
@@ -885,7 +1064,8 @@ function CourseCard({
               </p>
 
               <p className="mt-1 text-xl font-bold text-[#a8752e]">
-                {course.price && course.price > 0
+                {course.price &&
+                course.price > 0
                   ? `${course.price} ر.س`
                   : "مجاني"}
               </p>
@@ -896,17 +1076,23 @@ function CourseCard({
               className="inline-flex items-center gap-2 rounded-xl bg-[#102f4c] px-4 py-3 text-sm font-bold text-white"
             >
               التفاصيل
-              <ArrowLeft size={16} />
+              <ArrowLeft
+                size={16}
+              />
             </Link>
           </div>
         </div>
 
-        {/* الصورة - يسار */}
+        {/* صورة الدورة */}
         <div className="order-1 min-h-[220px] overflow-hidden bg-[#123552] sm:order-2 sm:min-h-full">
           {course.image_url ? (
             <img
-              src={course.image_url}
-              alt={course.title}
+              src={
+                course.image_url
+              }
+              alt={
+                course.title
+              }
               className="h-full min-h-[220px] w-full object-cover transition duration-500 group-hover:scale-105"
             />
           ) : (
@@ -917,7 +1103,9 @@ function CourseCard({
 
               <div className="relative text-center">
                 <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-white/10 text-[#e7c78f]">
-                  <GraduationCap size={32} />
+                  <GraduationCap
+                    size={32}
+                  />
                 </div>
 
                 <p className="mt-4 px-4 text-sm font-bold text-white/80">
@@ -945,7 +1133,9 @@ function CourseInfo({
         {icon}
       </span>
 
-      <span>{text}</span>
+      <span>
+        {text}
+      </span>
     </div>
   );
 }
