@@ -1,7 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useState } from "react";
+import {
+  FormEvent,
+  useEffect,
+  useState,
+} from "react";
+
 import {
   ArrowRight,
   Eye,
@@ -13,7 +18,13 @@ import {
 
 type Profile = {
   id: string;
-  role: "admin" | "trainee" | string | null;
+
+  role:
+    | "admin"
+    | "trainee"
+    | string
+    | null;
+
   membership_status:
     | "pending"
     | "approved"
@@ -21,11 +32,17 @@ type Profile = {
     | "suspended"
     | string
     | null;
-  profile_completed: boolean | null;
+
+  profile_completed:
+    | boolean
+    | null;
 };
 
 function clearAcademySession() {
-  if (typeof window === "undefined") {
+  if (
+    typeof window ===
+    "undefined"
+  ) {
     return;
   }
 
@@ -65,19 +82,62 @@ function clearAcademySession() {
 function membershipMessage(
   status: string | null
 ) {
-  if (status === "pending") {
+  if (
+    status === "pending"
+  ) {
     return "عضويتك ما زالت بانتظار موافقة الإدارة.";
   }
 
-  if (status === "rejected") {
+  if (
+    status === "rejected"
+  ) {
     return "تعذر تسجيل الدخول لأن طلب العضوية غير معتمد.";
   }
 
-  if (status === "suspended") {
+  if (
+    status === "suspended"
+  ) {
     return "هذه العضوية موقوفة حاليًا. يرجى التواصل مع إدارة الأكاديمية.";
   }
 
   return "هذه العضوية غير متاحة للدخول حاليًا.";
+}
+
+function getSafeNextPath() {
+  if (
+    typeof window ===
+    "undefined"
+  ) {
+    return "";
+  }
+
+  const searchParams =
+    new URLSearchParams(
+      window.location.search
+    );
+
+  const next =
+    searchParams.get(
+      "next"
+    );
+
+  if (!next) {
+    return "";
+  }
+
+  /*
+    للحماية:
+    نقبل فقط مسارًا داخليًا
+    يبدأ بـ / ولا يبدأ بـ //
+  */
+  if (
+    !next.startsWith("/") ||
+    next.startsWith("//")
+  ) {
+    return "";
+  }
+
+  return next;
 }
 
 export default function LoginPage() {
@@ -97,11 +157,37 @@ export default function LoginPage() {
     setRememberMe,
   ] = useState(true);
 
-  const [loading, setLoading] =
-    useState(false);
+  const [
+    loading,
+    setLoading,
+  ] = useState(false);
 
-  const [error, setError] =
-    useState("");
+  const [
+    error,
+    setError,
+  ] = useState("");
+
+  const [
+    nextPath,
+    setNextPath,
+  ] = useState("");
+
+  /*
+    نقرأ مسار العودة
+    القادم من البرنامج المختار.
+  */
+  useEffect(() => {
+    setNextPath(
+      getSafeNextPath()
+    );
+  }, []);
+
+  const registerHref =
+    nextPath
+      ? `/register?next=${encodeURIComponent(
+          nextPath
+        )}`
+      : "/register";
 
   async function handleSubmit(
     event: FormEvent<HTMLFormElement>
@@ -110,7 +196,9 @@ export default function LoginPage() {
 
     setError("");
 
-    if (!email.trim()) {
+    if (
+      !email.trim()
+    ) {
       setError(
         "فضلاً اكتبي البريد الإلكتروني."
       );
@@ -150,7 +238,7 @@ export default function LoginPage() {
     /*
       نمسح أي جلسة قديمة قبل تسجيل
       الحساب الجديد حتى لا تختلط
-      جلسة المدربة مع المتدربة.
+      جلسة المدربة مع المتدرب.
     */
     clearAcademySession();
 
@@ -162,7 +250,8 @@ export default function LoginPage() {
         await fetch(
           `${supabaseUrl}/auth/v1/token?grant_type=password`,
           {
-            method: "POST",
+            method:
+              "POST",
 
             headers: {
               apikey:
@@ -190,7 +279,9 @@ export default function LoginPage() {
       const result =
         await response.json();
 
-      if (!response.ok) {
+      if (
+        !response.ok
+      ) {
         let message =
           "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
 
@@ -233,7 +324,9 @@ export default function LoginPage() {
         );
       }
 
-      if (!result?.user?.id) {
+      if (
+        !result?.user?.id
+      ) {
         throw new Error(
           "تعذر التعرف على المستخدم."
         );
@@ -270,10 +363,13 @@ export default function LoginPage() {
         );
       }
 
-      const profiles: Profile[] =
+      const profiles:
+        Profile[] =
         await profileResponse.json();
 
-      if (!profiles.length) {
+      if (
+        !profiles.length
+      ) {
         throw new Error(
           "لم يتم العثور على الملف الشخصي لهذا الحساب."
         );
@@ -289,7 +385,8 @@ export default function LoginPage() {
         "/student";
 
       if (
-        profile.role === "admin"
+        profile.role ===
+        "admin"
       ) {
         destination =
           "/trainer";
@@ -308,15 +405,44 @@ export default function LoginPage() {
           );
         }
 
+        /*
+          إذا لم يكتمل الملف الشخصي
+          يجب إكماله أولاً.
+
+          وإذا كان المستخدم قادمًا
+          من دورة، نحفظ next حتى
+          يعود إليها لاحقًا.
+        */
         if (
           profile.profile_completed ===
           false
         ) {
-          destination =
-            "/profile/complete";
+          if (
+            nextPath
+          ) {
+            destination =
+              `/profile/complete?next=${encodeURIComponent(
+                nextPath
+              )}`;
+          } else {
+            destination =
+              "/profile/complete";
+          }
         } else {
-          destination =
-            "/student";
+          /*
+            إذا كان الحساب مكتملًا
+            وقادمًا من دورة:
+            نعيده للدورة مباشرة.
+          */
+          if (
+            nextPath
+          ) {
+            destination =
+              nextPath;
+          } else {
+            destination =
+              "/student";
+          }
         }
       } else {
         throw new Error(
@@ -347,7 +473,9 @@ export default function LoginPage() {
         );
       }
 
-      if (result.user) {
+      if (
+        result.user
+      ) {
         storage.setItem(
           "academy_user",
           JSON.stringify(
@@ -364,9 +492,43 @@ export default function LoginPage() {
       );
 
       /*
-        5 ـ التحويل الصحيح
-        admin   → /trainer
-        trainee → /student
+        نسخة احتياطية لمسار العودة.
+        تفيد إذا احتجنا استخدامه
+        في صفحة استكمال البيانات.
+      */
+      if (
+        nextPath &&
+        profile.role ===
+          "trainee"
+      ) {
+        storage.setItem(
+          "academy_return_to",
+          nextPath
+        );
+      } else {
+        localStorage.removeItem(
+          "academy_return_to"
+        );
+
+        sessionStorage.removeItem(
+          "academy_return_to"
+        );
+      }
+
+      /*
+        5 ـ التحويل النهائي
+
+        admin
+        → /trainer
+
+        trainee بدون next
+        → /student
+
+        trainee مع next
+        → البرنامج المختار
+
+        trainee ملفه غير مكتمل
+        → /profile/complete
       */
       window.location.href =
         destination;
@@ -425,16 +587,31 @@ export default function LoginPage() {
             </h2>
 
             <p className="mt-5 max-w-xl text-lg leading-8 text-white/75">
-              سجّلي الدخول للوصول إلى الدورات
-              التدريبية والملفات والمحتوى المتاح
-              في حسابك.
+              سجّل الدخول للوصول إلى
+              الدورات التدريبية والملفات
+              والمحتوى المتاح في حسابك.
             </p>
+
+            {nextPath && (
+              <div className="mt-7 max-w-xl rounded-2xl border border-[#e6c791]/20 bg-[#e6c791]/10 p-5">
+                <p className="font-bold text-[#f0d6a5]">
+                  اختيارك محفوظ
+                </p>
+
+                <p className="mt-2 text-sm leading-7 text-white/75">
+                  بعد تسجيل الدخول سنعيدك
+                  تلقائيًا إلى البرنامج الذي
+                  اخترته لإكمال التسجيل.
+                </p>
+              </div>
+            )}
           </div>
 
           <div className="relative z-10 rounded-2xl border border-white/10 bg-white/5 p-5">
             <p className="text-sm leading-7 text-white/80">
-              يمكنك تفعيل خيار تذكرني على هذا الجهاز
-              للبقاء مسجلة الدخول في المرات القادمة.
+              يمكنك تفعيل خيار تذكرني على هذا
+              الجهاز للبقاء مسجلًا في المرات
+              القادمة.
             </p>
           </div>
         </section>
@@ -463,9 +640,16 @@ export default function LoginPage() {
               </h1>
 
               <p className="mt-3 leading-7 text-[#758397]">
-                أدخلي البريد الإلكتروني وكلمة المرور
-                للدخول إلى الأكاديمية.
+                أدخل البريد الإلكتروني وكلمة
+                المرور للدخول إلى الأكاديمية.
               </p>
+
+              {nextPath && (
+                <div className="mt-4 rounded-xl border border-[#ead8b9] bg-[#fff8eb] px-4 py-3 text-sm font-bold leading-6 text-[#9a6b27]">
+                  بعد تسجيل الدخول ستعود مباشرة
+                  إلى البرنامج الذي اخترته.
+                </div>
+              )}
             </div>
 
             {error && (
@@ -551,7 +735,7 @@ export default function LoginPage() {
                           .value
                       )
                     }
-                    placeholder="أدخلي كلمة المرور"
+                    placeholder="أدخل كلمة المرور"
                     className="input-style px-12"
                     disabled={
                       loading
@@ -640,7 +824,9 @@ export default function LoginPage() {
                 ليس لديك عضوية؟
 
                 <Link
-                  href="/register"
+                  href={
+                    registerHref
+                  }
                   className="mr-1 font-bold text-[#a8752e]"
                 >
                   إرسال طلب عضوية
