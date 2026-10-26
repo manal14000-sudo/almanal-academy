@@ -2,7 +2,12 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+
 import {
   ArrowLeft,
   ArrowRight,
@@ -14,7 +19,6 @@ import {
   FileText,
   GraduationCap,
   Loader2,
-  MapPin,
   MonitorPlay,
   ShieldCheck,
   Target,
@@ -72,7 +76,9 @@ type Course = {
   brochure_url?: string | null;
 };
 
-function formatDate(value: string | null) {
+function formatDate(
+  value: string | null
+) {
   if (!value) {
     return "يحدد لاحقًا";
   }
@@ -85,13 +91,17 @@ function formatDate(value: string | null) {
         month: "long",
         day: "numeric",
       }
-    ).format(new Date(value));
+    ).format(
+      new Date(value)
+    );
   } catch {
     return "يحدد لاحقًا";
   }
 }
 
-function formatDateTime(value: string | null) {
+function formatDateTime(
+  value: string | null
+) {
   if (!value) {
     return "يحدد لاحقًا";
   }
@@ -106,7 +116,9 @@ function formatDateTime(value: string | null) {
         hour: "numeric",
         minute: "2-digit",
       }
-    ).format(new Date(value));
+    ).format(
+      new Date(value)
+    );
   } catch {
     return "يحدد لاحقًا";
   }
@@ -115,55 +127,142 @@ function formatDateTime(value: string | null) {
 function getTrainingTypeLabel(
   value: Course["training_type"]
 ) {
-  if (value === "live_remote") {
+  if (
+    value === "live_remote"
+  ) {
     return "عن بُعد مباشر";
   }
 
-  if (value === "in_person") {
+  if (
+    value === "in_person"
+  ) {
     return "حضوري";
   }
 
-  if (value === "asynchronous") {
+  if (
+    value === "asynchronous"
+  ) {
     return "غير متزامن";
   }
 
   return "يحدد لاحقًا";
 }
 
-function splitText(value: string | null) {
+function splitText(
+  value: string | null
+) {
   if (!value) {
     return [];
   }
 
   return value
     .split(/\r?\n|•|،(?=\s*)/)
-    .map((item) => item.trim())
+    .map(
+      (item) =>
+        item.trim()
+    )
     .filter(Boolean);
 }
 
+function getAccessToken() {
+  if (
+    typeof window ===
+    "undefined"
+  ) {
+    return null;
+  }
+
+  return (
+    localStorage.getItem(
+      "academy_access_token"
+    ) ||
+    sessionStorage.getItem(
+      "academy_access_token"
+    )
+  );
+}
+
+function clearAuthSession() {
+  if (
+    typeof window ===
+    "undefined"
+  ) {
+    return;
+  }
+
+  localStorage.removeItem(
+    "academy_access_token"
+  );
+
+  localStorage.removeItem(
+    "academy_refresh_token"
+  );
+
+  localStorage.removeItem(
+    "academy_user"
+  );
+
+  sessionStorage.removeItem(
+    "academy_access_token"
+  );
+
+  sessionStorage.removeItem(
+    "academy_refresh_token"
+  );
+
+  sessionStorage.removeItem(
+    "academy_user"
+  );
+}
+
 export default function CourseDetailsPage() {
-  const params = useParams();
+  const params =
+    useParams();
 
-  const courseId = useMemo(() => {
-    const rawId = params?.id;
+  const courseId =
+    useMemo(() => {
+      const rawId =
+        params?.id;
 
-    if (Array.isArray(rawId)) {
-      return rawId[0] || "";
-    }
+      if (
+        Array.isArray(rawId)
+      ) {
+        return (
+          rawId[0] || ""
+        );
+      }
 
-    return typeof rawId === "string"
-      ? rawId
-      : "";
-  }, [params]);
+      return typeof rawId ===
+        "string"
+        ? rawId
+        : "";
+    }, [params]);
 
-  const [course, setCourse] =
-    useState<Course | null>(null);
+  const [
+    course,
+    setCourse,
+  ] =
+    useState<Course | null>(
+      null
+    );
 
-  const [loading, setLoading] =
+  const [
+    loading,
+    setLoading,
+  ] =
     useState(true);
 
-  const [error, setError] =
+  const [
+    error,
+    setError,
+  ] =
     useState("");
+
+  const [
+    checkingRegistration,
+    setCheckingRegistration,
+  ] =
+    useState(false);
 
   useEffect(() => {
     if (!courseId) {
@@ -178,40 +277,53 @@ export default function CourseDetailsPage() {
     setError("");
 
     const supabaseUrl =
-      process.env.NEXT_PUBLIC_SUPABASE_URL;
+      process.env
+        .NEXT_PUBLIC_SUPABASE_URL;
 
     const supabaseKey =
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+      process.env
+        .NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-    if (!supabaseUrl || !supabaseKey) {
+    if (
+      !supabaseUrl ||
+      !supabaseKey
+    ) {
       setError(
         "تعذر تحميل بيانات البرنامج."
       );
 
       setLoading(false);
+
       return;
     }
 
     try {
-      const response = await fetch(
-        `${supabaseUrl}/rest/v1/courses?id=eq.${encodeURIComponent(
-          courseId
-        )}&select=*&limit=1`,
-        {
-          headers: {
-            apikey: supabaseKey,
-          },
-          cache: "no-store",
-        }
-      );
+      const response =
+        await fetch(
+          `${supabaseUrl}/rest/v1/courses?id=eq.${encodeURIComponent(
+            courseId
+          )}&select=*&limit=1`,
+          {
+            headers: {
+              apikey:
+                supabaseKey,
+            },
 
-      if (!response.ok) {
+            cache:
+              "no-store",
+          }
+        );
+
+      if (
+        !response.ok
+      ) {
         throw new Error(
           "تعذر تحميل تفاصيل البرنامج."
         );
       }
 
-      const data: Course[] =
+      const data:
+        Course[] =
         await response.json();
 
       if (!data[0]) {
@@ -220,7 +332,9 @@ export default function CourseDetailsPage() {
         );
       }
 
-      setCourse(data[0]);
+      setCourse(
+        data[0]
+      );
     } catch (err) {
       setError(
         err instanceof Error
@@ -229,6 +343,137 @@ export default function CourseDetailsPage() {
       );
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleRegistrationClick() {
+    if (!course) {
+      return;
+    }
+
+    setCheckingRegistration(
+      true
+    );
+
+    const registerPath =
+      `/courses/${course.id}/register`;
+
+    try {
+      const accessToken =
+        getAccessToken();
+
+      /*
+        لا توجد جلسة دخول:
+        نحفظ البرنامج ثم نرسل
+        الزائر إلى تسجيل الدخول.
+      */
+      if (!accessToken) {
+        localStorage.setItem(
+          "academy_return_to",
+          registerPath
+        );
+
+        window.location.href =
+          `/login?next=${encodeURIComponent(
+            registerPath
+          )}`;
+
+        return;
+      }
+
+      const supabaseUrl =
+        process.env
+          .NEXT_PUBLIC_SUPABASE_URL;
+
+      const supabaseKey =
+        process.env
+          .NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+      if (
+        !supabaseUrl ||
+        !supabaseKey
+      ) {
+        window.location.href =
+          registerPath;
+
+        return;
+      }
+
+      /*
+        نتأكد أن الجلسة ما زالت صالحة.
+      */
+      const userResponse =
+        await fetch(
+          `${supabaseUrl}/auth/v1/user`,
+          {
+            headers: {
+              apikey:
+                supabaseKey,
+
+              Authorization:
+                `Bearer ${accessToken}`,
+            },
+
+            cache:
+              "no-store",
+          }
+        );
+
+      /*
+        الجلسة سليمة:
+        يدخل مباشرة إلى تسجيل البرنامج.
+      */
+      if (
+        userResponse.ok
+      ) {
+        localStorage.removeItem(
+          "academy_return_to"
+        );
+
+        sessionStorage.removeItem(
+          "academy_return_to"
+        );
+
+        window.location.href =
+          registerPath;
+
+        return;
+      }
+
+      /*
+        الجلسة قديمة أو منتهية:
+        ننظفها ونحفظ البرنامج
+        ثم نطلب تسجيل الدخول.
+      */
+      clearAuthSession();
+
+      localStorage.setItem(
+        "academy_return_to",
+        registerPath
+      );
+
+      window.location.href =
+        `/login?next=${encodeURIComponent(
+          registerPath
+        )}`;
+    } catch {
+      /*
+        إذا تعذر التحقق من الجلسة
+        لا نفقد البرنامج المختار.
+      */
+      localStorage.setItem(
+        "academy_return_to",
+        registerPath
+      );
+
+      window.location.href =
+        `/login?next=${encodeURIComponent(
+          registerPath
+        )}`;
+    } finally {
+      setCheckingRegistration(
+        false
+      );
     }
   }
 
@@ -252,7 +497,10 @@ export default function CourseDetailsPage() {
     );
   }
 
-  if (error || !course) {
+  if (
+    error ||
+    !course
+  ) {
     return (
       <main
         dir="rtl"
@@ -277,7 +525,10 @@ export default function CourseDetailsPage() {
             href="/"
             className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#102f4c] px-5 py-3 font-bold text-white"
           >
-            <ArrowRight size={17} />
+            <ArrowRight
+              size={17}
+            />
+
             العودة للرئيسية
           </Link>
         </div>
@@ -286,13 +537,19 @@ export default function CourseDetailsPage() {
   }
 
   const objectives =
-    splitText(course.objectives);
+    splitText(
+      course.objectives
+    );
 
   const topics =
-    splitText(course.course_topics);
+    splitText(
+      course.course_topics
+    );
 
   const targetAudience =
-    splitText(course.target_audience);
+    splitText(
+      course.target_audience
+    );
 
   const price =
     course.price &&
@@ -352,7 +609,10 @@ export default function CourseDetailsPage() {
             href="/"
             className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-[#e6c791]"
           >
-            <ArrowRight size={16} />
+            <ArrowRight
+              size={16}
+            />
+
             العودة إلى البرامج
           </Link>
 
@@ -362,7 +622,9 @@ export default function CourseDetailsPage() {
               <div className="flex flex-wrap gap-2">
                 {course.category && (
                   <span className="rounded-full bg-[#b88739] px-3 py-1.5 text-xs font-bold text-white">
-                    {course.category}
+                    {
+                      course.category
+                    }
                   </span>
                 )}
 
@@ -380,12 +642,16 @@ export default function CourseDetailsPage() {
               </div>
 
               <h1 className="mt-5 text-3xl font-bold leading-[1.45] sm:text-4xl lg:text-5xl">
-                {course.title}
+                {
+                  course.title
+                }
               </h1>
 
               {course.short_description && (
                 <p className="mt-5 max-w-2xl text-base leading-8 text-white/75 sm:text-lg">
-                  {course.short_description}
+                  {
+                    course.short_description
+                  }
                 </p>
               )}
 
@@ -403,7 +669,11 @@ export default function CourseDetailsPage() {
                 />
 
                 <HeroInfo
-                  icon={<Clock3 size={18} />}
+                  icon={
+                    <Clock3
+                      size={18}
+                    />
+                  }
                   label="عدد الساعات"
                   value={
                     course.training_hours
@@ -431,7 +701,9 @@ export default function CourseDetailsPage() {
                     />
                   }
                   label="رسوم البرنامج"
-                  value={price}
+                  value={
+                    price
+                  }
                 />
               </div>
             </div>
@@ -440,8 +712,12 @@ export default function CourseDetailsPage() {
             <div className="order-1 min-h-[280px] overflow-hidden bg-[#173e61] lg:order-2 lg:min-h-[540px]">
               {course.image_url ? (
                 <img
-                  src={course.image_url}
-                  alt={course.title}
+                  src={
+                    course.image_url
+                  }
+                  alt={
+                    course.title
+                  }
                   className="h-full w-full object-cover"
                 />
               ) : (
@@ -462,48 +738,75 @@ export default function CourseDetailsPage() {
       {/* المحتوى */}
       <section className="py-10 sm:py-14">
         <div className="mx-auto grid max-w-[1450px] gap-7 px-4 sm:px-6 lg:grid-cols-[1fr_340px] lg:px-10">
-          {/* اليمين */}
+          {/* المحتوى الرئيسي */}
           <div className="space-y-6">
             {course.description && (
               <ContentSection
-                icon={<BookOpen size={22} />}
+                icon={
+                  <BookOpen
+                    size={22}
+                  />
+                }
                 title="نبذة عن البرنامج"
               >
                 <p className="whitespace-pre-line leading-8 text-[#66768a]">
-                  {course.description}
+                  {
+                    course.description
+                  }
                 </p>
               </ContentSection>
             )}
 
-            {objectives.length > 0 && (
+            {objectives.length >
+              0 && (
               <ContentSection
-                icon={<Target size={22} />}
+                icon={
+                  <Target
+                    size={22}
+                  />
+                }
                 title="أهداف البرنامج"
               >
                 <BulletList
-                  items={objectives}
+                  items={
+                    objectives
+                  }
                 />
               </ContentSection>
             )}
 
-            {topics.length > 0 && (
+            {topics.length >
+              0 && (
               <ContentSection
-                icon={<FileText size={22} />}
+                icon={
+                  <FileText
+                    size={22}
+                  />
+                }
                 title="محاور البرنامج"
               >
                 <BulletList
-                  items={topics}
+                  items={
+                    topics
+                  }
                 />
               </ContentSection>
             )}
 
-            {targetAudience.length > 0 && (
+            {targetAudience.length >
+              0 && (
               <ContentSection
-                icon={<Users size={22} />}
+                icon={
+                  <Users
+                    size={22}
+                  />
+                }
                 title="الفئة المستهدفة"
               >
                 <BulletList
-                  items={targetAudience}
+                  items={
+                    targetAudience
+                  }
                 />
               </ContentSection>
             )}
@@ -512,7 +815,9 @@ export default function CourseDetailsPage() {
               course.accreditation_number) && (
               <ContentSection
                 icon={
-                  <ShieldCheck size={22} />
+                  <ShieldCheck
+                    size={22}
+                  />
                 }
                 title="الجهة التدريبية والاعتماد"
               >
@@ -540,7 +845,11 @@ export default function CourseDetailsPage() {
 
             {course.certificate_enabled && (
               <ContentSection
-                icon={<Award size={22} />}
+                icon={
+                  <Award
+                    size={22}
+                  />
+                }
                 title="الشهادة"
               >
                 <div className="rounded-2xl border border-green-100 bg-green-50 p-5">
@@ -583,7 +892,9 @@ export default function CourseDetailsPage() {
               course.allow_recordings) && (
               <ContentSection
                 icon={
-                  <GraduationCap size={22} />
+                  <GraduationCap
+                    size={22}
+                  />
                 }
                 title="ما يتضمنه البرنامج"
               >
@@ -670,13 +981,35 @@ export default function CourseDetailsPage() {
               <div className="my-6 h-px bg-[#eee3d3]" />
 
               {course.registration_open ? (
-                <Link
-                  href={`/courses/${course.id}/register`}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#b88739] px-5 py-3.5 font-bold text-white transition hover:bg-[#a8752e]"
+                <button
+                  type="button"
+                  onClick={
+                    handleRegistrationClick
+                  }
+                  disabled={
+                    checkingRegistration
+                  }
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#b88739] px-5 py-3.5 font-bold text-white transition hover:bg-[#a8752e] disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  التسجيل في البرنامج
-                  <ArrowLeft size={17} />
-                </Link>
+                  {checkingRegistration ? (
+                    <>
+                      <Loader2
+                        size={17}
+                        className="animate-spin"
+                      />
+
+                      جاري التحقق...
+                    </>
+                  ) : (
+                    <>
+                      التسجيل في البرنامج
+
+                      <ArrowLeft
+                        size={17}
+                      />
+                    </>
+                  )}
+                </button>
               ) : (
                 <div className="rounded-xl bg-[#f3f4f6] px-5 py-3.5 text-center font-bold text-[#66768a]">
                   التسجيل مغلق حاليًا
@@ -684,9 +1017,9 @@ export default function CourseDetailsPage() {
               )}
 
               <p className="mt-4 text-center text-xs leading-6 text-[#8a96a5]">
-                يمكنك الاطلاع على تفاصيل البرنامج
-                كاملة قبل إنشاء الحساب أو تسجيل
-                الدخول.
+                يمكنك الاطلاع على تفاصيل
+                البرنامج كاملة قبل إنشاء
+                الحساب أو تسجيل الدخول.
               </p>
             </div>
           </aside>
@@ -709,7 +1042,10 @@ export default function CourseDetailsPage() {
             href="/"
             className="inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
           >
-            <ArrowRight size={16} />
+            <ArrowRight
+              size={16}
+            />
+
             العودة إلى الصفحة الرئيسية
           </Link>
         </div>
@@ -777,21 +1113,26 @@ function BulletList({
 }) {
   return (
     <div className="space-y-3">
-      {items.map((item, index) => (
-        <div
-          key={`${item}-${index}`}
-          className="flex items-start gap-3 rounded-2xl bg-[#faf8f4] px-4 py-3"
-        >
-          <CheckCircle2
-            size={18}
-            className="mt-1 shrink-0 text-[#b88739]"
-          />
+      {items.map(
+        (
+          item,
+          index
+        ) => (
+          <div
+            key={`${item}-${index}`}
+            className="flex items-start gap-3 rounded-2xl bg-[#faf8f4] px-4 py-3"
+          >
+            <CheckCircle2
+              size={18}
+              className="mt-1 shrink-0 text-[#b88739]"
+            />
 
-          <p className="leading-7 text-[#66768a]">
-            {item}
-          </p>
-        </div>
-      ))}
+            <p className="leading-7 text-[#66768a]">
+              {item}
+            </p>
+          </div>
+        )
+      )}
     </div>
   );
 }
