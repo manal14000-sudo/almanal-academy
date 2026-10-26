@@ -23,6 +23,7 @@ import {
   PackageCheck,
   ReceiptText,
   ShieldCheck,
+  Sparkles,
   Upload,
   WalletCards,
   XCircle,
@@ -148,7 +149,7 @@ function registrationStatusInfo(
       title:
         "تم اعتماد التسجيل",
       description:
-        "تم اعتماد تسجيلك وسدادك بنجاح، وأصبح محتوى البرنامج متاحًا لك.",
+        "تم اعتماد تسجيلك وأصبح محتوى البرنامج متاحًا لك.",
       type: "approved" as const,
     };
   }
@@ -342,6 +343,23 @@ export default function CourseRegistrationPage() {
       selectedPackageId,
     ]);
 
+  const isFree =
+    useMemo(() => {
+      if (
+        !selectedPackage
+      ) {
+        return false;
+      }
+
+      return (
+        Number(
+          selectedPackage.price
+        ) === 0
+      );
+    }, [
+      selectedPackage,
+    ]);
+
   const registrationInfo =
     useMemo(() => {
       if (
@@ -357,10 +375,6 @@ export default function CourseRegistrationPage() {
       existingRegistration,
     ]);
 
-  /*
-    الحالات التي لا نسمح فيها
-    بإرسال إيصال جديد.
-  */
   const registrationLocked =
     useMemo(() => {
       if (
@@ -447,9 +461,6 @@ export default function CourseRegistrationPage() {
           `Bearer ${accessToken}`,
       };
 
-      /*
-        1 ـ التحقق من المستخدم الحالي
-      */
       const userResponse =
         await fetch(
           `${supabaseUrl}/auth/v1/user`,
@@ -485,9 +496,6 @@ export default function CourseRegistrationPage() {
         );
       }
 
-      /*
-        2 ـ تحميل بيانات الدورة
-      */
       const courseResponse =
         await fetch(
           `${supabaseUrl}/rest/v1/courses?id=eq.${encodeURIComponent(
@@ -535,9 +543,6 @@ export default function CourseRegistrationPage() {
         currentCourse
       );
 
-      /*
-        3 ـ تحميل الباقات
-      */
       const packagesResponse =
         await fetch(
           `${supabaseUrl}/rest/v1/course_packages?course_id=eq.${encodeURIComponent(
@@ -575,10 +580,6 @@ export default function CourseRegistrationPage() {
         );
       }
 
-      /*
-        4 ـ البحث عن آخر تسجيل
-        للمتدرب في نفس الدورة
-      */
       const registrationResponse =
         await fetch(
           `${supabaseUrl}/rest/v1/course_registrations?course_id=eq.${encodeURIComponent(
@@ -611,11 +612,6 @@ export default function CourseRegistrationPage() {
             registration
           );
 
-          /*
-            إذا كان التسجيل مرتبطًا
-            بباقة موجودة نختارها
-            تلقائيًا.
-          */
           if (
             registration.package_id &&
             packagesData.some(
@@ -635,9 +631,6 @@ export default function CourseRegistrationPage() {
         }
       }
 
-      /*
-        5 ـ إعدادات الأكاديمية
-      */
       const settingsResponse =
         await fetch(
           `${supabaseUrl}/rest/v1/academy_settings?select=academy_name,whatsapp_number,contact_email,bank_account_id,payment_instructions&limit=1`,
@@ -797,14 +790,126 @@ export default function CourseRegistrationPage() {
     setError("");
   }
 
-  async function handleSubmit() {
+  async function handleFreeRegistration() {
     setError("");
     setSuccess("");
 
-    /*
-      حماية إضافية من
-      الإرسال المكرر.
-    */
+    if (
+      !selectedPackage
+    ) {
+      setError(
+        "يرجى اختيار الباقة."
+      );
+
+      return;
+    }
+
+    if (
+      !isFree
+    ) {
+      setError(
+        "هذه الباقة ليست مجانية."
+      );
+
+      return;
+    }
+
+    const supabaseUrl =
+      process.env
+        .NEXT_PUBLIC_SUPABASE_URL;
+
+    const supabaseKey =
+      process.env
+        .NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+    const accessToken =
+      getAccessToken();
+
+    if (
+      !supabaseUrl ||
+      !supabaseKey ||
+      !accessToken
+    ) {
+      setError(
+        "انتهت جلسة تسجيل الدخول. يرجى تسجيل الدخول مرة أخرى."
+      );
+
+      return;
+    }
+
+    setSubmitting(true);
+
+    try {
+      const response =
+        await fetch(
+          `${supabaseUrl}/rest/v1/rpc/register_free_course`,
+          {
+            method:
+              "POST",
+
+            headers: {
+              apikey:
+                supabaseKey,
+
+              Authorization:
+                `Bearer ${accessToken}`,
+
+              "Content-Type":
+                "application/json",
+            },
+
+            body:
+              JSON.stringify({
+                p_course_id:
+                  courseId,
+
+                p_package_id:
+                  selectedPackage.id,
+              }),
+          }
+        );
+
+      const result =
+        await response
+          .json()
+          .catch(
+            () =>
+              null
+          );
+
+      if (
+        !response.ok
+      ) {
+        throw new Error(
+          result?.message ||
+            "تعذر إتمام التسجيل المجاني."
+        );
+      }
+
+      setSuccess(
+        result?.already_registered
+          ? "أنت مسجل بالفعل في هذا البرنامج."
+          : "تم تسجيلك في البرنامج المجاني بنجاح."
+      );
+
+      await loadPage();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "حدث خطأ أثناء التسجيل المجاني."
+      );
+    } finally {
+      setSubmitting(
+        false
+      );
+    }
+  }
+
+  async function handlePaidSubmit() {
+    setError("");
+    setSuccess("");
+
     if (
       registrationLocked
     ) {
@@ -825,19 +930,10 @@ export default function CourseRegistrationPage() {
       return;
     }
 
-    /*
-      التسجيل المجاني سنربطه
-      في الخطوة التالية بمسار
-      مستقل دون إيصال.
-    */
     if (
-      Number(
-        selectedPackage.price
-      ) === 0
+      isFree
     ) {
-      setError(
-        "هذه الباقة مجانية ولا تحتاج إلى إيصال. سيتم تفعيل التسجيل المجاني في الخطوة التالية."
-      );
+      await handleFreeRegistration();
 
       return;
     }
@@ -891,9 +987,6 @@ export default function CourseRegistrationPage() {
       "";
 
     try {
-      /*
-        التحقق من الحساب
-      */
       const userResponse =
         await fetch(
           `${supabaseUrl}/auth/v1/user`,
@@ -925,11 +1018,6 @@ export default function CourseRegistrationPage() {
         );
       }
 
-      /*
-        نتحقق مرة أخرى مباشرة
-        قبل الإرسال حتى لا يحدث
-        تسجيل مزدوج من تبويبين.
-      */
       const checkResponse =
         await fetch(
           `${supabaseUrl}/rest/v1/course_registrations?course_id=eq.${encodeURIComponent(
@@ -992,20 +1080,12 @@ export default function CourseRegistrationPage() {
           .pop() ||
         "file";
 
-      /*
-        اسم التخزين ASCII
-        بينما نرسل الاسم العربي
-        الأصلي إلى قاعدة البيانات.
-      */
       const safeFileName =
         `receipt-${Date.now()}.${extension}`;
 
       uploadedPath =
         `${user.id}/${courseId}/${safeFileName}`;
 
-      /*
-        رفع الإيصال
-      */
       const storageResponse =
         await fetch(
           `${supabaseUrl}/storage/v1/object/payment-receipts/${storagePathEncode(
@@ -1051,10 +1131,6 @@ export default function CourseRegistrationPage() {
         );
       }
 
-      /*
-        إرسال التسجيل والسداد
-        من خلال RPC الموجودة.
-      */
       const rpcResponse =
         await fetch(
           `${supabaseUrl}/rest/v1/rpc/submit_course_payment`,
@@ -1105,11 +1181,6 @@ export default function CourseRegistrationPage() {
                 null
             );
 
-        /*
-          إذا فشلت قاعدة البيانات
-          نحذف الملف المرفوع حتى
-          لا يبقى إيصال يتيم.
-        */
         try {
           await fetch(
             `${supabaseUrl}/storage/v1/object/payment-receipts/${storagePathEncode(
@@ -1144,18 +1215,7 @@ export default function CourseRegistrationPage() {
         null
       );
 
-      /*
-        نعيد قراءة الصفحة بدلاً
-        من إرسال المتدرب للمحتوى
-        مباشرة، حتى يرى حالة
-        «بانتظار المراجعة».
-      */
-      window.setTimeout(
-        async () => {
-          await loadPage();
-        },
-        800
-      );
+      await loadPage();
     } catch (err) {
       setError(
         err instanceof Error
@@ -1303,7 +1363,6 @@ export default function CourseRegistrationPage() {
           </div>
         )}
 
-        {/* حالة التسجيل الحالية */}
         {registrationInfo && (
           <RegistrationStatusCard
             info={
@@ -1439,225 +1498,26 @@ export default function CourseRegistrationPage() {
               )}
             </Card>
 
-            {!registrationLocked && (
-              <>
-                <Card
-                  icon={
-                    <Banknote
-                      size={21}
-                    />
-                  }
-                  title="بيانات التحويل البنكي"
-                  subtitle="حوّل قيمة الباقة ثم ارفع الإيصال"
-                >
-                  {bankAccount ? (
-                    <div className="space-y-4">
-                      <div className="grid gap-4 md:grid-cols-2">
-                        <Info
-                          label="البنك"
-                          value={
-                            bankAccount.bank_name
-                          }
-                        />
-
-                        <Info
-                          label="اسم المستفيد"
-                          value={
-                            bankAccount.beneficiary_name
-                          }
-                        />
-                      </div>
-
-                      <div className="rounded-2xl border border-[#eadfce] bg-[#fffaf2] p-5">
-                        <p className="text-xs text-[#7c8898]">
-                          رقم الآيبان
-                        </p>
-
-                        <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                          <p
-                            dir="ltr"
-                            className="break-all text-lg font-bold"
-                          >
-                            {
-                              bankAccount.iban
-                            }
-                          </p>
-
-                          <button
-                            type="button"
-                            onClick={
-                              copyIban
-                            }
-                            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#b88739] px-4 py-2.5 text-sm font-bold text-[#9d6d2a]"
-                          >
-                            {copied ? (
-                              <>
-                                <Check
-                                  size={16}
-                                />
-
-                                تم النسخ
-                              </>
-                            ) : (
-                              <>
-                                <Copy
-                                  size={16}
-                                />
-
-                                نسخ الآيبان
-                              </>
-                            )}
-                          </button>
-                        </div>
-                      </div>
-
-                      {bankAccount.account_number && (
-                        <Info
-                          label="رقم الحساب"
-                          value={
-                            bankAccount.account_number
-                          }
-                        />
-                      )}
-
-                      {bankAccount.qr_code_url && (
-                        <div className="rounded-2xl bg-[#faf8f4] p-5 text-center">
-                          <p className="mb-4 text-sm font-bold">
-                            باركود التحويل
-                          </p>
-
-                          <img
-                            src={
-                              bankAccount.qr_code_url
-                            }
-                            alt="باركود التحويل"
-                            className="mx-auto max-h-56 rounded-xl object-contain"
-                          />
-                        </div>
-                      )}
-
-                      {settings?.payment_instructions && (
-                        <div className="rounded-xl bg-[#faf8f4] p-4 text-sm leading-7 text-[#657487]">
-                          {
-                            settings.payment_instructions
-                          }
-                        </div>
-                      )}
-                    </div>
-                  ) : (
-                    <div className="rounded-xl bg-[#fff4df] p-4 text-sm font-bold leading-7 text-[#ad772c]">
-                      بيانات الحساب البنكي
-                      غير متاحة حاليًا.
-                    </div>
-                  )}
-                </Card>
-
-                <Card
-                  icon={
-                    <ReceiptText
-                      size={21}
-                    />
-                  }
-                  title="رفع إيصال السداد"
-                  subtitle="بعد التحويل ارفع صورة الإيصال أو PDF"
-                >
-                  <div className="grid gap-5 md:grid-cols-2">
-                    <div>
-                      <label className="mb-2 block text-sm font-bold">
-                        إيصال السداد *
-                      </label>
-
-                      <label className="flex min-h-44 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#ddccb5] bg-[#fcfaf6] p-5 text-center">
-                        <Upload
-                          size={32}
-                          className="text-[#b88739]"
-                        />
-
-                        <p className="mt-3 font-bold">
-                          اختيار الإيصال
-                        </p>
-
-                        <p className="mt-1 text-xs text-[#8a96a5]">
-                          JPG أو PNG أو PDF
-                          — بحد أقصى 10 MB
-                        </p>
-
-                        {receiptFile && (
-                          <div className="mt-4 flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-xs font-bold">
-                            <FileText
-                              size={15}
-                            />
-
-                            {
-                              receiptFile.name
-                            }
-                          </div>
-                        )}
-
-                        <input
-                          type="file"
-                          accept="image/jpeg,image/png,application/pdf"
-                          onChange={
-                            handleReceiptFile
-                          }
-                          className="hidden"
-                        />
-                      </label>
-                    </div>
-
-                    <div>
-                      <label className="mb-2 block text-sm font-bold">
-                        تاريخ التحويل
-                      </label>
-
-                      <input
-                        type="date"
-                        value={
-                          paymentDate
-                        }
-                        onChange={(
-                          event
-                        ) =>
-                          setPaymentDate(
-                            event.target
-                              .value
-                          )
-                        }
-                        className="input-style"
+            {!registrationLocked &&
+              isFree && (
+                <div className="rounded-3xl border border-green-200 bg-green-50 p-6 shadow-sm">
+                  <div className="flex items-start gap-4">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-green-100 text-green-700">
+                      <Sparkles
+                        size={23}
                       />
-
-                      <div className="mt-4 rounded-xl bg-[#faf8f4] p-4">
-                        <p className="text-xs text-[#7c8898]">
-                          بعد الإرسال
-                        </p>
-
-                        <p className="mt-2 font-bold text-[#ad772c]">
-                          بانتظار اعتماد
-                          السداد
-                        </p>
-                      </div>
                     </div>
-                  </div>
-                </Card>
-
-                <div className="rounded-2xl border border-[#eadfce] bg-white p-5 shadow-sm sm:p-6">
-                  <div className="flex items-start gap-3">
-                    <ShieldCheck
-                      size={22}
-                      className="mt-1 shrink-0 text-[#b88739]"
-                    />
 
                     <div>
-                      <h3 className="font-bold">
-                        بعد إرسال الطلب
-                      </h3>
+                      <h2 className="text-lg font-bold text-green-800">
+                        هذه الباقة مجانية
+                      </h2>
 
-                      <p className="mt-2 text-sm leading-7 text-[#657487]">
-                        تتم مراجعة إيصال
-                        السداد، وبعد اعتماده
-                        يتم تفعيل محتوى الدورة
-                        والمواد التي تشملها
-                        الباقة.
+                      <p className="mt-2 text-sm leading-7 text-green-800/80">
+                        لا تحتاج إلى تحويل
+                        بنكي أو رفع إيصال.
+                        اضغط الزر أدناه لإتمام
+                        التسجيل مباشرة.
                       </p>
                     </div>
                   </div>
@@ -1666,14 +1526,12 @@ export default function CourseRegistrationPage() {
                     type="button"
                     disabled={
                       submitting ||
-                      !selectedPackage ||
-                      !receiptFile ||
-                      !bankAccount
+                      !selectedPackage
                     }
                     onClick={
-                      handleSubmit
+                      handleFreeRegistration
                     }
-                    className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-5 py-4 font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                    className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-green-700 px-5 py-4 font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {submitting ? (
                       <>
@@ -1682,22 +1540,281 @@ export default function CourseRegistrationPage() {
                           className="animate-spin"
                         />
 
-                        جاري إرسال الطلب...
+                        جاري التسجيل...
                       </>
                     ) : (
                       <>
-                        <CreditCard
+                        <CheckCircle2
                           size={19}
                         />
 
-                        لقد سددت — إرسال
-                        الطلب
+                        التسجيل مجانًا
                       </>
                     )}
                   </button>
                 </div>
-              </>
-            )}
+              )}
+
+            {!registrationLocked &&
+              !isFree && (
+                <>
+                  <Card
+                    icon={
+                      <Banknote
+                        size={21}
+                      />
+                    }
+                    title="بيانات التحويل البنكي"
+                    subtitle="حوّل قيمة الباقة ثم ارفع الإيصال"
+                  >
+                    {bankAccount ? (
+                      <div className="space-y-4">
+                        <div className="grid gap-4 md:grid-cols-2">
+                          <Info
+                            label="البنك"
+                            value={
+                              bankAccount.bank_name
+                            }
+                          />
+
+                          <Info
+                            label="اسم المستفيد"
+                            value={
+                              bankAccount.beneficiary_name
+                            }
+                          />
+                        </div>
+
+                        <div className="rounded-2xl border border-[#eadfce] bg-[#fffaf2] p-5">
+                          <p className="text-xs text-[#7c8898]">
+                            رقم الآيبان
+                          </p>
+
+                          <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                            <p
+                              dir="ltr"
+                              className="break-all text-lg font-bold"
+                            >
+                              {
+                                bankAccount.iban
+                              }
+                            </p>
+
+                            <button
+                              type="button"
+                              onClick={
+                                copyIban
+                              }
+                              className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#b88739] px-4 py-2.5 text-sm font-bold text-[#9d6d2a]"
+                            >
+                              {copied ? (
+                                <>
+                                  <Check
+                                    size={16}
+                                  />
+
+                                  تم النسخ
+                                </>
+                              ) : (
+                                <>
+                                  <Copy
+                                    size={16}
+                                  />
+
+                                  نسخ الآيبان
+                                </>
+                              )}
+                            </button>
+                          </div>
+                        </div>
+
+                        {bankAccount.account_number && (
+                          <Info
+                            label="رقم الحساب"
+                            value={
+                              bankAccount.account_number
+                            }
+                          />
+                        )}
+
+                        {bankAccount.qr_code_url && (
+                          <div className="rounded-2xl bg-[#faf8f4] p-5 text-center">
+                            <p className="mb-4 text-sm font-bold">
+                              باركود التحويل
+                            </p>
+
+                            <img
+                              src={
+                                bankAccount.qr_code_url
+                              }
+                              alt="باركود التحويل"
+                              className="mx-auto max-h-56 rounded-xl object-contain"
+                            />
+                          </div>
+                        )}
+
+                        {settings?.payment_instructions && (
+                          <div className="rounded-xl bg-[#faf8f4] p-4 text-sm leading-7 text-[#657487]">
+                            {
+                              settings.payment_instructions
+                            }
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="rounded-xl bg-[#fff4df] p-4 text-sm font-bold leading-7 text-[#ad772c]">
+                        بيانات الحساب البنكي
+                        غير متاحة حاليًا.
+                      </div>
+                    )}
+                  </Card>
+
+                  <Card
+                    icon={
+                      <ReceiptText
+                        size={21}
+                      />
+                    }
+                    title="رفع إيصال السداد"
+                    subtitle="بعد التحويل ارفع صورة الإيصال أو PDF"
+                  >
+                    <div className="grid gap-5 md:grid-cols-2">
+                      <div>
+                        <label className="mb-2 block text-sm font-bold">
+                          إيصال السداد *
+                        </label>
+
+                        <label className="flex min-h-44 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#ddccb5] bg-[#fcfaf6] p-5 text-center">
+                          <Upload
+                            size={32}
+                            className="text-[#b88739]"
+                          />
+
+                          <p className="mt-3 font-bold">
+                            اختيار الإيصال
+                          </p>
+
+                          <p className="mt-1 text-xs text-[#8a96a5]">
+                            JPG أو PNG أو PDF
+                            — بحد أقصى 10 MB
+                          </p>
+
+                          {receiptFile && (
+                            <div className="mt-4 flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-xs font-bold">
+                              <FileText
+                                size={15}
+                              />
+
+                              {
+                                receiptFile.name
+                              }
+                            </div>
+                          )}
+
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,application/pdf"
+                            onChange={
+                              handleReceiptFile
+                            }
+                            className="hidden"
+                          />
+                        </label>
+                      </div>
+
+                      <div>
+                        <label className="mb-2 block text-sm font-bold">
+                          تاريخ التحويل
+                        </label>
+
+                        <input
+                          type="date"
+                          value={
+                            paymentDate
+                          }
+                          onChange={(
+                            event
+                          ) =>
+                            setPaymentDate(
+                              event.target
+                                .value
+                            )
+                          }
+                          className="input-style"
+                        />
+
+                        <div className="mt-4 rounded-xl bg-[#faf8f4] p-4">
+                          <p className="text-xs text-[#7c8898]">
+                            بعد الإرسال
+                          </p>
+
+                          <p className="mt-2 font-bold text-[#ad772c]">
+                            بانتظار اعتماد
+                            السداد
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </Card>
+
+                  <div className="rounded-2xl border border-[#eadfce] bg-white p-5 shadow-sm sm:p-6">
+                    <div className="flex items-start gap-3">
+                      <ShieldCheck
+                        size={22}
+                        className="mt-1 shrink-0 text-[#b88739]"
+                      />
+
+                      <div>
+                        <h3 className="font-bold">
+                          بعد إرسال الطلب
+                        </h3>
+
+                        <p className="mt-2 text-sm leading-7 text-[#657487]">
+                          تتم مراجعة إيصال
+                          السداد، وبعد اعتماده
+                          يتم تفعيل محتوى الدورة
+                          والمواد التي تشملها
+                          الباقة.
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={
+                        submitting ||
+                        !selectedPackage ||
+                        !receiptFile ||
+                        !bankAccount
+                      }
+                      onClick={
+                        handlePaidSubmit
+                      }
+                      className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-5 py-4 font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {submitting ? (
+                        <>
+                          <Loader2
+                            size={19}
+                            className="animate-spin"
+                          />
+
+                          جاري إرسال الطلب...
+                        </>
+                      ) : (
+                        <>
+                          <CreditCard
+                            size={19}
+                          />
+
+                          لقد سددت — إرسال
+                          الطلب
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </>
+              )}
           </section>
 
           <aside className="space-y-6">
@@ -1732,9 +1849,7 @@ export default function CourseRegistrationPage() {
                   <SummaryRow
                     label="السعر"
                     value={
-                      Number(
-                        selectedPackage.price
-                      ) === 0
+                      isFree
                         ? "مجانية"
                         : `${Number(
                             selectedPackage.price
