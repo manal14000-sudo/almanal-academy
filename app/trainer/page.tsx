@@ -15,6 +15,7 @@ import {
   FileText,
   GraduationCap,
   Home,
+  ImageIcon,
   LayoutDashboard,
   Library,
   LogOut,
@@ -153,6 +154,11 @@ const menuItems = [
     label: "الاحتياج التدريبي",
     href: "/trainer/training-needs",
     icon: Target,
+  },
+  {
+    label: "المجالات التدريبية",
+    href: "/trainer/training-categories",
+    icon: ImageIcon,
   },
   {
     label: "البرامج المقترحة والتصويت",
