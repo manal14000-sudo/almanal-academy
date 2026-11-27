@@ -77,7 +77,7 @@ type Course = {
   brochure_url?: string | null;
 };
 
-import { formatDateRange } from "@/lib/dates";
+import { arabicDays, formatDateRange } from "@/lib/dates";
 
 function formatDate(
   value: string | null
@@ -958,7 +958,7 @@ export default function CourseDetailsPage() {
                   label="عدد الأيام"
                   value={
                     course.training_days
-                      ? `${course.training_days} يوم`
+                      ? arabicDays(Number(course.training_days))
                       : "يحدد لاحقًا"
                   }
                 />
