@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  MarketingConsentCheckbox,
+  saveMarketingConsent,
+} from "@/components/MarketingConsent";
+
 import Link from "next/link";
 import { NATIONALITIES } from "@/lib/nationalities";
 import { splitName } from "@/lib/manar-export";
@@ -276,6 +281,7 @@ export default function CompleteProfilePage() {
   ] = useState("");
 
   const [nationality, setNationality] = useState("");
+  const [marketingConsent, setMarketingConsent] = useState(false);
 
   const [firstName, setFirstName] = useState("");
   const [secondName, setSecondName] = useState("");
@@ -834,6 +840,9 @@ export default function CompleteProfilePage() {
         }
       ).catch(() => null);
 
+      /* حفظ قرار استقبال العروض */
+      await saveMarketingConsent(marketingConsent).catch(() => null);
+
       /*
         نتأكد بعد الحفظ أن البيانات
         تغيرت فعلاً في قاعدة البيانات.
@@ -1339,6 +1348,13 @@ export default function CompleteProfilePage() {
                 </div>
               </Field>
             </div>
+          </div>
+
+          <div className="mt-8">
+            <MarketingConsentCheckbox
+              checked={marketingConsent}
+              onChange={setMarketingConsent}
+            />
           </div>
 
           <div className="mt-8 border-t border-[#eee7dc] pt-6">
