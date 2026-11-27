@@ -1,5 +1,6 @@
 "use client";
 
+import PushSetup from "@/components/PushSetup";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -635,6 +636,8 @@ export default function TrainerPage() {
 
           <div className="p-6 lg:p-10">
             {/* الترحيب */}
+            <PushSetup />
+
             <section className="relative mb-8 overflow-hidden rounded-3xl bg-[#123552] p-8 text-white shadow-sm lg:p-10">
               <div className="absolute -left-12 -top-24 h-72 w-72 rounded-full border-[48px] border-white/5" />
 
