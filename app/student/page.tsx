@@ -1,5 +1,7 @@
 "use client";
 
+import { MarketingConsentCard } from "@/components/MarketingConsent";
+
 import Link from "next/link";
 import {
   useEffect,
@@ -1502,6 +1504,8 @@ export default function StudentDashboardPage() {
             </div>
           )}
         </section>
+
+        <MarketingConsentCard />
       </div>
     </main>
   );
