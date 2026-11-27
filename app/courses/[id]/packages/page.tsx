@@ -42,6 +42,7 @@ type CoursePackage = {
   includes_materials: boolean;
   includes_recordings: boolean;
   recordings_access_days: number | null;
+  extra_benefits?: string | null;
   materials_download_allowed: boolean;
   is_active: boolean;
   sort_order: number | null;
@@ -1265,6 +1266,18 @@ export default function CoursePackagesPage() {
                             item.includes_recordings
                           }
                         />
+
+                        {(item.extra_benefits || "")
+                          .split("\n")
+                          .map((line) => line.trim())
+                          .filter(Boolean)
+                          .map((line) => (
+                            <Feature
+                              key={line}
+                              label={line}
+                              enabled
+                            />
+                          ))}
                       </div>
 
                       <div className="mt-5 flex items-center justify-between border-t border-[#f0ebe3] pt-4">
