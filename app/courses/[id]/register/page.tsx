@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { formatDateRange } from "@/lib/dates";
 import {
   useEffect,
   useMemo,
@@ -42,6 +43,9 @@ type Course = {
   certificate_enabled: boolean;
   contact_whatsapp: string | null;
   contact_email: string | null;
+  start_at: string | null;
+  end_at: string | null;
+  schedule_note: string | null;
 };
 
 type CoursePackage = {
@@ -510,7 +514,7 @@ export default function CourseRegistrationPage() {
         await fetch(
           `${supabaseUrl}/rest/v1/courses?id=eq.${encodeURIComponent(
             courseId
-          )}&status=eq.published&is_visible=eq.true&select=id,title,short_description,training_type,registration_open,certificate_enabled,contact_whatsapp,contact_email`,
+          )}&status=eq.published&is_visible=eq.true&select=id,title,short_description,training_type,registration_open,certificate_enabled,contact_whatsapp,contact_email,start_at,end_at,schedule_note`,
           {
             headers,
             cache:
@@ -1910,6 +1914,15 @@ export default function CourseRegistrationPage() {
                   <p className="mt-1 font-bold">
                     {course.title}
                   </p>
+
+                  {(course.start_at || course.schedule_note) && (
+                    <p className="mt-1 text-xs leading-6 text-[#7c8898]">
+                      {formatDateRange(course.start_at, course.end_at, "")}
+                      {course.schedule_note
+                        ? ` — ${course.schedule_note}`
+                        : ""}
+                    </p>
+                  )}
                 </div>
               </div>
 
