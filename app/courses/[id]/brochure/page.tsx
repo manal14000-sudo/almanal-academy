@@ -21,6 +21,7 @@ type Course = {
   brochure_url: string | null;
   brochure_type: "image" | "pdf" | null;
   brochure_download_allowed: boolean;
+  extra_brochures?: { url: string; type: "image" | "pdf" }[] | null;
 };
 
 export default function StudentCourseBrochurePage() {
@@ -77,7 +78,7 @@ export default function StudentCourseBrochurePage() {
         await fetch(
           `${supabaseUrl}/rest/v1/courses?id=eq.${encodeURIComponent(
             courseId
-          )}&status=eq.published&is_visible=eq.true&select=id,title,short_description,brochure_url,brochure_type,brochure_download_allowed&limit=1`,
+          )}&status=eq.published&is_visible=eq.true&select=id,title,short_description,brochure_url,brochure_type,brochure_download_allowed,extra_brochures&limit=1`,
           {
             headers: {
               apikey:
@@ -205,7 +206,7 @@ export default function StudentCourseBrochurePage() {
           )}
         </div>
 
-        {!course.brochure_url ? (
+        {!course.brochure_url && !(course.extra_brochures || []).length ? (
           <div className="rounded-3xl border border-dashed border-[#d9ccb9] bg-white px-6 py-16 text-center">
             <ImageIcon
               size={50}
@@ -220,7 +221,7 @@ export default function StudentCourseBrochurePage() {
               سيتم عرض البروشور هنا عند إضافته.
             </p>
           </div>
-        ) : (
+        ) : course.brochure_url ? (
           <section className="rounded-3xl border border-[#eee3d3] bg-white p-4 shadow-sm sm:p-6">
             <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
@@ -343,7 +344,57 @@ export default function StudentCourseBrochurePage() {
               </div>
             </div>
           </section>
-        )}
+        ) : null}
+
+        {(course.extra_brochures || []).map((b, i) => (
+          <section
+            key={b.url}
+            className="mt-6 rounded-3xl border border-[#eee3d3] bg-white p-4 shadow-sm sm:p-6"
+          >
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-lg font-bold">
+                بروشور {course.brochure_url ? i + 2 : i + 1}
+              </h2>
+              <div className="flex flex-wrap gap-2">
+                <a
+                  href={b.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#b88739] px-4 py-2.5 text-sm font-bold text-[#9d6d2a]"
+                >
+                  <Eye size={16} /> فتح
+                </a>
+                {course.brochure_download_allowed && (
+                  <a
+                    href={b.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    download
+                    className="inline-flex items-center gap-2 rounded-xl border border-[#ddd5c8] px-4 py-2.5 text-sm font-bold"
+                  >
+                    <Download size={16} /> تحميل
+                  </a>
+                )}
+              </div>
+            </div>
+            {b.type === "pdf" ? (
+              <div className="overflow-hidden rounded-2xl border border-[#eee3d3]">
+                <iframe
+                  src={b.url}
+                  title={`بروشور ${i + 2} ${course.title}`}
+                  className="h-[70vh] min-h-[520px] w-full"
+                />
+              </div>
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={b.url}
+                alt={`بروشور ${i + 2} ${course.title}`}
+                className="mx-auto max-h-[850px] w-auto max-w-full rounded-2xl object-contain"
+              />
+            )}
+          </section>
+        ))}
       </div>
 
       {showLargePreview &&
