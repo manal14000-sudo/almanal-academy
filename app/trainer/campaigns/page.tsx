@@ -147,13 +147,6 @@ export default function CampaignsPage() {
     return p.first_name || (p.full_name || "").trim().split(/\s+/)[0] || "";
   }
 
-  function link(p: Profile) {
-    const wa = toWhatsappNumber(p.phone);
-    if (!wa) return "#";
-    const text = message.replace(/\{الاسم\}/g, firstName(p));
-    return `https://wa.me/${wa}?text=${encodeURIComponent(text)}`;
-  }
-
   async function copy(kind: string, text: string) {
     try {
       await navigator.clipboard.writeText(text);
@@ -429,10 +422,15 @@ export default function CampaignsPage() {
                       </div>
                       {wa ? (
                         <a
-                          href={link(p)}
+                          href={`https://wa.me/${wa}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          onClick={() => setSent((s) => ({ ...s, [p.id]: true }))}
+                          onClick={() => {
+                            navigator.clipboard
+                              ?.writeText(message.replace(/\{الاسم\}/g, firstName(p)))
+                              .catch(() => {});
+                            setSent((s) => ({ ...s, [p.id]: true }));
+                          }}
                           className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold ${
                             sent[p.id]
                               ? "border border-green-300 bg-green-50 text-green-800"
@@ -440,7 +438,7 @@ export default function CampaignsPage() {
                           }`}
                         >
                           {sent[p.id] ? <Check size={16} /> : <MessageCircle size={16} />}
-                          {sent[p.id] ? "تم الفتح" : "إرسال"}
+                          {sent[p.id] ? "تم النسخ والفتح" : "نسخ الرسالة وفتح المحادثة"}
                         </a>
                       ) : (
                         <span className="text-xs text-[#9aa5b3]">لا يوجد رقم صالح</span>
