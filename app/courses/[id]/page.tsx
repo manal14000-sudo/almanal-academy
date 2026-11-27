@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark } from "@/components/brand-mark";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
@@ -569,13 +570,11 @@ export default function CourseDetailsPage() {
             href="/"
             className="flex items-center gap-3"
           >
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#b88739] text-xl font-bold text-white">
-              م
-            </div>
+            <BrandMark size={44} />
 
             <div>
               <p className="font-bold">
-                أكاديمية المنال
+                أكاديمية أعماق
               </p>
 
               <p className="text-[11px] text-[#9b7a47]">
@@ -1030,7 +1029,7 @@ export default function CourseDetailsPage() {
         <div className="mx-auto flex max-w-[1450px] flex-col gap-5 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-10">
           <div>
             <p className="font-bold">
-              أكاديمية المنال
+              أكاديمية أعماق
             </p>
 
             <p className="mt-1 text-xs text-[#8390a0]">
