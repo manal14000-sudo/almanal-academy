@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { NATIONALITIES } from "@/lib/nationalities";
 import {
   FormEvent,
   useEffect,
@@ -35,6 +36,7 @@ type Profile = {
   birth_date: string | null;
   gender: Gender | null;
   qualification: string | null;
+  nationality?: string | null;
   employer: string | null;
   role: string | null;
   membership_status: string | null;
@@ -268,6 +270,8 @@ export default function CompleteProfilePage() {
     setBirthDate,
   ] = useState("");
 
+  const [nationality, setNationality] = useState("");
+
   const [
     gender,
     setGender,
@@ -404,7 +408,7 @@ export default function CompleteProfilePage() {
         await fetch(
           `${supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(
             user.id
-          )}&select=id,full_name,email,phone,national_id,birth_date,gender,qualification,employer,role,membership_status,profile_completed&limit=1`,
+          )}&select=id,full_name,email,phone,national_id,birth_date,gender,nationality,qualification,employer,role,membership_status,profile_completed&limit=1`,
           {
             headers: {
               apikey:
@@ -550,6 +554,8 @@ export default function CompleteProfilePage() {
           "female"
       );
 
+      setNationality(profile.nationality || "");
+
       setQualification(
         profile.qualification ||
           ""
@@ -620,6 +626,12 @@ export default function CompleteProfilePage() {
       setError(
         "فضلاً اختر النوع."
       );
+
+      return;
+    }
+
+    if (!nationality) {
+      setError("فضلاً اختر الجنسية.");
 
       return;
     }
@@ -751,6 +763,22 @@ export default function CompleteProfilePage() {
           message
         );
       }
+
+      /* حفظ الجنسية (مطلوبة في ملف المعهد) */
+      await fetch(
+        `${supabaseUrl}/rest/v1/rpc/set_my_nationality`,
+        {
+          method: "POST",
+          headers: {
+            apikey: supabaseKey,
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            p_nationality: nationality,
+          }),
+        }
+      ).catch(() => null);
 
       /*
         نتأكد بعد الحفظ أن البيانات
@@ -1087,6 +1115,25 @@ export default function CompleteProfilePage() {
                   required
                 />
               </div>
+            </Field>
+
+            <Field label="الجنسية" required>
+              <select
+                value={nationality}
+                onChange={(event) =>
+                  setNationality(event.target.value)
+                }
+                className="input-style"
+                required
+              >
+                <option value="">اختر الجنسية</option>
+
+                {NATIONALITIES.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
             </Field>
 
             <Field
