@@ -51,6 +51,7 @@ type DashReg = {
   course_id: string;
   trainee_id: string;
   payment_status: string | null;
+  registration_status?: string | null;
   created_at: string | null;
 };
 
@@ -213,6 +214,8 @@ export default function TrainerPage() {
 
   const [dashCourses, setDashCourses] = useState<DashCourse[]>([]);
   const [dashRegs, setDashRegs] = useState<DashReg[]>([]);
+  const [pendingMemberships, setPendingMemberships] = useState(0);
+  const [bellOpen, setBellOpen] = useState(false);
   const [dashNames, setDashNames] = useState<Record<string, string>>({});
   const [dashLoading, setDashLoading] = useState(true);
 
@@ -233,13 +236,18 @@ export default function TrainerPage() {
       };
 
       try {
+        fetch(`${url}/rest/v1/membership_requests?status=eq.pending&select=id`, { headers })
+          .then((r) => (r.ok ? r.json() : []))
+          .then((rows: unknown[]) => setPendingMemberships(rows.length))
+          .catch(() => {});
+
         const [cRes, rRes] = await Promise.all([
           fetch(
             `${url}/rest/v1/courses?select=id,title,training_type,status,price,training_hours,start_at,end_at,image_url&order=start_at.desc.nullslast`,
             { headers }
           ),
           fetch(
-            `${url}/rest/v1/course_registrations?select=id,course_id,trainee_id,payment_status,created_at&order=created_at.desc`,
+            `${url}/rest/v1/course_registrations?select=id,course_id,trainee_id,payment_status,registration_status,created_at&order=created_at.desc`,
             { headers }
           ),
         ]);
@@ -280,6 +288,20 @@ export default function TrainerPage() {
 
     loadDash();
   }, []);
+
+  const receiptsWaiting = dashRegs.filter((r) => r.payment_status === "receipt_uploaded").length;
+  const regsToReview = dashRegs.filter(
+    (r) =>
+      r.payment_status !== "receipt_uploaded" &&
+      r.registration_status &&
+      !["approved", "rejected", "cancelled"].includes(r.registration_status)
+  ).length;
+  const alertItems = [
+    { n: receiptsWaiting, label: "إيصال سداد ينتظر الاعتماد", href: "/trainer/registrations" },
+    { n: regsToReview, label: "تسجيل يحتاج مراجعة", href: "/trainer/registrations" },
+    { n: pendingMemberships, label: "طلب عضوية جديد", href: "/trainer/memberships" },
+  ].filter((a) => a.n > 0);
+  const alertTotal = alertItems.reduce((a, b) => a + b.n, 0);
 
   const nowMs = Date.now();
   const publishedCourses = dashCourses.filter(
@@ -555,13 +577,43 @@ export default function TrainerPage() {
             </div>
 
             <div className="flex items-center gap-3">
-              <button className="relative flex h-11 w-11 items-center justify-center rounded-full border border-[#e4dacb] bg-white">
-                <Bell
-                  size={19}
-                  strokeWidth={1.8}
-                />
+              <div className="relative">
+                <button
+                  onClick={() => setBellOpen((o) => !o)}
+                  aria-label="التنبيهات"
+                  className="relative flex h-11 w-11 items-center justify-center rounded-full border border-[#e4dacb] bg-white"
+                >
+                  <Bell
+                    size={19}
+                    strokeWidth={1.8}
+                  />
+                  {alertTotal > 0 && (
+                    <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[11px] font-bold text-white">
+                      {alertTotal}
+                    </span>
+                  )}
+                </button>
 
-              </button>
+                {bellOpen && (
+                  <div className="absolute left-0 top-14 z-40 w-72 rounded-2xl border border-[#eadfce] bg-white p-3 shadow-xl">
+                    <p className="mb-2 px-2 text-sm font-extrabold">التنبيهات</p>
+                    {alertItems.length === 0 ? (
+                      <p className="px-2 py-4 text-center text-sm text-[#758397]">لا توجد تنبيهات جديدة 🌸</p>
+                    ) : (
+                      alertItems.map((a) => (
+                        <Link
+                          key={a.label}
+                          href={a.href}
+                          className="flex items-center justify-between gap-3 rounded-xl px-3 py-3 text-sm font-bold hover:bg-[#faf7f1]"
+                        >
+                          <span>{a.label}</span>
+                          <span className="rounded-full bg-red-50 px-2.5 py-0.5 text-red-600">{a.n}</span>
+                        </Link>
+                      ))
+                    )}
+                  </div>
+                )}
+              </div>
 
               <div className="flex items-center gap-3 rounded-full bg-[#faf7f1] py-1.5 pl-4 pr-1.5">
                 <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#b88739] font-bold text-white">
