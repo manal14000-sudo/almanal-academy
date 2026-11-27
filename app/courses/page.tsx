@@ -33,6 +33,7 @@ type Course = {
   image_url: string | null;
   training_hours: number | string | null;
   training_days: number | null;
+  schedule_note: string | null;
   start_at: string | null;
   end_at: string | null;
   certificate_enabled: boolean;
@@ -152,7 +153,7 @@ export default function CoursesPage() {
     try {
       const response =
         await fetch(
-          `${supabaseUrl}/rest/v1/courses?status=eq.published&is_visible=eq.true&registration_open=eq.true&select=id,title,category,short_description,training_type,price,seats,image_url,training_hours,training_days,start_at,end_at,certificate_enabled,registration_open,is_visible,status&order=start_at.asc.nullslast`,
+          `${supabaseUrl}/rest/v1/courses?status=eq.published&is_visible=eq.true&registration_open=eq.true&select=id,title,category,short_description,training_type,price,seats,image_url,training_hours,training_days,schedule_note,start_at,end_at,certificate_enabled,registration_open,is_visible,status&order=start_at.asc.nullslast`,
           {
             headers: {
               apikey:
@@ -531,6 +532,17 @@ function CourseCard({
                 : "المدة غير محددة"
             }
           />
+
+          {course.schedule_note && (
+            <Info
+              icon={
+                <CalendarDays
+                  size={16}
+                />
+              }
+              value={course.schedule_note}
+            />
+          )}
         </div>
 
         <div className="mt-5 flex items-center justify-between rounded-2xl bg-[#faf7f1] p-4">
