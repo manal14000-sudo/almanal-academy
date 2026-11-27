@@ -251,6 +251,9 @@ export function renderCertificateCanvas(d: CertificateData) {
   ctx.direction = "ltr";
   ctx.font = `bold 52px "Courier New", monospace`;
   ctx.fillText(d.certificateNo, noX, 1440);
+  ctx.fillStyle = GRAY;
+  ctx.font = `28px Arial, "Segoe UI", Tahoma, sans-serif`;
+  ctx.fillText("aamaq-academy.vercel.app/verify", noX, 1500);
   ctx.direction = "rtl";
 
   return canvas;
