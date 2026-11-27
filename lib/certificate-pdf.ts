@@ -4,7 +4,9 @@ export type CertificateData = {
   traineeName: string;
   courseTitle: string;
   hours: number | null;
+  startDate?: string | null; // ISO
   endDate: string | null; // ISO
+  days?: number | null;
   certificateNo: string;
   trainerName?: string;
   signatureText?: string;
@@ -22,6 +24,8 @@ const H = 1654;
 export function certificateNumber(registrationId: string) {
   return "AA-" + registrationId.replace(/-/g, "").slice(0, 8).toUpperCase();
 }
+
+import { arabicDays, formatDateRange } from "./dates";
 
 function fmtDate(iso: string | null) {
   const d = iso ? new Date(iso) : new Date();
@@ -174,30 +178,36 @@ export function renderCertificateCanvas(d: CertificateData) {
   // اسم المتدربة
   ctx.fillStyle = NAVY;
   fitText(ctx, d.traineeName, 1700, 120);
-  ctx.fillText(d.traineeName, cx, 880);
+  ctx.fillText(d.traineeName, cx, 855);
   ctx.strokeStyle = GOLD;
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.moveTo(cx - 700, 950);
-  ctx.lineTo(cx + 700, 950);
+  ctx.moveTo(cx - 700, 922);
+  ctx.lineTo(cx + 700, 922);
   ctx.stroke();
 
   ctx.fillStyle = GRAY;
   ctx.font = `48px Arial, "Segoe UI", Tahoma, sans-serif`;
-  ctx.fillText("قد أتمّت بنجاح البرنامج التدريبي", cx, 1030);
+  ctx.fillText("قد أتمّت بنجاح البرنامج التدريبي", cx, 995);
 
   // اسم الدورة
   ctx.fillStyle = NAVY;
   fitText(ctx, d.courseTitle, 1750, 88);
-  ctx.fillText(d.courseTitle, cx, 1135);
+  ctx.fillText(d.courseTitle, cx, 1095);
 
-  // الساعات والتاريخ
+  // الفترة والأيام والساعات
   ctx.fillStyle = GRAY;
   ctx.font = `46px Arial, "Segoe UI", Tahoma, sans-serif`;
-  const parts: string[] = [];
-  if (d.hours) parts.push(`بواقع ${d.hours} ساعة تدريبية`);
-  parts.push(`بتاريخ ${fmtDate(d.endDate)}`);
-  ctx.fillText(parts.join("  •  "), cx, 1225);
+  const range = formatDateRange(d.startDate ?? null, d.endDate, "");
+  const when = d.startDate || d.endDate ? (range.startsWith("من") ? `في الفترة ${range}` : `بتاريخ ${range}`) : `بتاريخ ${fmtDate(null)}`;
+  ctx.fillText(when, cx, 1175);
+  const dur: string[] = [];
+  if (d.days) dur.push(`بواقع ${arabicDays(d.days)}`);
+  if (d.hours) dur.push(`${d.hours} ساعة تدريبية`);
+  if (dur.length) {
+    ctx.font = `bold 46px Arial, "Segoe UI", Tahoma, sans-serif`;
+    ctx.fillText(dur.join(" بإجمالي "), cx, 1240);
+  }
 
   // التوقيع (يسار)
   const sigX = 560;
@@ -217,15 +227,15 @@ export function renderCertificateCanvas(d: CertificateData) {
   ctx.fillText(`المدربة ${d.trainerName || "منال النمري"}`, sigX, 1490);
 
   // الختم (وسط)
-  const sealY = 1400;
+  const sealY = 1435;
   ctx.fillStyle = GOLD;
   ctx.beginPath();
-  ctx.arc(cx, sealY, 98, 0, Math.PI * 2);
+  ctx.arc(cx, sealY, 90, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = "#fff6d3";
   ctx.lineWidth = 6;
   ctx.beginPath();
-  ctx.arc(cx, sealY, 80, 0, Math.PI * 2);
+  ctx.arc(cx, sealY, 73, 0, Math.PI * 2);
   ctx.stroke();
   ctx.fillStyle = "#fff6d3";
   ctx.font = `bold 34px Arial, "Segoe UI", Tahoma, sans-serif`;
