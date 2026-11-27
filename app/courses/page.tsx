@@ -41,7 +41,7 @@ type Course = {
   status: string;
 };
 
-import { formatDateRange } from "@/lib/dates";
+import { arabicDays, formatDateRange } from "@/lib/dates";
 
 function formatDate(value: string | null) {
   if (!value) {
@@ -527,7 +527,7 @@ function CourseCard({
             }
             value={
               course.training_days
-                ? `${course.training_days} يوم`
+                ? arabicDays(Number(course.training_days))
                 : "المدة غير محددة"
             }
           />
