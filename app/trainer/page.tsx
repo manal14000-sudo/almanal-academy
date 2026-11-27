@@ -16,6 +16,7 @@ import {
   FileSpreadsheet,
   FileText,
   Gift,
+  Tag,
   GraduationCap,
   Home,
   ImageIcon,
@@ -107,6 +108,11 @@ const menuItems = [
     label: "المدفوعات",
     href: "/trainer/payments",
     icon: WalletCards,
+  },
+  {
+    label: "أكواد الخصم",
+    href: "/trainer/discounts",
+    icon: Tag,
   },
   {
     label: "الحضور",
