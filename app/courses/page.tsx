@@ -41,6 +41,8 @@ type Course = {
   status: string;
 };
 
+import { formatDateRange } from "@/lib/dates";
+
 function formatDate(value: string | null) {
   if (!value) {
     return "غير محدد";
@@ -484,8 +486,10 @@ function CourseCard({
                 size={16}
               />
             }
-            value={formatDate(
-              course.start_at
+            value={formatDateRange(
+              course.start_at,
+              course.end_at,
+              "غير محدد"
             )}
           />
 
