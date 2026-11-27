@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import ExtraBrochures from "@/components/ExtraBrochures";
 import {
   ArrowRight,
   CheckCircle2,
@@ -1163,6 +1164,8 @@ export default function CourseBrochurePage() {
           سنعرضه بحجم مناسب للشاشة، وعند الضغط عليه يستطيع
           الزائر تكبيره ومشاهدته بوضوح.
         </div>
+
+        <ExtraBrochures courseId={courseId} />
       </div>
 
       {/* نافذة التكبير */}
