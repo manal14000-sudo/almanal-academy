@@ -330,6 +330,15 @@ export default function CourseRegistrationPage() {
   ] =
     useState(false);
 
+  const [discountCode, setDiscountCode] = useState("");
+  const [discountChecking, setDiscountChecking] = useState(false);
+  const [discountMsg, setDiscountMsg] = useState("");
+  const [discountInfo, setDiscountInfo] = useState<{
+    discount: number;
+    final_price: number;
+    remaining: number | null;
+  } | null>(null);
+
   const selectedPackage =
     useMemo(() => {
       return (
@@ -703,6 +712,56 @@ export default function CourseRegistrationPage() {
       );
     } finally {
       setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    setDiscountInfo(null);
+    setDiscountMsg("");
+  }, [selectedPackageId]);
+
+  async function applyDiscount() {
+    const code = discountCode.trim();
+    setDiscountInfo(null);
+    setDiscountMsg("");
+    if (!code || !selectedPackage) return;
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    const accessToken = getAccessToken();
+    if (!supabaseUrl || !supabaseKey || !accessToken) {
+      setDiscountMsg("انتهت جلسة تسجيل الدخول. يرجى تسجيل الدخول من جديد.");
+      return;
+    }
+    setDiscountChecking(true);
+    try {
+      const res = await fetch(`${supabaseUrl}/rest/v1/rpc/validate_discount_code`, {
+        method: "POST",
+        headers: {
+          apikey: supabaseKey,
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          p_course_id: courseId,
+          p_package_id: selectedPackage.id,
+          p_code: code,
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.valid) {
+        setDiscountInfo({
+          discount: Number(data.discount),
+          final_price: Number(data.final_price),
+          remaining: data.remaining === null ? null : Number(data.remaining),
+        });
+        setDiscountMsg(data.message || "تم تطبيق الخصم");
+      } else {
+        setDiscountMsg(data?.message || "تعذر التحقق من كود الخصم.");
+      }
+    } catch {
+      setDiscountMsg("تعذر التحقق من كود الخصم.");
+    } finally {
+      setDiscountChecking(false);
     }
   }
 
@@ -1167,6 +1226,11 @@ export default function CourseRegistrationPage() {
                 p_payment_date:
                   paymentDate ||
                   null,
+
+                p_discount_code:
+                  discountInfo
+                    ? discountCode.trim()
+                    : null,
               }),
           }
         );
@@ -1868,6 +1932,60 @@ export default function CourseRegistrationPage() {
                           ).toLocaleString()} ر.س`
                     }
                   />
+
+                  {!isFree && (
+                    <div className="rounded-xl bg-[#faf8f4] p-3">
+                      <label className="mb-2 block text-xs font-bold text-[#657487]">
+                        لديك كود خصم؟
+                      </label>
+                      <div className="flex gap-2">
+                        <input
+                          value={discountCode}
+                          onChange={(event) => {
+                            setDiscountCode(event.target.value);
+                            setDiscountInfo(null);
+                            setDiscountMsg("");
+                          }}
+                          dir="ltr"
+                          placeholder="CODE"
+                          className="input-style min-w-0 flex-1 uppercase"
+                        />
+                        <button
+                          type="button"
+                          onClick={applyDiscount}
+                          disabled={discountChecking || !discountCode.trim()}
+                          className="rounded-xl bg-[#102f4c] px-4 text-sm font-bold text-white disabled:opacity-50"
+                        >
+                          {discountChecking ? "..." : "تطبيق"}
+                        </button>
+                      </div>
+                      {discountMsg && (
+                        <p
+                          className={`mt-2 text-xs font-bold ${
+                            discountInfo ? "text-green-700" : "text-red-600"
+                          }`}
+                        >
+                          {discountMsg}
+                          {discountInfo && discountInfo.remaining !== null
+                            ? ` — متبقي ${discountInfo.remaining} مقعد بالخصم`
+                            : ""}
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {discountInfo && (
+                    <>
+                      <SummaryRow
+                        label="الخصم"
+                        value={`- ${discountInfo.discount.toLocaleString()} ر.س`}
+                      />
+                      <SummaryRow
+                        label="المبلغ المطلوب تحويله"
+                        value={`${discountInfo.final_price.toLocaleString()} ر.س`}
+                      />
+                    </>
+                  )}
 
                   <SummaryRow
                     label="الحقيبة"
