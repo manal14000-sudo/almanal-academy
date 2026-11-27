@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark } from "@/components/brand-mark";
 import Link from "next/link";
 import {
   FormEvent,
@@ -569,12 +570,10 @@ export default function LoginPage() {
 
           <div className="relative z-10">
             <div className="mb-12">
-              <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#b88739] text-2xl font-bold">
-                م
-              </div>
+              <BrandMark size={56} className="mb-4" />
 
               <h1 className="text-3xl font-bold">
-                أكاديمية المنال
+                أكاديمية أعماق
               </h1>
 
               <p className="mt-2 text-[#e6c791]">
