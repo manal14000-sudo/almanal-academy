@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import CourseCover from "@/components/CourseCover";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
@@ -28,6 +29,7 @@ type Course = {
   start_at: string | null;
   end_at: string | null;
   created_at: string;
+  image_url?: string | null;
 };
 
 type Registration = {
@@ -162,7 +164,7 @@ export default function CoursesPage() {
         registrationsResponse,
       ] = await Promise.all([
         fetch(
-          `${supabaseUrl}/rest/v1/courses?select=id,title,training_type,status,price,training_hours,start_at,end_at,created_at&order=created_at.desc`,
+          `${supabaseUrl}/rest/v1/courses?select=id,title,training_type,status,price,training_hours,start_at,end_at,created_at,image_url&order=created_at.desc`,
           {
             headers,
             cache: "no-store",
@@ -550,7 +552,12 @@ export default function CoursesPage() {
                     }
                     className="overflow-hidden rounded-2xl border border-[#eee3d3] bg-white shadow-sm"
                   >
-                    <div className="h-2 bg-[#b88739]" />
+                    <div className="aspect-[16/9] w-full bg-[#f0ebe3]">
+                      <CourseCover
+                        src={course.image_url}
+                        title={course.title}
+                      />
+                    </div>
 
                     <div className="p-6">
                       <div className="mb-5 flex items-center justify-between gap-3">
