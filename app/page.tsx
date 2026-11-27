@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark } from "@/components/brand-mark";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -326,13 +327,11 @@ export default function HomePage() {
             href="/"
             className="flex items-center gap-3"
           >
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#b88739] text-xl font-bold text-white">
-              م
-            </div>
+            <BrandMark size={44} />
 
             <div>
               <p className="font-bold text-[#102f4c]">
-                أكاديمية المنال
+                أكاديمية أعماق
               </p>
 
               <p className="text-[11px] text-[#9b7a47]">
@@ -922,13 +921,11 @@ export default function HomePage() {
         <div className="mx-auto max-w-[1500px] px-4 py-10 sm:px-6 lg:px-10">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#b88739] text-xl font-bold text-white">
-                م
-              </div>
+              <BrandMark size={44} />
 
               <div>
                 <p className="font-bold">
-                  أكاديمية المنال
+                  أكاديمية أعماق
                 </p>
 
                 <p className="text-xs text-[#8390a0]">
@@ -953,7 +950,7 @@ export default function HomePage() {
           </div>
 
           <p className="mt-8 border-t border-[#eee3d3] pt-6 text-center text-xs text-[#929ba7]">
-            أكاديمية المنال للتدريب والتطوير
+            أكاديمية أعماق للتدريب والتطوير
           </p>
         </div>
       </footer>
@@ -1109,7 +1106,7 @@ function CourseCard({
                 </div>
 
                 <p className="mt-4 px-4 text-sm font-bold text-white/80">
-                  أكاديمية المنال
+                  أكاديمية أعماق
                 </p>
               </div>
             </div>
