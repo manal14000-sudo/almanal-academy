@@ -4,6 +4,7 @@ import { MarketingConsentCard } from "@/components/MarketingConsent";
 
 import Link from "next/link";
 import CourseCountdown from "@/components/CourseCountdown";
+import PushSetup from "@/components/PushSetup";
 import {
   useEffect,
   useMemo,
@@ -1054,6 +1055,10 @@ export default function StudentDashboardPage() {
             </div>
           </div>
         </section>
+
+        <div className="mt-6">
+          <PushSetup />
+        </div>
 
         <LiveFloatingBadge courses={courses} />
 
