@@ -1,28 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
+  --background: #faf7f1;
   --foreground: #171717;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-arabic), "Segoe UI", Tahoma, sans-serif;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-arabic), "Segoe UI", Tahoma, Arial, sans-serif;
 }
 
 .input-style {
@@ -38,4 +30,218 @@ body {
 .input-style:focus {
   border-color: #b88739;
   box-shadow: 0 0 0 3px rgba(184, 135, 57, 0.08);
+}
+
+/* =====================================================================
+   طبقة الحيوية والحركة — أكاديمية المنال
+   ===================================================================== */
+:root {
+  --navy: #123552;
+  --navy-deep: #0a2238;
+  --gold: #b88739;
+  --gold-light: #e7c78f;
+  --gold-hot: #f3d27a;
+  --teal: #2bb3a3;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html { scroll-behavior: smooth; }
+
+/* خلفية الصفحة: نسيج ناعم بدل الأبيض الجامد */
+body {
+  background:
+    radial-gradient(60% 40% at 90% 0%, rgba(184, 135, 57, 0.10), transparent 70%),
+    radial-gradient(50% 35% at 5% 30%, rgba(43, 179, 163, 0.06), transparent 70%),
+    var(--background);
+  background-attachment: fixed;
+}
+
+::selection { background: rgba(184, 135, 57, 0.28); }
+
+/* دخول الصفحة */
+body > *:not(.ui-progress):not(.ui-sound-toggle) {
+  animation: ui-page-in 0.7s var(--ease-out) both;
+}
+@keyframes ui-page-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* شريط التقدم أعلى الصفحة */
+.ui-progress {
+  position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 100;
+  pointer-events: none;
+}
+.ui-progress-bar {
+  height: 100%; width: 100%;
+  transform-origin: right center; /* RTL */
+  transform: scaleX(0);
+  background: linear-gradient(90deg, var(--gold), var(--gold-hot), var(--teal));
+  box-shadow: 0 0 12px rgba(243, 210, 122, 0.7);
+}
+
+/* الهيدر: زجاجي وظل عند التمرير */
+header {
+  transition: box-shadow 0.3s, background-color 0.3s;
+}
+header.sticky, header[class*="sticky"] {
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+}
+html[data-scrolled] header[class*="sticky"] {
+  box-shadow: 0 10px 30px rgba(18, 53, 82, 0.10);
+}
+
+/* روابط التنقل: خط ذهبي ينمو */
+header nav a, header nav button { position: relative; }
+header nav a::after, header nav button::after {
+  content: ""; position: absolute; inset: auto 0 -6px 0; height: 2px;
+  background: linear-gradient(90deg, var(--gold), var(--gold-hot));
+  transform: scaleX(0); transform-origin: right;
+  transition: transform 0.35s var(--ease-out);
+  border-radius: 2px;
+}
+header nav a:hover::after, header nav button:hover::after { transform: scaleX(1); transform-origin: left; }
+
+/* الأزرار: لمعة تمر + ضغطة */
+a[href][class*="rounded-xl"], button[class*="rounded-xl"], button[class*="rounded-2xl"], a[href][class*="rounded-2xl"] {
+  position: relative; overflow: hidden;
+  transition: transform 0.25s var(--ease-out), box-shadow 0.3s, background-color 0.25s, border-color 0.25s;
+}
+a[href][class*="bg-[#b88739]"], button[class*="bg-[#b88739]"],
+a[href][class*="bg-[#102f4c]"], button[class*="bg-[#102f4c]"] {
+  box-shadow: 0 8px 22px -8px rgba(184, 135, 57, 0.55);
+}
+a[href][class*="rounded-xl"]:hover, button[class*="rounded-xl"]:hover { transform: translateY(-2px); }
+a[href][class*="rounded-xl"]:active, button[class*="rounded-xl"]:active { transform: scale(0.96); }
+a[href][class*="bg-[#b88739]"]::before, button[class*="bg-[#b88739]"]::before,
+a[href][class*="bg-[#102f4c]"]::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.35) 50%, transparent 70%);
+  transform: translateX(130%);
+  transition: transform 0.8s var(--ease-out);
+}
+a[href][class*="bg-[#b88739]"]:hover::before, button[class*="bg-[#b88739]"]:hover::before,
+a[href][class*="bg-[#102f4c]"]:hover::before { transform: translateX(-130%); }
+
+/* موجة الضغط */
+.ui-ripple-host { overflow: hidden; }
+.ui-ripple {
+  position: absolute; border-radius: 50%; pointer-events: none;
+  background: rgba(255, 255, 255, 0.4); transform: scale(0);
+  animation: ui-ripple 0.65s ease-out forwards;
+}
+@keyframes ui-ripple { to { transform: scale(1); opacity: 0; } }
+
+/* البطاقات: توهج ذهبي وحدود حيّة */
+[class*="rounded-3xl"][class*="border"], [class*="rounded-2xl"][class*="border"].group {
+  transition: transform 0.4s var(--ease-out), box-shadow 0.4s, border-color 0.4s;
+}
+[class*="rounded-3xl"][class*="border"]:hover,
+.group[class*="rounded-2xl"][class*="border"]:hover {
+  border-color: rgba(184, 135, 57, 0.55);
+  box-shadow: 0 22px 44px -18px rgba(18, 53, 82, 0.28), 0 0 0 1px rgba(184, 135, 57, 0.15), 0 0 34px rgba(184, 135, 57, 0.12);
+}
+.group img { transition: transform 0.9s var(--ease-out), filter 0.5s; }
+.group:hover img { filter: saturate(1.15) contrast(1.03); }
+
+/* الأيقونات (lucide) تتحرك عند اللمس */
+a:hover > svg, button:hover > svg, .group:hover svg {
+  animation: ui-icon-pop 0.55s var(--ease-out);
+}
+@keyframes ui-icon-pop {
+  0% { transform: scale(1) rotate(0); }
+  30% { transform: scale(1.22) rotate(-9deg); }
+  65% { transform: scale(1.12) rotate(7deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+/* الظهور عند التمرير (يضيفه ui-effects) */
+[data-r="0"] { opacity: 0; transform: translateY(26px) scale(0.985); }
+[data-r="1"] {
+  opacity: 1; transform: none;
+  transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out);
+  transition-delay: calc(var(--r-i, 0) * 80ms);
+}
+
+/* ---------- البانر الرئيسي ---------- */
+section[class*="bg-[#123552]"] {
+  background:
+    radial-gradient(60% 80% at 85% 10%, rgba(184, 135, 57, 0.28), transparent 60%),
+    radial-gradient(50% 70% at 5% 95%, rgba(43, 179, 163, 0.22), transparent 60%),
+    linear-gradient(135deg, #0a2238 0%, #123552 55%, #16435f 100%) !important;
+}
+section[class*="bg-[#123552]"]::before,
+section[class*="bg-[#123552]"]::after {
+  content: ""; position: absolute; border-radius: 50%; pointer-events: none; filter: blur(60px);
+}
+section[class*="bg-[#123552"]::before {
+  width: 440px; height: 440px; right: -80px; top: -120px;
+  background: rgba(243, 210, 122, 0.22);
+  animation: ui-float-a 14s ease-in-out infinite alternate;
+}
+section[class*="bg-[#123552"]::after {
+  width: 380px; height: 380px; left: -60px; bottom: -140px;
+  background: rgba(43, 179, 163, 0.20);
+  animation: ui-float-b 17s ease-in-out infinite alternate;
+}
+@keyframes ui-float-a { to { transform: translate(-90px, 70px) scale(1.2); } }
+@keyframes ui-float-b { to { transform: translate(110px, -60px) scale(1.15); } }
+
+/* عنوان البانر: كلمة ذهبية متلألئة */
+h1 span[class*="text-[#e6c791]"] {
+  background: linear-gradient(100deg, #c99a4a 0%, #fff0b8 40%, #e6c791 55%, #c99a4a 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+  animation: ui-shine 5s linear infinite;
+}
+@keyframes ui-shine { to { background-position: -220% center; } }
+
+/* شارة "تعلم • طوّر • انطلق" تنبض */
+section[class*="bg-[#123552]"] div[class*="rounded-full"][class*="border-white/10"] {
+  animation: ui-badge 3.2s ease-in-out infinite;
+}
+@keyframes ui-badge {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(243, 210, 122, 0.35); }
+  50% { box-shadow: 0 0 0 10px rgba(243, 210, 122, 0); }
+}
+section[class*="bg-[#123552]"] div[class*="rounded-full"] svg { animation: ui-spin-slow 8s linear infinite; }
+@keyframes ui-spin-slow { to { transform: rotate(360deg); } }
+
+/* بطاقة "تعلم بمرونة" تطفو */
+section[class*="bg-[#123552"] div[class*="backdrop-blur"][class*="shadow-2xl"] {
+  animation: ui-bob 6s ease-in-out infinite;
+}
+@keyframes ui-bob { 50% { transform: translateY(-14px); } }
+
+/* مؤشر تحميل أنعم */
+.animate-spin { filter: drop-shadow(0 0 8px rgba(184, 135, 57, 0.5)); }
+
+/* حقول الإدخال */
+input, select, textarea { transition: border-color 0.25s, box-shadow 0.25s, background-color 0.25s; }
+input:focus, select:focus, textarea:focus {
+  box-shadow: 0 0 0 4px rgba(184, 135, 57, 0.14);
+}
+
+/* ---------- زر الصوت ---------- */
+.ui-sound-toggle {
+  position: fixed; left: 18px; bottom: 18px; z-index: 90;
+  width: 46px; height: 46px; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer;
+  color: var(--gold-light);
+  background: rgba(10, 34, 56, 0.88);
+  border: 1px solid rgba(231, 199, 143, 0.4);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 26px rgba(10, 34, 56, 0.35);
+  transition: transform 0.25s var(--ease-out), box-shadow 0.25s;
+}
+.ui-sound-toggle:hover { transform: scale(1.1); box-shadow: 0 0 24px rgba(243, 210, 122, 0.4); }
+.ui-sound-toggle svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ui-sound-toggle[aria-pressed="true"] { opacity: 0.65; }
+
+/* احترام من يفضّل تقليل الحركة */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  [data-r="0"] { opacity: 1; transform: none; }
 }
