@@ -62,6 +62,8 @@ type Course = {
   training_hours: number | null;
   training_days: number | null;
   schedule_note: string | null;
+  guest_trainer_name?: string | null;
+  has_training_bag?: boolean | null;
 
   meeting_url: string | null;
 
@@ -333,6 +335,11 @@ export default function EditCoursePage() {
     setScheduleNote,
   ] = useState("");
 
+  const [guestTrainer, setGuestTrainer] = useState("");
+
+  const [hasBag, setHasBag] = useState(false);
+
+
   const [
     meetingUrl,
     setMeetingUrl,
@@ -588,6 +595,14 @@ export default function EditCoursePage() {
 
       setScheduleNote(
         course.schedule_note || ""
+      );
+
+      setGuestTrainer(
+        course.guest_trainer_name || ""
+      );
+
+      setHasBag(
+        !!course.has_training_bag
       );
 
       setMeetingUrl(
@@ -1151,6 +1166,13 @@ export default function EditCoursePage() {
         schedule_note:
           scheduleNote.trim() ||
           null,
+
+        guest_trainer_name:
+          guestTrainer.trim() ||
+          null,
+
+        has_training_bag:
+          hasBag,
 
         meeting_url:
           meetingUrl.trim() ||
@@ -2069,6 +2091,27 @@ export default function EditCoursePage() {
                     className="input-style"
                   />
                 </FieldGroup>
+
+                <FieldGroup label="مدرب ضيف أو مشارك (اختياري، يظهر في تقييم الدورة)">
+                  <input
+                    value={guestTrainer}
+                    onChange={(event) =>
+                      setGuestTrainer(event.target.value)
+                    }
+                    placeholder="اتركيه فارغًا إذا كنتِ المدربة"
+                    className="input-style"
+                  />
+                </FieldGroup>
+
+                <label className="flex items-center gap-3 rounded-xl border border-[#eadfce] bg-[#faf8f4] px-4 py-3 text-sm font-bold">
+                  <input
+                    type="checkbox"
+                    checked={hasBag}
+                    onChange={(event) => setHasBag(event.target.checked)}
+                    className="h-4 w-4"
+                  />
+                  يوجد حقيبة تدريبية لهذه الدورة (يظهر قسمها في التقييم)
+                </label>
               </div>
             </CourseSection>
 
