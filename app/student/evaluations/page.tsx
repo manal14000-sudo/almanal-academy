@@ -3,8 +3,16 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, CheckCircle2, Loader2, Star } from "lucide-react";
+import { evalSections } from "@/lib/evaluation-questions";
 
-type Item = { course_id: string; title: string; end_at: string | null; evaluated: boolean };
+type Item = {
+  course_id: string;
+  title: string;
+  end_at: string | null;
+  evaluated: boolean;
+  guest_trainer_name: string | null;
+  has_training_bag: boolean | null;
+};
 
 function getToken() {
   if (typeof window === "undefined") return null;
@@ -48,9 +56,11 @@ function Stars({
 
 function EvalForm({ item, onDone }: { item: Item; onDone: () => void }) {
   const [overall, setOverall] = useState(0);
-  const [content, setContent] = useState(0);
-  const [trainer, setTrainer] = useState(0);
-  const [org, setOrg] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const sections = evalSections({
+    guestTrainer: item.guest_trainer_name,
+    hasBag: item.has_training_bag,
+  });
   const [recommend, setRecommend] = useState<boolean | null>(null);
   const [comment, setComment] = useState("");
   const [busy, setBusy] = useState(false);
@@ -75,9 +85,7 @@ function EvalForm({ item, onDone }: { item: Item; onDone: () => void }) {
         body: JSON.stringify({
           p_course_id: item.course_id,
           p_overall: overall,
-          p_content: content || null,
-          p_trainer: trainer || null,
-          p_organization: org || null,
+          p_answers: Object.fromEntries(Object.entries(answers).filter(([, v]) => v > 0)),
           p_recommend: recommend,
           p_comment: comment,
         }),
@@ -96,10 +104,31 @@ function EvalForm({ item, onDone }: { item: Item; onDone: () => void }) {
 
   return (
     <div className="mt-4 grid gap-3 border-t border-[#f0e8da] pt-4">
-      <Stars value={overall} onChange={setOverall} label="التقييم العام *" />
-      <Stars value={content} onChange={setContent} label="المحتوى التدريبي" />
-      <Stars value={trainer} onChange={setTrainer} label="أسلوب المدربة" />
-      <Stars value={org} onChange={setOrg} label="التنظيم والتواصل" />
+      <p className="text-xs leading-6 text-[#8a96a5]">
+        قيّمي كل بند من 1 إلى 5 نجوم. اتركي البند بدون تقييم إذا لا ينطبق عليك.
+      </p>
+
+      {sections.map((sec) => (
+        <div key={sec.id} className="rounded-xl bg-[#faf8f4] p-3">
+          <h3 className="mb-2 text-sm font-extrabold text-[#9d6d2a]">{sec.title}</h3>
+          <div className="grid gap-2">
+            {sec.questions.map((q) => (
+              <Stars
+                key={q.key}
+                label={q.text}
+                value={answers[q.key] || 0}
+                onChange={(n) =>
+                  setAnswers((a) => ({ ...a, [q.key]: a[q.key] === n ? 0 : n }))
+                }
+              />
+            ))}
+          </div>
+        </div>
+      ))}
+
+      <div className="rounded-xl border border-[#b88739]/40 p-3">
+        <Stars value={overall} onChange={setOverall} label="التقييم العام للدورة *" />
+      </div>
 
       <div className="flex items-center justify-between gap-3">
         <span className="text-sm font-bold">هل ترشّحين الدورة لغيرك؟</span>
