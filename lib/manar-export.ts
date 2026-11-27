@@ -17,6 +17,10 @@ export const MANAR_HEADERS = [
 
 export type ManarProfile = {
   full_name: string | null;
+  first_name?: string | null;
+  second_name?: string | null;
+  third_name?: string | null;
+  last_name?: string | null;
   national_id: string | null;
   birth_date: string | null;
   gender: string | null;
@@ -62,7 +66,15 @@ function formatBirth(value: string | null) {
 }
 
 export function toManarRow(p: ManarProfile) {
-  const [first, second, third, last] = splitName(p.full_name);
+  const [first, second, third, last] =
+    p.first_name || p.last_name
+      ? [
+          p.first_name || "",
+          p.second_name || "",
+          p.third_name || "",
+          p.last_name || "",
+        ]
+      : splitName(p.full_name);
 
   return [
     p.national_id || "",
