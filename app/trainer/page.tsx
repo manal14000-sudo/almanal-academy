@@ -10,7 +10,6 @@ import {
   Bell,
   BookOpen,
   CalendarDays,
-  CheckCircle2,
   ChevronLeft,
   ClipboardList,
   FileSpreadsheet,
@@ -125,11 +124,6 @@ const menuItems = [
     label: "أكواد الخصم",
     href: "/trainer/discounts",
     icon: Tag,
-  },
-  {
-    label: "الحضور",
-    href: "/trainer/attendance",
-    icon: CheckCircle2,
   },
   {
     label: "المحتوى التدريبي",
