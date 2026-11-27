@@ -8,7 +8,7 @@ function esc(s: string) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-function toHtml(text: string, unsubUrl: string) {
+function toHtml(text: string, unsubUrl: string, courseMode: boolean) {
   const body = esc(text)
     .replace(
       /(https?:\/\/[^\s<]+)/g,
@@ -17,8 +17,12 @@ function toHtml(text: string, unsubUrl: string) {
     .replace(/\n/g, "<br>");
   return `<div dir="rtl" style="font-family:Arial,sans-serif;font-size:15px;line-height:1.9;color:#102f4c;max-width:560px;margin:auto;padding:16px">${body}
 <hr style="border:none;border-top:1px solid #eadfce;margin:24px 0 12px">
-<p style="font-size:12px;color:#8a96a5">وصلتك هذه الرسالة لأنك وافقتِ على استقبال برامجنا وعروضنا. 
-<a href="${unsubUrl}" style="color:#9d6d2a">إيقاف استقبال الرسائل</a></p></div>`;
+<p style="font-size:12px;color:#8a96a5">${
+    courseMode
+      ? "وصلتك هذه الرسالة لأنك مسجّلة في أحد برامج أكاديمية أعماق."
+      : `وصلتك هذه الرسالة لأنك وافقتِ على استقبال برامجنا وعروضنا. 
+<a href="${unsubUrl}" style="color:#9d6d2a">إيقاف استقبال الرسائل</a>`
+  }</p></div>`;
 }
 
 export async function POST(req: Request) {
@@ -58,7 +62,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "غير مصرح." }, { status: 403 });
   }
 
-  const { subject, message, ids, test } = (await req.json()) as {
+  const { subject, message, ids, test, courseMode } = (await req.json()) as {
+    courseMode?: boolean;
     subject?: string;
     message?: string;
     ids?: string[];
@@ -68,9 +73,13 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "اكتبي العنوان والنص." }, { status: 400 });
   }
 
+  if (courseMode && !test && !ids?.length) {
+    return NextResponse.json({ error: "حددي المستلمات أولًا." }, { status: 400 });
+  }
+
   // المستلمات: فقط من وافقت، ومن الأسماء المحددة في الفلاتر
   const pRes = await fetch(
-    `${base}/rest/v1/profiles?role=eq.trainee&marketing_consent=eq.true&email=not.is.null&select=id,full_name,first_name,email,unsubscribe_token`,
+    `${base}/rest/v1/profiles?role=eq.trainee${courseMode ? "" : "&marketing_consent=eq.true"}&email=not.is.null&select=id,full_name,first_name,email,unsubscribe_token`,
     { headers, cache: "no-store" }
   );
   if (!pRes.ok) return NextResponse.json({ error: "تعذر تحميل المستلمات." }, { status: 500 });
@@ -118,10 +127,8 @@ export async function POST(req: Request) {
         sender: { name: senderName, email: senderEmail },
         to: [{ email: p.email, name: p.full_name || undefined }],
         subject: subject.trim(),
-        htmlContent: toHtml(text, unsub),
-        headers: {
-          "List-Unsubscribe": `<${unsub}>`,
-        },
+        htmlContent: toHtml(text, unsub, !!courseMode),
+        ...(courseMode ? {} : { headers: { "List-Unsubscribe": `<${unsub}>` } }),
       }),
     });
     if (r.ok) sent++;
