@@ -77,6 +77,8 @@ type Course = {
   brochure_url?: string | null;
 };
 
+import { formatDateRange } from "@/lib/dates";
+
 function formatDate(
   value: string | null
 ) {
@@ -661,9 +663,10 @@ export default function CourseDetailsPage() {
                       size={18}
                     />
                   }
-                  label="تاريخ البداية"
-                  value={formatDate(
-                    course.start_at
+                  label="موعد الدورة"
+                  value={formatDateRange(
+                    course.start_at,
+                    course.end_at
                   )}
                 />
 
