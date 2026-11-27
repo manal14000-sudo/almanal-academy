@@ -57,7 +57,7 @@ function getAccessToken() {
 
 export default function SettingsPage() {
   const [academyName, setAcademyName] =
-    useState("أكاديمية المنال");
+    useState("أكاديمية أعماق");
 
   const [whatsappNumber, setWhatsappNumber] =
     useState("");
@@ -168,7 +168,7 @@ export default function SettingsPage() {
 
         setAcademyName(
           currentSettings.academy_name ||
-            "أكاديمية المنال"
+            "أكاديمية أعماق"
         );
 
         setWhatsappNumber(
@@ -619,7 +619,7 @@ export default function SettingsPage() {
                 onChange={
                   setAcademyName
                 }
-                placeholder="أكاديمية المنال"
+                placeholder="أكاديمية أعماق"
               />
             </SettingsCard>
 
