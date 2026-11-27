@@ -79,6 +79,7 @@ type Course = {
 
   registration_open: boolean;
   is_visible: boolean;
+  is_featured?: boolean | null;
 
   status: CourseStatus;
 
@@ -390,6 +391,8 @@ export default function EditCoursePage() {
     setIsVisible,
   ] = useState(true);
 
+  const [isFeatured, setIsFeatured] = useState(false);
+
   const [
     status,
     setStatus,
@@ -659,6 +662,8 @@ export default function EditCoursePage() {
           course.is_visible
         )
       );
+
+      setIsFeatured(Boolean(course.is_featured));
 
       setStatus(
         course.status ||
@@ -1213,6 +1218,8 @@ export default function EditCoursePage() {
         is_visible:
           isVisible,
 
+        is_featured: isFeatured,
+
         status,
 
         start_at:
@@ -1729,6 +1736,13 @@ export default function EditCoursePage() {
                   onChange={
                     setIsVisible
                   }
+                />
+
+                <CheckboxRow
+                  title="برنامج مميز ✨"
+                  description="تظهر عليه شارة «مميز» في الدورات المتاحة"
+                  checked={isFeatured}
+                  onChange={setIsFeatured}
                 />
 
                 <CheckboxRow
