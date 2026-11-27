@@ -54,6 +54,7 @@ type Course = {
 
   training_hours: number | null;
   training_days: number | null;
+  schedule_note?: string | null;
 
   start_at: string | null;
   end_at: string | null;
@@ -683,6 +684,13 @@ export default function CourseDetailsPage() {
                       : "يحدد لاحقًا"
                   }
                 />
+
+                {course.schedule_note && (
+                  <SideInfo
+                    label="أيام إقامة البرنامج"
+                    value={course.schedule_note}
+                  />
+                )}
 
                 <HeroInfo
                   icon={
