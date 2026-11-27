@@ -82,6 +82,7 @@ type Course = {
   image_url: string | null;
 
   start_at: string | null;
+  training_days: number | null;
   end_at: string | null;
 
   training_hours:
@@ -614,7 +615,7 @@ export default function TrainingRecordPage() {
         await fetch(
           `${supabaseUrl}/rest/v1/courses?id=in.(${encodeURIComponent(
             ids
-          )})&select=id,title,short_description,training_type,image_url,start_at,end_at,training_hours,certificate_enabled,status,is_visible`,
+          )})&select=id,title,short_description,training_type,image_url,start_at,end_at,training_hours,training_days,certificate_enabled,status,is_visible`,
           {
             headers,
             cache:
@@ -1173,8 +1174,16 @@ function TrainingRecordCard({
                                     course.training_hours
                                   )
                                 : null,
+                            startDate:
+                              course.start_at,
                             endDate:
                               course.end_at,
+                            days:
+                              course.training_days
+                                ? Number(
+                                    course.training_days
+                                  )
+                                : null,
                             certificateNo:
                               certificateNumber(
                                 registration.id
