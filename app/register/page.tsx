@@ -13,7 +13,6 @@ import {
   CheckCircle2,
   Mail,
   Phone,
-  UserRound,
 } from "lucide-react";
 
 import {
@@ -55,10 +54,15 @@ function getSafeNextPath() {
 }
 
 export default function RegisterPage() {
-  const [
-    fullName,
-    setFullName,
-  ] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [secondName, setSecondName] = useState("");
+  const [thirdName, setThirdName] = useState("");
+  const [lastName, setLastName] = useState("");
+
+  const fullName = [firstName, secondName, thirdName, lastName]
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join(" ");
 
   const [
     email,
@@ -126,8 +130,7 @@ export default function RegisterPage() {
 
     try {
       await submitMembershipRequest({
-        full_name:
-          fullName.trim(),
+        full_name: fullName,
 
         email:
           email
@@ -170,7 +173,10 @@ export default function RegisterPage() {
   function resetForm() {
     setSubmitted(false);
 
-    setFullName("");
+    setFirstName("");
+    setSecondName("");
+    setThirdName("");
+    setLastName("");
 
     setEmail("");
 
@@ -352,37 +358,54 @@ export default function RegisterPage() {
               }
               className="space-y-5"
             >
-              <Field
-                label="الاسم"
-                required
-              >
-                <div className="relative">
-                  <UserRound
-                    size={18}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8a96a5]"
-                  />
-
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="الاسم الأول" required>
                   <input
                     type="text"
-                    value={
-                      fullName
-                    }
-                    onChange={(
-                      e
-                    ) =>
-                      setFullName(
-                        e.target.value
-                      )
-                    }
-                    placeholder="اكتب الاسم"
-                    className="input-style pr-12"
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                    placeholder="مثال: منال"
+                    className="input-style"
                     required
-                    disabled={
-                      loading
-                    }
+                    disabled={loading}
                   />
-                </div>
-              </Field>
+                </Field>
+
+                <Field label="الاسم الثاني" required>
+                  <input
+                    type="text"
+                    value={secondName}
+                    onChange={(e) => setSecondName(e.target.value)}
+                    placeholder="اسم الأب"
+                    className="input-style"
+                    required
+                    disabled={loading}
+                  />
+                </Field>
+
+                <Field label="الاسم الثالث">
+                  <input
+                    type="text"
+                    value={thirdName}
+                    onChange={(e) => setThirdName(e.target.value)}
+                    placeholder="اسم الجد (إن وجد)"
+                    className="input-style"
+                    disabled={loading}
+                  />
+                </Field>
+
+                <Field label="الاسم الأخير (اللقب)" required>
+                  <input
+                    type="text"
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
+                    placeholder="اللقب / اسم العائلة"
+                    className="input-style"
+                    required
+                    disabled={loading}
+                  />
+                </Field>
+              </div>
 
               <Field
                 label="البريد الإلكتروني"
