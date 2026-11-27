@@ -701,13 +701,12 @@ export default function StudentDashboardPage() {
 
         const sessionsResponse =
           await fetch(
-            `${supabaseUrl}/rest/v1/course_sessions?course_id=in.(${encodeURIComponent(
-              liveEncodedIds
-            )})&status=eq.live&select=id,course_id,title,meeting_url,status,starts_at,ends_at&order=starts_at.asc`,
+            `${supabaseUrl}/rest/v1/rpc/my_live_sessions`,
             {
-              headers,
-              cache:
-                "no-store",
+              method: "POST",
+              headers: { ...headers, "content-type": "application/json" },
+              body: "{}",
+              cache: "no-store",
             }
           );
 
@@ -1055,69 +1054,7 @@ export default function StudentDashboardPage() {
           </div>
         </section>
 
-        {/* اللقاء المباشر */}
-        {liveSessions.length >
-          0 && (
-          <section className="mt-6 space-y-3">
-            {liveSessions.map(
-              (session) => {
-                const course =
-                  courses.find(
-                    (item) =>
-                      item.id ===
-                      session.course_id
-                  );
-
-                return (
-                  <div
-                    key={
-                      session.id
-                    }
-                    className="flex flex-col gap-4 rounded-2xl border border-red-200 bg-red-50 p-5 sm:flex-row sm:items-center sm:justify-between"
-                  >
-                    <div className="flex items-start gap-3">
-                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-red-600 text-white">
-                        <Video
-                          size={22}
-                        />
-                      </span>
-
-                      <div>
-                        <p className="font-bold text-red-700">
-                          🔴 يوجد لقاء مباشر الآن
-                        </p>
-
-                        <h2 className="mt-1 font-bold text-[#102f4c]">
-                          {course?.title ||
-                            "الدورة"}
-                        </h2>
-
-                        <p className="mt-1 text-sm text-[#657487]">
-                          {
-                            session.title
-                          }
-                        </p>
-                      </div>
-                    </div>
-
-                    {session.meeting_url && (
-                      <a
-                        href={
-                          session.meeting_url
-                        }
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex min-h-12 items-center justify-center rounded-xl bg-red-600 px-6 font-bold text-white"
-                      >
-                        دخول القاعة
-                      </a>
-                    )}
-                  </div>
-                );
-              }
-            )}
-          </section>
-        )}
+        <LiveFloatingBadge courses={courses} />
 
         {/* الإحصائيات */}
         <section className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -1705,5 +1642,113 @@ function StudentCourseCard({
         />
       </div>
     </article>
+  );
+}
+
+
+function LiveFloatingBadge({ courses }: { courses: Course[] }) {
+  const [now, setNow] = useState(() => Date.now());
+  const [sessions, setSessions] = useState<LiveSession[]>([]);
+
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  useEffect(() => {
+    const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+    async function refresh() {
+      const token =
+        localStorage.getItem("academy_access_token") ||
+        sessionStorage.getItem("academy_access_token");
+      if (!base || !token) return;
+      try {
+        const r = await fetch(`${base}/rest/v1/rpc/my_live_sessions`, {
+          method: "POST",
+          headers: {
+            apikey: key,
+            Authorization: `Bearer ${token}`,
+            "content-type": "application/json",
+          },
+          body: "{}",
+          cache: "no-store",
+        });
+        if (r.ok) setSessions(await r.json());
+      } catch {
+        /* تجاهل */
+      }
+    }
+    void refresh();
+    const iv = setInterval(refresh, 30000);
+    const onVis = () => {
+      if (document.visibilityState === "visible") void refresh();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("focus", refresh);
+    return () => {
+      clearInterval(iv);
+      document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("focus", refresh);
+    };
+  }, []);
+
+  if (!sessions.length) return null;
+
+  return (
+    <div className="fixed bottom-4 left-4 z-50 flex max-w-[calc(100vw-2rem)] flex-col gap-3" dir="rtl">
+      {sessions.map((s) => {
+        const start = s.starts_at ? new Date(s.starts_at).getTime() : 0;
+        const isLive = s.status === "live" || (start > 0 && now >= start);
+        const left = Math.max(0, Math.floor((start - now) / 1000));
+        const mm = String(Math.floor(left / 60)).padStart(2, "0");
+        const ss = String(left % 60).padStart(2, "0");
+        const course = courses.find((c) => c.id === s.course_id);
+        return (
+          <div
+            key={s.id}
+            className={`w-72 rounded-2xl border p-4 shadow-xl ${
+              isLive ? "border-red-300 bg-white" : "border-amber-300 bg-white"
+            }`}
+          >
+            <div className="flex items-center gap-2">
+              <span className="relative flex h-3 w-3">
+                {isLive && (
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-75" />
+                )}
+                <span
+                  className={`relative inline-flex h-3 w-3 rounded-full ${
+                    isLive ? "bg-red-600" : "bg-amber-500"
+                  }`}
+                />
+              </span>
+              <b className={isLive ? "text-red-700" : "text-amber-700"}>
+                {isLive ? "بثّ مباشر الآن" : `يبدأ بعد ${mm}:${ss}`}
+              </b>
+            </div>
+            <p className="mt-2 text-sm font-bold text-[#102f4c]">
+              {course?.title || "الدورة"}
+            </p>
+            <p className="text-xs text-[#657487]">{s.title}</p>
+            {s.meeting_url && isLive ? (
+              <a
+                href={s.meeting_url}
+                target="_blank"
+                rel="noreferrer"
+                className={`mt-3 inline-flex min-h-10 w-full items-center justify-center rounded-xl px-4 text-sm font-bold text-white ${
+                  isLive ? "bg-red-600" : "bg-[#b88739]"
+                }`}
+              >
+                🔴 انضمي للقاعة الآن
+              </a>
+            ) : (
+              <p className="mt-3 text-xs text-[#8a96a5]">
+                🔒 رابط الدخول يظهر عند بدء اللقاء.
+              </p>
+            )}
+          </div>
+        );
+      })}
+    </div>
   );
 }
