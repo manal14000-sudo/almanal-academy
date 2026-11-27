@@ -182,6 +182,11 @@ export default function NewCoursePage() {
     setScheduleNote,
   ] = useState("");
 
+  const [guestTrainer, setGuestTrainer] = useState("");
+
+  const [hasBag, setHasBag] = useState(false);
+
+
   const [price, setPrice] =
     useState("0");
 
@@ -953,6 +958,13 @@ export default function NewCoursePage() {
           scheduleNote.trim() ||
           null,
 
+        guest_trainer_name:
+          guestTrainer.trim() ||
+          null,
+
+        has_training_bag:
+          hasBag,
+
         meeting_url:
           meetingUrl.trim() ||
           null,
@@ -1718,6 +1730,27 @@ export default function NewCoursePage() {
                     className="input-style"
                   />
                 </FieldGroup>
+
+                <FieldGroup label="مدرب ضيف أو مشارك (اختياري، يظهر في تقييم الدورة)">
+                  <input
+                    value={guestTrainer}
+                    onChange={(event) =>
+                      setGuestTrainer(event.target.value)
+                    }
+                    placeholder="اتركيه فارغًا إذا كنتِ المدربة"
+                    className="input-style"
+                  />
+                </FieldGroup>
+
+                <label className="flex items-center gap-3 rounded-xl border border-[#eadfce] bg-[#faf8f4] px-4 py-3 text-sm font-bold">
+                  <input
+                    type="checkbox"
+                    checked={hasBag}
+                    onChange={(event) => setHasBag(event.target.checked)}
+                    className="h-4 w-4"
+                  />
+                  يوجد حقيبة تدريبية لهذه الدورة (يظهر قسمها في التقييم)
+                </label>
               </div>
             </CourseSection>
 
