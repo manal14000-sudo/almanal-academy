@@ -612,10 +612,11 @@ export default function CompleteProfilePage() {
     if (
       !firstName.trim() ||
       !secondName.trim() ||
+      !thirdName.trim() ||
       !lastName.trim()
     ) {
       setError(
-        "فضلاً أدخل الاسم الأول والثاني والأخير (اللقب)."
+        "فضلاً أدخل الاسم الأول والثاني والثالث والأخير (اللقب)."
       );
 
       return;
@@ -1050,12 +1051,13 @@ export default function CompleteProfilePage() {
                 />
               </Field>
 
-              <Field label="الاسم الثالث">
+              <Field label="الاسم الثالث" required>
                 <input
                   type="text"
                   value={thirdName}
                   onChange={(e) => setThirdName(e.target.value)}
                   className="input-style"
+                  required
                 />
               </Field>
 
