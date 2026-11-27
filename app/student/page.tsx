@@ -992,6 +992,14 @@ export default function StudentDashboardPage() {
             </Link>
 
             <Link
+              href="/student/evaluations"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-[#53677b] transition hover:bg-[#faf6ef] hover:text-[#a8752e]"
+            >
+              <Star size={17} />
+              تقييم الدورات
+            </Link>
+
+            <Link
               href="/student/account"
               className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-[#53677b] transition hover:bg-[#faf6ef] hover:text-[#a8752e]"
             >
