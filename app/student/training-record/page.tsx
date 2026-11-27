@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  certificateNumber,
+  downloadCertificate,
+} from "@/lib/certificate-pdf";
+
 import Link from "next/link";
 import {
   useEffect,
@@ -960,6 +965,10 @@ export default function TrainingRecordPage() {
             {recordItems.map(
               (item) => (
                 <TrainingRecordCard
+                  traineeName={
+                    profile?.full_name ||
+                    ""
+                  }
                   key={
                     item.registration
                       .id
@@ -979,8 +988,10 @@ export default function TrainingRecordPage() {
 
 function TrainingRecordCard({
   item,
+  traineeName,
 }: {
   item: TrainingRecordItem;
+  traineeName: string;
 }) {
   const {
     registration,
@@ -1147,6 +1158,35 @@ function TrainingRecordCard({
                     />
 
                     مستحق للشهادة
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        downloadCertificate(
+                          {
+                            traineeName,
+                            courseTitle:
+                              course.title,
+                            hours:
+                              course.training_hours
+                                ? Number(
+                                    course.training_hours
+                                  )
+                                : null,
+                            endDate:
+                              course.end_at,
+                            certificateNo:
+                              certificateNumber(
+                                registration.id
+                              ),
+                          },
+                          `شهادة - ${course.title}.pdf`
+                        )
+                      }
+                      className="mr-3 rounded-lg border border-green-300 bg-green-50 px-3 py-1.5 text-xs font-bold text-green-800"
+                    >
+                      تحميل الشهادة PDF
+                    </button>
                   </div>
                 ) : accessible ? (
                   <div className="flex items-center gap-2 text-sm font-bold text-[#a8752e]">
