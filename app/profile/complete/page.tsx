@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { NATIONALITIES } from "@/lib/nationalities";
+import { splitName } from "@/lib/manar-export";
 import {
   FormEvent,
   useEffect,
@@ -37,6 +38,10 @@ type Profile = {
   gender: Gender | null;
   qualification: string | null;
   nationality?: string | null;
+  first_name?: string | null;
+  second_name?: string | null;
+  third_name?: string | null;
+  last_name?: string | null;
   employer: string | null;
   role: string | null;
   membership_status: string | null;
@@ -272,6 +277,12 @@ export default function CompleteProfilePage() {
 
   const [nationality, setNationality] = useState("");
 
+  const [firstName, setFirstName] = useState("");
+  const [secondName, setSecondName] = useState("");
+  const [thirdName, setThirdName] = useState("");
+  const [lastName, setLastName] = useState("");
+
+
   const [
     gender,
     setGender,
@@ -408,7 +419,7 @@ export default function CompleteProfilePage() {
         await fetch(
           `${supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(
             user.id
-          )}&select=id,full_name,email,phone,national_id,birth_date,gender,nationality,qualification,employer,role,membership_status,profile_completed&limit=1`,
+          )}&select=id,full_name,email,phone,national_id,birth_date,gender,nationality,first_name,second_name,third_name,last_name,qualification,employer,role,membership_status,profile_completed&limit=1`,
           {
             headers: {
               apikey:
@@ -556,6 +567,20 @@ export default function CompleteProfilePage() {
 
       setNationality(profile.nationality || "");
 
+      if (profile.first_name || profile.last_name) {
+        setFirstName(profile.first_name || "");
+        setSecondName(profile.second_name || "");
+        setThirdName(profile.third_name || "");
+        setLastName(profile.last_name || "");
+      } else {
+        const [f, s, th, l] = splitName(profile.full_name);
+
+        setFirstName(f);
+        setSecondName(s);
+        setThirdName(th);
+        setLastName(l);
+      }
+
       setQualification(
         profile.qualification ||
           ""
@@ -585,10 +610,12 @@ export default function CompleteProfilePage() {
     setSuccess("");
 
     if (
-      !fullName.trim()
+      !firstName.trim() ||
+      !secondName.trim() ||
+      !lastName.trim()
     ) {
       setError(
-        "فضلاً أدخل الاسم الرباعي."
+        "فضلاً أدخل الاسم الأول والثاني والأخير (اللقب)."
       );
 
       return;
@@ -696,8 +723,15 @@ export default function CompleteProfilePage() {
 
             body:
               JSON.stringify({
-                p_full_name:
-                  fullName.trim(),
+                p_full_name: [
+                  firstName,
+                  secondName,
+                  thirdName,
+                  lastName,
+                ]
+                  .map((x) => x.trim())
+                  .filter(Boolean)
+                  .join(" "),
 
                 p_national_id:
                   nationalId.trim(),
@@ -763,6 +797,25 @@ export default function CompleteProfilePage() {
           message
         );
       }
+
+      /* حفظ أجزاء الاسم منفصلة (للملف المرفوع على منار) */
+      await fetch(
+        `${supabaseUrl}/rest/v1/rpc/set_my_name_parts`,
+        {
+          method: "POST",
+          headers: {
+            apikey: supabaseKey,
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            p_first: firstName.trim(),
+            p_second: secondName.trim(),
+            p_third: thirdName.trim(),
+            p_last: lastName.trim(),
+          }),
+        }
+      ).catch(() => null);
 
       /* حفظ الجنسية (مطلوبة في ملف المعهد) */
       await fetch(
@@ -976,35 +1029,46 @@ export default function CompleteProfilePage() {
           </div>
 
           <div className="grid gap-6 md:grid-cols-2">
-            <Field
-              label="الاسم الرباعي"
-              required
-            >
-              <div className="relative">
-                <UserRound
-                  size={18}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8a96a5]"
-                />
-
+            <div className="grid gap-4 sm:grid-cols-2 md:col-span-2">
+              <Field label="الاسم الأول" required>
                 <input
                   type="text"
-                  value={
-                    fullName
-                  }
-                  onChange={(
-                    event
-                  ) =>
-                    setFullName(
-                      event.target
-                        .value
-                    )
-                  }
-                  placeholder="اكتب الاسم الرباعي"
-                  className="input-style pr-12"
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                  className="input-style"
                   required
                 />
-              </div>
-            </Field>
+              </Field>
+
+              <Field label="الاسم الثاني" required>
+                <input
+                  type="text"
+                  value={secondName}
+                  onChange={(e) => setSecondName(e.target.value)}
+                  className="input-style"
+                  required
+                />
+              </Field>
+
+              <Field label="الاسم الثالث">
+                <input
+                  type="text"
+                  value={thirdName}
+                  onChange={(e) => setThirdName(e.target.value)}
+                  className="input-style"
+                />
+              </Field>
+
+              <Field label="الاسم الأخير (اللقب)" required>
+                <input
+                  type="text"
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                  className="input-style"
+                  required
+                />
+              </Field>
+            </div>
 
             <Field
               label="رقم الهوية / السجل المدني"
