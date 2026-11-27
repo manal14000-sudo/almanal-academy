@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import CourseCover from "@/components/CourseCover";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
@@ -8,7 +9,6 @@ import {
   CalendarDays,
   Clock3,
   GraduationCap,
-  ImageIcon,
   Loader2,
   Search,
   Users,
@@ -433,24 +433,10 @@ function CourseCard({
     <article className="overflow-hidden rounded-3xl border border-[#eee3d3] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md">
       {/* الصورة */}
       <div className="relative aspect-[16/9] bg-[#f0ebe3]">
-        {course.image_url ? (
-          <img
-            src={course.image_url}
-            alt={course.title}
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <div className="flex h-full flex-col items-center justify-center">
-            <ImageIcon
-              size={50}
-              className="text-[#c6a56f]"
-            />
-
-            <span className="mt-3 text-sm font-bold text-[#8a96a5]">
-              صورة الدورة
-            </span>
-          </div>
-        )}
+        <CourseCover
+          src={course.image_url}
+          title={course.title}
+        />
 
         <span className="absolute right-3 top-3 inline-flex items-center gap-2 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-[#102f4c] shadow-sm">
           <TrainingTypeIcon
