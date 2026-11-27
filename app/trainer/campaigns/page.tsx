@@ -73,6 +73,9 @@ export default function CampaignsPage() {
   const [message, setMessage] = useState(DEFAULT_MESSAGE);
   const [sent, setSent] = useState<Record<string, boolean>>({});
   const [copied, setCopied] = useState("");
+  const [subject, setSubject] = useState("برنامج تدريبي جديد من أكاديمية أعماق");
+  const [mailBusy, setMailBusy] = useState(false);
+  const [mailResult, setMailResult] = useState("");
 
   useEffect(() => {
     (async () => {
@@ -158,6 +161,44 @@ export default function CampaignsPage() {
       setTimeout(() => setCopied(""), 1500);
     } catch {
       /* النسخ غير متاح */
+    }
+  }
+
+  async function sendEmails(test: boolean) {
+    if (
+      !test &&
+      !window.confirm(
+        `سيُرسل البريد إلى ${withEmail.length} متدربة وافقن على العروض. متأكدة؟`
+      )
+    )
+      return;
+    setMailBusy(true);
+    setMailResult("");
+    try {
+      const res = await fetch("/api/campaigns/email", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          Authorization: `Bearer ${getToken() || ""}`,
+        },
+        body: JSON.stringify({
+          subject,
+          message,
+          test,
+          ids: withEmail.map((p) => p.id),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "تعذر الإرسال.");
+      setMailResult(
+        test
+          ? "أُرسلت رسالة تجربة إلى بريدك."
+          : `تم إرسال ${data.sent} من ${data.total}${data.failed ? ` (فشل ${data.failed})` : ""}.`
+      );
+    } catch (e) {
+      setMailResult(e instanceof Error ? e.message : "حدث خطأ.");
+    } finally {
+      setMailBusy(false);
     }
   }
 
@@ -320,6 +361,37 @@ export default function CampaignsPage() {
                   {copied === "phones" ? <Check size={16} /> : <Copy size={16} />}
                   نسخ الأرقام ({withPhone.length})
                 </button>
+              </div>
+              <div className="mt-4 rounded-xl bg-[#faf8f4] p-3">
+                <label className="mb-1 block text-xs font-bold text-[#657487]">
+                  إرسال بالبريد الإلكتروني (يُضاف رابط إيقاف الاستقبال تلقائيًا)
+                </label>
+                <input
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
+                  placeholder="عنوان الرسالة"
+                  className="input-style mb-2 w-full"
+                />
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    onClick={() => sendEmails(true)}
+                    disabled={mailBusy}
+                    className="inline-flex items-center gap-2 rounded-xl border border-[#b88739] px-4 py-2.5 text-sm font-bold text-[#9d6d2a] disabled:opacity-50"
+                  >
+                    {mailBusy ? <Loader2 size={16} className="animate-spin" /> : <Mail size={16} />}
+                    تجربة على بريدي
+                  </button>
+                  <button
+                    onClick={() => sendEmails(false)}
+                    disabled={mailBusy || !withEmail.length}
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#102f4c] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+                  >
+                    <Mail size={16} /> إرسال لـ {withEmail.length} متدربة
+                  </button>
+                </div>
+                {mailResult && (
+                  <p className="mt-2 text-xs font-bold text-[#102f4c]">{mailResult}</p>
+                )}
               </div>
               <p className="mt-3 text-xs leading-6 text-[#8a96a5]">
                 عند إرسال البريد الجماعي ضعي الإيميلات في خانة «نسخة مخفية (Bcc)» حتى لا ترى
