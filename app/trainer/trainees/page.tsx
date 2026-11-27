@@ -8,11 +8,13 @@ import {
 } from "@/lib/manar-export";
 import { useEffect, useMemo, useState } from "react";
 import WhatsappComposer from "@/components/WhatsappComposer";
+import EditTraineeModal from "@/components/EditTraineeModal";
 import {
   ArrowRight,
   Download,
   Eye,
   IdCard,
+  Pencil,
   Loader2,
   Mail,
   MessageCircle,
@@ -37,6 +39,7 @@ type Profile = {
   birth_date: string | null;
   gender: string | null;
   nationality: string | null;
+  employer?: string | null;
 };
 
 type Reg = {
@@ -135,6 +138,7 @@ export default function TraineesPage() {
   const [search, setSearch] = useState("");
   const [courseFilter, setCourseFilter] = useState("all");
   const [waTarget, setWaTarget] = useState<string | null>(null);
+  const [editTarget, setEditTarget] = useState<string | null>(null);
 
   useEffect(() => {
     async function load() {
@@ -156,7 +160,7 @@ export default function TraineesPage() {
       try {
         const [pRes, rRes, cRes] = await Promise.all([
           fetch(
-            `${url}/rest/v1/profiles?role=eq.trainee&select=id,full_name,email,phone,national_id,qualification,training_record_number,birth_date,gender,nationality,first_name,second_name,third_name,last_name&order=full_name.asc`,
+            `${url}/rest/v1/profiles?role=eq.trainee&select=id,full_name,email,phone,national_id,qualification,training_record_number,birth_date,gender,nationality,employer,first_name,second_name,third_name,last_name&order=full_name.asc`,
             { headers }
           ),
           fetch(
@@ -574,6 +578,15 @@ export default function TraineesPage() {
                         </td>
 
                         <td className="px-5 py-4">
+                          <button
+                            type="button"
+                            onClick={() => setEditTarget(p.id)}
+                            className="mb-2 inline-flex items-center gap-2 rounded-lg border border-[#ded5c7] px-3 py-2 font-bold"
+                          >
+                            <Pencil size={15} />
+                            تعديل
+                          </button>
+                          <br />
                           {row.latest ? (
                             <Link
                               href={`/trainer/registrations/${row.latest.id}`}
@@ -595,6 +608,31 @@ export default function TraineesPage() {
           )}
         </section>
       </div>
+
+      {(() => {
+        const t = profiles.find((x) => x.id === editTarget);
+        if (!t) return null;
+        return (
+          <EditTraineeModal
+            trainee={{
+              id: t.id,
+              full_name: t.full_name,
+              phone: t.phone,
+              email: t.email,
+              birth_date: t.birth_date,
+              qualification: t.qualification,
+              employer: t.employer ?? null,
+            }}
+            onClose={() => setEditTarget(null)}
+            onSaved={(u) => {
+              setProfiles((list) =>
+                list.map((x) => (x.id === u.id ? { ...x, ...u } : x))
+              );
+              setEditTarget(null);
+            }}
+          />
+        );
+      })()}
 
       {(() => {
         const row = rows.find((r) => r.profile.id === waTarget);
