@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import WinnerShow from "@/components/WinnerShow";
 import {
   ArrowRight,
   Award,
@@ -1841,115 +1842,14 @@ export default function RewardDrawsPage() {
 
       {/* شاشة إعلان الفائزين */}
       {showWinnerScreen &&
-        winners.length >
-          0 && (
-          <div className="fixed inset-0 z-[100] overflow-y-auto bg-[#102f4c] p-4 sm:p-8">
-            <div className="mx-auto max-w-[1400px] py-8 text-center text-white">
-              <Sparkles
-                size={42}
-                className="mx-auto text-[#e5bb76]"
-              />
-
-              <p className="mt-4 text-lg font-bold text-[#e5bb76]">
-                مبروك للفائزين 🎉
-              </p>
-
-              <h2 className="mt-3 text-4xl font-bold sm:text-6xl">
-                نتائج السحب
-              </h2>
-
-              <p className="mt-4 text-lg text-white/70">
-                عدد الفائزين:{" "}
-                <strong className="text-white">
-                  {
-                    winners.length
-                  }
-                </strong>
-              </p>
-
-              {winners[0]
-                ?.prize_name && (
-                <div className="mx-auto mt-5 inline-block rounded-2xl bg-white/10 px-6 py-4">
-                  <p className="text-sm text-white/60">
-                    الجائزة
-                  </p>
-
-                  <p className="mt-1 text-xl font-bold">
-                    {
-                      winners[0]
-                        .prize_name
-                    }
-
-                    {winners[0]
-                      .prize_amount !==
-                      null && (
-                      <>
-                        {" "}
-                        —{" "}
-                        {
-                          winners[0]
-                            .prize_amount
-                        }{" "}
-                        {
-                          winners[0]
-                            .prize_unit
-                        }
-                      </>
-                    )}
-                  </p>
-                </div>
-              )}
-
-              <div className="mt-10 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-                {winners.map(
-                  (
-                    winner,
-                    index
-                  ) => (
-                    <div
-                      key={
-                        winner.winner_trainee_id
-                      }
-                      className="rounded-3xl border border-white/15 bg-white/10 p-6"
-                    >
-                      <Trophy
-                        size={26}
-                        className="mx-auto text-[#e5bb76]"
-                      />
-
-                      <p className="mt-3 text-xs text-white/50">
-                        الفائز{" "}
-                        {index +
-                          1}
-                      </p>
-
-                      <p className="mt-2 text-2xl font-bold tracking-wide sm:text-3xl">
-                        {
-                          winner.winner_training_record_number
-                        }
-                      </p>
-                    </div>
-                  )
-                )}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setShowWinnerScreen(
-                    false
-                  );
-
-                  setWinners(
-                    []
-                  );
-                }}
-                className="mt-10 rounded-2xl bg-[#e5bb76] px-10 py-4 text-lg font-bold text-[#102f4c]"
-              >
-                إنهاء عرض النتائج
-              </button>
-            </div>
-          </div>
+        winners.length > 0 && (
+          <WinnerShow
+            winners={winners}
+            onClose={() => {
+              setShowWinnerScreen(false);
+              setWinners([]);
+            }}
+          />
         )}
     </main>
   );
