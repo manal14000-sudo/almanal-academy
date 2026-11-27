@@ -383,13 +383,14 @@ export default function RegisterPage() {
                   />
                 </Field>
 
-                <Field label="الاسم الثالث">
+                <Field label="الاسم الثالث" required>
                   <input
                     type="text"
                     value={thirdName}
                     onChange={(e) => setThirdName(e.target.value)}
-                    placeholder="اسم الجد (إن وجد)"
+                    placeholder="اسم الجد"
                     className="input-style"
+                    required
                     disabled={loading}
                   />
                 </Field>
