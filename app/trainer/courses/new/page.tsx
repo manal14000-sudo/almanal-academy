@@ -177,6 +177,11 @@ export default function NewCoursePage() {
     setTrainingDays,
   ] = useState("");
 
+  const [
+    scheduleNote,
+    setScheduleNote,
+  ] = useState("");
+
   const [price, setPrice] =
     useState("0");
 
@@ -944,6 +949,10 @@ export default function NewCoursePage() {
         training_days:
           numericDays,
 
+        schedule_note:
+          scheduleNote.trim() ||
+          null,
+
         meeting_url:
           meetingUrl.trim() ||
           null,
@@ -1697,6 +1706,17 @@ export default function NewCoursePage() {
                       placeholder="مثال: 3"
                     />
                   </div>
+                </FieldGroup>
+
+                <FieldGroup label="أيام إقامة البرنامج (تظهر للمتدربة)">
+                  <input
+                    value={scheduleNote}
+                    onChange={(event) =>
+                      setScheduleNote(event.target.value)
+                    }
+                    placeholder="مثال: الأحد والاثنين والثلاثاء من كل أسبوع"
+                    className="input-style"
+                  />
                 </FieldGroup>
               </div>
             </CourseSection>
