@@ -9,7 +9,9 @@ type Course = {
   id: string;
   title: string;
   training_hours: number | null;
+  start_at: string | null;
   end_at: string | null;
+  training_days: number | null;
   certificate_enabled: boolean | null;
 };
 
@@ -61,7 +63,7 @@ export default function CertificatesPage() {
     (async () => {
       try {
         const data: Course[] = await api(
-          "courses?select=id,title,training_hours,end_at,certificate_enabled&order=created_at.desc"
+          "courses?select=id,title,training_hours,training_days,start_at,end_at,certificate_enabled&order=created_at.desc"
         );
         setCourses(data || []);
         if (data?.length) setCourseId(data[0].id);
@@ -127,7 +129,9 @@ export default function CertificatesPage() {
         traineeName: row.name,
         courseTitle: course.title,
         hours: course.training_hours,
+        startDate: course.start_at,
         endDate: course.end_at,
+        days: course.training_days,
         certificateNo: certificateNumber(row.registrationId),
       },
       `شهادة - ${row.name} - ${course.title}.pdf`
@@ -231,9 +235,9 @@ export default function CertificatesPage() {
               </div>
             )}
 
-            {course && !course.end_at && (
+            {course && !course.end_at && !course.start_at && (
               <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-                لم يُحدد تاريخ نهاية للدورة، فسيُكتب في الشهادة تاريخ اليوم.
+                لم تُحدد تواريخ الدورة (من/إلى)، فسيُكتب في الشهادة تاريخ اليوم. حدديها من تعديل الدورة.
               </div>
             )}
 
