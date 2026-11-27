@@ -43,6 +43,7 @@ type CoursePackage = {
   includes_recordings: boolean;
   recordings_access_days: number | null;
   materials_download_allowed: boolean;
+  extra_benefits?: string | null;
   is_active: boolean;
   sort_order: number | null;
 };
@@ -66,6 +67,8 @@ type PackageForm = {
   includes_recordings: boolean;
 
   recordings_access_days: string;
+
+  extra_benefits: string;
 
   materials_download_allowed: boolean;
 
@@ -114,6 +117,9 @@ const emptyForm: PackageForm = {
     false,
 
   recordings_access_days:
+    "",
+
+  extra_benefits:
     "",
 
   materials_download_allowed:
@@ -494,6 +500,10 @@ export default function CoursePackagesPage() {
             )
           : "",
 
+      extra_benefits:
+        item.extra_benefits ||
+        "",
+
       materials_download_allowed:
         Boolean(
           item.materials_download_allowed
@@ -677,6 +687,10 @@ export default function CoursePackagesPage() {
           form.includes_recordings
             ? recordingDays
             : null,
+
+        extra_benefits:
+          form.extra_benefits.trim() ||
+          null,
 
         materials_download_allowed:
           form.includes_materials
@@ -1101,6 +1115,28 @@ export default function CoursePackagesPage() {
                 />
               </Field>
 
+              <Field
+                label="مزايا إضافية (كل ميزة في سطر)"
+              >
+                <textarea
+                  value={
+                    form.extra_benefits
+                  }
+                  onChange={(
+                    event
+                  ) =>
+                    updateField(
+                      "extra_benefits",
+                      event.target
+                        .value
+                    )
+                  }
+                  rows={3}
+                  placeholder={"مثال:\nداشبورد تفاعلي (قالب جاهز للتعديل — هدية)"}
+                  className="input-style resize-none"
+                />
+              </Field>
+
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field
                   label="السعر بالريال *"
@@ -1438,6 +1474,18 @@ export default function CoursePackagesPage() {
                             item.includes_recordings
                           }
                         />
+
+                        {(item.extra_benefits || "")
+                          .split("\n")
+                          .map((line) => line.trim())
+                          .filter(Boolean)
+                          .map((line) => (
+                            <Feature
+                              key={line}
+                              label={line}
+                              enabled
+                            />
+                          ))}
                       </div>
 
                       <div className="mt-5 flex items-center justify-between border-t border-[#f0ebe3] pt-4">
