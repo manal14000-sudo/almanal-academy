@@ -24,6 +24,10 @@ import {
 type Profile = {
   id: string;
   full_name: string | null;
+  first_name?: string | null;
+  second_name?: string | null;
+  third_name?: string | null;
+  last_name?: string | null;
   email: string | null;
   phone: string | null;
   national_id: string | null;
@@ -145,7 +149,7 @@ export default function TraineesPage() {
       try {
         const [pRes, rRes, cRes] = await Promise.all([
           fetch(
-            `${url}/rest/v1/profiles?role=eq.trainee&select=id,full_name,email,phone,national_id,qualification,training_record_number,birth_date,gender,nationality&order=full_name.asc`,
+            `${url}/rest/v1/profiles?role=eq.trainee&select=id,full_name,email,phone,national_id,qualification,training_record_number,birth_date,gender,nationality,first_name,second_name,third_name,last_name&order=full_name.asc`,
             { headers }
           ),
           fetch(
