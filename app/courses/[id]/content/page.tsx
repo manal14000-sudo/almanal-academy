@@ -47,6 +47,8 @@ type Registration = {
   package_id: string | null;
   registration_status: string;
   payment_status: string;
+  recordings_unlocked?: boolean | null;
+  materials_unlocked?: boolean | null;
 };
 
 type Session = {
@@ -315,6 +317,11 @@ export default function StudentCourseContentPage() {
     );
 
   const [
+    recordingsAllowed,
+    setRecordingsAllowed,
+  ] = useState(true);
+
+  const [
     sessions,
     setSessions,
   ] =
@@ -473,6 +480,7 @@ export default function StudentCourseContentPage() {
           if (
             accessRows.length >
               0 &&
+            !registration.materials_unlocked &&
             (
               !registration.package_id ||
               !accessRows.some(
@@ -709,7 +717,7 @@ export default function StudentCourseContentPage() {
               courseId
             )}&trainee_id=eq.${encodeURIComponent(
               user.id
-            )}&select=id,course_id,trainee_id,package_id,registration_status,payment_status&limit=1`,
+            )}&select=id,course_id,trainee_id,package_id,registration_status,payment_status,recordings_unlocked,materials_unlocked&limit=1`,
             {
               headers,
               cache:
@@ -771,6 +779,40 @@ export default function StudentCourseContentPage() {
       setRegistration(
         currentRegistration
       );
+
+      /* صلاحية التسجيلات: حسب الباقة أو فتح المدربة */
+      if (!currentRegistration.package_id) {
+        setRecordingsAllowed(true);
+      } else {
+        let allowed = Boolean(
+          currentRegistration.recordings_unlocked
+        );
+
+        try {
+          const packageResponse = await fetch(
+            `${supabaseUrl}/rest/v1/course_packages?id=eq.${encodeURIComponent(
+              currentRegistration.package_id
+            )}&select=includes_recordings&limit=1`,
+            { headers, cache: "no-store" }
+          );
+
+          if (packageResponse.ok) {
+            const packageRows: {
+              includes_recordings: boolean | null;
+            }[] = await packageResponse.json();
+
+            if (!packageRows.length) {
+              allowed = true;
+            } else if (packageRows[0].includes_recordings) {
+              allowed = true;
+            }
+          }
+        } catch {
+          /* نبقي الصلاحية حسب فتح المدربة فقط */
+        }
+
+        setRecordingsAllowed(allowed);
+      }
 
       if (
         currentRegistration.registration_status !==
@@ -1698,6 +1740,7 @@ export default function StudentCourseContentPage() {
                     <StudentLiveSessionCard
                       key={session.id}
                       session={session}
+                      recordingsAllowed={recordingsAllowed}
                     />
                   )
                 )}
@@ -2059,8 +2102,10 @@ export default function StudentCourseContentPage() {
 
 function StudentLiveSessionCard({
   session,
+  recordingsAllowed,
 }: {
   session: Session;
+  recordingsAllowed: boolean;
 }) {
   const [copiedPassword, setCopiedPassword] =
     useState(false);
@@ -2098,12 +2143,20 @@ function StudentLiveSessionCard({
       session.meeting_url
     );
 
-  const canWatchRecording =
+  const recordingReady =
     isEnded &&
     session.recording_available &&
     Boolean(
       session.recording_url
     );
+
+  const canWatchRecording =
+    recordingReady &&
+    recordingsAllowed;
+
+  const recordingLocked =
+    recordingReady &&
+    !recordingsAllowed;
 
   return (
     <article
@@ -2294,8 +2347,14 @@ function StudentLiveSessionCard({
           </div>
         )}
 
+        {recordingLocked && (
+          <div className="mt-5 rounded-2xl bg-[#fbf3e4] p-4 text-sm leading-7 text-[#8a6320]">
+            تسجيل هذا اللقاء متاح لمشتركات الباقة التي تشمل التسجيلات، أو عند فتحه لك من المدربة.
+          </div>
+        )}
+
         {isEnded &&
-          !canWatchRecording && (
+          !recordingReady && (
             <div className="mt-5 rounded-2xl bg-[#f5f6f7] p-4 text-sm leading-7 text-[#697789]">
               انتهى اللقاء، ولم يُتح التسجيل بعد.
             </div>
