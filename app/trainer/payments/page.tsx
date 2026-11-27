@@ -1,529 +1,259 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import type { ReactNode } from "react";
-import {
-  ArrowRight,
-  Banknote,
-  CalendarDays,
-  CheckCircle2,
-  Clock3,
-  CreditCard,
-  Mail,
-  Phone,
-  ReceiptText,
-  RotateCcw,
-  UserRound,
-  WalletCards,
-} from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowRight, Banknote, Loader2, Search, WalletCards } from "lucide-react";
 
-type PaymentStatus =
-  | "مسدد"
-  | "بانتظار السداد"
-  | "مسترد"
-  | "ملغي";
+type Reg = {
+  id: string;
+  course_id: string;
+  trainee_id: string;
+  registration_status: string | null;
+  payment_status: string | null;
+  amount_due: number | null;
+  created_at: string | null;
+};
+type Prof = { id: string; full_name: string | null; phone: string | null };
+type Crs = { id: string; title: string };
 
-type PaymentMethod =
-  | "تحويل بنكي"
-  | "بطاقة"
-  | "نقدي"
-  | "مجاني";
-
-type PaymentDetails = {
-  id: number;
-  traineeName: string;
-  email: string;
-  phone: string;
-  courseName: string;
-  amount: number;
-  paymentMethod: PaymentMethod;
-  status: PaymentStatus;
-  paymentDate: string;
-  referenceNumber: string;
-  registrationNumber: string;
-  createdAt: string;
-  notes: string;
+const STATUS: Record<string, { label: string; cls: string }> = {
+  paid: { label: "مسدد", cls: "bg-emerald-50 text-emerald-700" },
+  receipt_uploaded: { label: "بانتظار المراجعة", cls: "bg-amber-50 text-amber-700" },
+  unpaid: { label: "غير مسدد", cls: "bg-slate-100 text-slate-600" },
+  rejected: { label: "مرفوض", cls: "bg-rose-50 text-rose-700" },
+  refunded: { label: "مسترد", cls: "bg-sky-50 text-sky-700" },
 };
 
-const payments: PaymentDetails[] = [
-  {
-    id: 1,
-    traineeName: "سارة محمد العتيبي",
-    email: "sara@example.com",
-    phone: "0551234567",
-    courseName: "تطبيقات الذكاء الاصطناعي في التعليم",
-    amount: 300,
-    paymentMethod: "تحويل بنكي",
-    status: "مسدد",
-    paymentDate: "28 سبتمبر 2026",
-    referenceNumber: "PAY-2026-001",
-    registrationNumber: "REG-2026-001",
-    createdAt: "28 سبتمبر 2026 - 10:30 ص",
-    notes: "تم تسجيل عملية السداد واعتمادها.",
-  },
-  {
-    id: 2,
-    traineeName: "نورة أحمد القحطاني",
-    email: "noura@example.com",
-    phone: "0509876543",
-    courseName: "استراتيجيات التدريب الحديثة",
-    amount: 450,
-    paymentMethod: "بطاقة",
-    status: "مسدد",
-    paymentDate: "27 سبتمبر 2026",
-    referenceNumber: "PAY-2026-002",
-    registrationNumber: "REG-2026-002",
-    createdAt: "27 سبتمبر 2026 - 7:45 م",
-    notes: "تم السداد بنجاح.",
-  },
-  {
-    id: 3,
-    traineeName: "محمد عبدالله الشهري",
-    email: "mohammed@example.com",
-    phone: "0535554321",
-    courseName: "تصميم المحتوى التعليمي",
-    amount: 200,
-    paymentMethod: "تحويل بنكي",
-    status: "بانتظار السداد",
-    paymentDate: "—",
-    referenceNumber: "PAY-2026-003",
-    registrationNumber: "REG-2026-003",
-    createdAt: "27 سبتمبر 2026 - 5:15 م",
-    notes: "لم يتم اعتماد السداد حتى الآن.",
-  },
-  {
-    id: 4,
-    traineeName: "ريم عبدالله الزهراني",
-    email: "reem@example.com",
-    phone: "0567890123",
-    courseName: "مهارات الذكاء الاصطناعي للمدربين",
-    amount: 0,
-    paymentMethod: "مجاني",
-    status: "مسدد",
-    paymentDate: "26 سبتمبر 2026",
-    referenceNumber: "FREE-2026-001",
-    registrationNumber: "REG-2026-004",
-    createdAt: "26 سبتمبر 2026 - 3:25 م",
-    notes: "الدورة مجانية ولا تتطلب عملية سداد.",
-  },
-  {
-    id: 5,
-    traineeName: "خالد محمد الحربي",
-    email: "khaled@example.com",
-    phone: "0533332211",
-    courseName: "التعلم المقلوب",
-    amount: 150,
-    paymentMethod: "بطاقة",
-    status: "مسترد",
-    paymentDate: "25 سبتمبر 2026",
-    referenceNumber: "PAY-2026-004",
-    registrationNumber: "REG-2026-005",
-    createdAt: "25 سبتمبر 2026 - 1:10 م",
-    notes: "تم تسجيل استرداد المبلغ.",
-  },
-];
+function getToken() {
+  if (typeof window === "undefined") return null;
+  return (
+    localStorage.getItem("academy_access_token") ||
+    sessionStorage.getItem("academy_access_token")
+  );
+}
 
-export default function PaymentDetailsPage() {
-  const params = useParams();
+const money = (n: number) => `${n.toLocaleString("en-US")} ر.س`;
 
-  const rawId = Array.isArray(params?.id)
-    ? params.id[0]
-    : params?.id;
+export default function TrainerPaymentsPage() {
+  const [regs, setRegs] = useState<Reg[]>([]);
+  const [profs, setProfs] = useState<Record<string, Prof>>({});
+  const [courses, setCourses] = useState<Crs[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [status, setStatus] = useState("all");
+  const [courseId, setCourseId] = useState("all");
+  const [q, setQ] = useState("");
 
-  const paymentId = Number(rawId);
+  useEffect(() => {
+    const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+    const token = getToken();
+    if (!token) {
+      window.location.href = "/login";
+      return;
+    }
+    const headers = { apikey: key, Authorization: `Bearer ${token}` };
+    const fromUrl = new URLSearchParams(window.location.search).get("course");
+    if (fromUrl) setCourseId(fromUrl);
 
-  const payment =
-    payments.find((item) => item.id === paymentId) ??
-    payments[0];
+    (async () => {
+      try {
+        const [r, c, p] = await Promise.all([
+          fetch(
+            `${base}/rest/v1/course_registrations?select=id,course_id,trainee_id,registration_status,payment_status,amount_due,created_at&order=created_at.desc`,
+            { headers, cache: "no-store" }
+          ),
+          fetch(`${base}/rest/v1/courses?select=id,title&order=created_at.desc`, {
+            headers,
+            cache: "no-store",
+          }),
+          fetch(`${base}/rest/v1/profiles?select=id,full_name,phone&role=eq.trainee`, {
+            headers,
+            cache: "no-store",
+          }),
+        ]);
+        if (r.status === 401) throw new Error("انتهت الجلسة. سجلي الدخول مرة أخرى.");
+        if (!r.ok) throw new Error("تعذر تحميل المدفوعات.");
+        setRegs(await r.json());
+        setCourses(c.ok ? await c.json() : []);
+        const plist: Prof[] = p.ok ? await p.json() : [];
+        setProfs(Object.fromEntries(plist.map((x) => [x.id, x])));
+      } catch (e) {
+        setError(e instanceof Error ? e.message : "حدث خطأ.");
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, []);
+
+  const courseName = useMemo(
+    () => Object.fromEntries(courses.map((c) => [c.id, c.title])),
+    [courses]
+  );
+
+  const rows = useMemo(() => {
+    const term = q.trim().toLowerCase();
+    return regs.filter((r) => {
+      if (status !== "all" && (r.payment_status || "unpaid") !== status) return false;
+      if (courseId !== "all" && r.course_id !== courseId) return false;
+      if (term) {
+        const name = (profs[r.trainee_id]?.full_name || "").toLowerCase();
+        const ph = profs[r.trainee_id]?.phone || "";
+        if (!name.includes(term) && !ph.includes(term)) return false;
+      }
+      return true;
+    });
+  }, [regs, profs, status, courseId, q]);
+
+  const sum = (st: string) =>
+    rows
+      .filter((r) => (r.payment_status || "unpaid") === st)
+      .reduce((a, r) => a + (r.amount_due || 0), 0);
+  const count = (st: string) =>
+    rows.filter((r) => (r.payment_status || "unpaid") === st).length;
 
   return (
-    <main
-      dir="rtl"
-      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
-    >
-      <div className="mx-auto max-w-[1450px] px-4 py-6 sm:px-5 sm:py-8 lg:px-10">
-        {/* رأس الصفحة */}
-        <div className="mb-6 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+    <main dir="rtl" className="min-h-screen bg-[#f8f5ef] text-[#102f4c]">
+      <div className="mx-auto max-w-6xl px-4 py-8">
+        <Link
+          href="/trainer"
+          className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-[#9d6d2a]"
+        >
+          <ArrowRight size={16} /> العودة إلى لوحة المدربة
+        </Link>
+
+        <div className="mb-6 flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f1e6d3] text-[#b88739]">
+            <WalletCards size={24} />
+          </div>
           <div>
-            <Link
-              href="/trainer/payments"
-              className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
-            >
-              <ArrowRight size={16} />
-              العودة إلى المدفوعات
-            </Link>
-
-            <h1 className="text-2xl font-bold sm:text-3xl lg:text-4xl">
-              تفاصيل عملية السداد
-            </h1>
-
-            <p className="mt-2 text-sm leading-7 text-[#758397] sm:text-base">
-              مراجعة بيانات السداد المرتبطة بالمتدرب
-              والدورة التدريبية.
+            <h1 className="text-2xl font-extrabold">المدفوعات</h1>
+            <p className="text-sm text-[#657487]">
+              كل عمليات السداد من التسجيلات. افتحي أي صف لمراجعة الإيصال واعتماده.
             </p>
           </div>
-
-          <PaymentStatusBadge value={payment.status} />
         </div>
 
-        {/* بطاقة العملية */}
-        <section className="mb-6 rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6 lg:p-8">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex items-center gap-4 sm:gap-5">
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#f4eadb] text-[#b88739] sm:h-20 sm:w-20 sm:rounded-3xl">
-                <WalletCards size={34} />
-              </div>
-
-              <div>
-                <p className="text-sm font-bold text-[#a8752e]">
-                  {payment.referenceNumber}
-                </p>
-
-                <h2 className="mt-1 text-xl font-bold sm:text-2xl">
-                  {payment.traineeName}
-                </h2>
-
-                <p className="mt-2 text-sm text-[#758397]">
-                  {payment.courseName}
-                </p>
-              </div>
-            </div>
-
-            <div className="rounded-2xl bg-[#faf8f4] px-6 py-4">
-              <p className="text-xs text-[#7c8898]">
-                قيمة العملية
-              </p>
-
-              <p className="mt-1 text-2xl font-bold">
-                {payment.amount === 0
-                  ? "مجاني"
-                  : `${payment.amount} ر.س`}
-              </p>
-            </div>
+        {loading ? (
+          <div className="flex justify-center py-20">
+            <Loader2 className="animate-spin" />
           </div>
-        </section>
-
-        <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
-          {/* المحتوى الرئيسي */}
-          <section className="space-y-6">
-            {/* بيانات المتدرب */}
-            <div className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
-              <SectionHeader
-                icon={<UserRound size={20} />}
-                title="بيانات المتدرب"
-              />
-
-              <div className="mt-6 grid gap-4 md:grid-cols-2">
-                <InfoItem
-                  label="اسم المتدرب"
-                  value={payment.traineeName}
-                  icon={<UserRound size={15} />}
-                />
-
-                <InfoItem
-                  label="البريد الإلكتروني"
-                  value={payment.email}
-                  icon={<Mail size={15} />}
-                />
-
-                <InfoItem
-                  label="رقم الجوال"
-                  value={payment.phone}
-                  icon={<Phone size={15} />}
-                />
-
-                <InfoItem
-                  label="رقم التسجيل"
-                  value={payment.registrationNumber}
-                  icon={<ReceiptText size={15} />}
-                />
-              </div>
+        ) : error ? (
+          <p className="rounded-2xl bg-rose-50 p-4 text-rose-700">{error}</p>
+        ) : (
+          <>
+            <div className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                ["مسدد", money(sum("paid")), `${count("paid")} عملية`],
+                ["بانتظار المراجعة", money(sum("receipt_uploaded")), `${count("receipt_uploaded")} إيصال`],
+                ["غير مسدد", money(sum("unpaid")), `${count("unpaid")} تسجيل`],
+                ["مسترد", money(sum("refunded")), `${count("refunded")} عملية`],
+              ].map(([t, v, s]) => (
+                <div key={t} className="rounded-2xl border border-[#eee3d3] bg-white p-4 shadow-sm">
+                  <p className="text-xs text-[#7c8898]">{t}</p>
+                  <p className="mt-1 text-xl font-extrabold">{v}</p>
+                  <p className="text-xs text-[#9a8f7e]">{s}</p>
+                </div>
+              ))}
             </div>
 
-            {/* بيانات السداد */}
-            <div className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
-              <SectionHeader
-                icon={<Banknote size={20} />}
-                title="بيانات السداد"
-              />
-
-              <div className="mt-6 grid gap-4 md:grid-cols-2">
-                <InfoItem
-                  label="قيمة العملية"
-                  value={
-                    payment.amount === 0
-                      ? "مجاني"
-                      : `${payment.amount} ر.س`
-                  }
-                  icon={<Banknote size={15} />}
-                />
-
-                <InfoItem
-                  label="طريقة الدفع"
-                  value={payment.paymentMethod}
-                  icon={<CreditCard size={15} />}
-                />
-
-                <InfoItem
-                  label="حالة السداد"
-                  value={payment.status}
-                  icon={<CheckCircle2 size={15} />}
-                />
-
-                <InfoItem
-                  label="تاريخ السداد"
-                  value={payment.paymentDate}
-                  icon={<CalendarDays size={15} />}
-                />
-
-                <InfoItem
-                  label="الرقم المرجعي"
-                  value={payment.referenceNumber}
-                  icon={<ReceiptText size={15} />}
-                />
-
-                <InfoItem
-                  label="تاريخ إنشاء العملية"
-                  value={payment.createdAt}
-                  icon={<Clock3 size={15} />}
+            <div className="mb-4 flex flex-wrap gap-3 rounded-2xl border border-[#eee3d3] bg-white p-4">
+              <div className="relative min-w-[200px] flex-1">
+                <Search size={16} className="absolute right-3 top-3 text-[#9a8f7e]" />
+                <input
+                  value={q}
+                  onChange={(e) => setQ(e.target.value)}
+                  placeholder="ابحثي بالاسم أو الجوال"
+                  className="w-full rounded-xl border border-[#e6dccb] py-2.5 pr-9 pl-3 text-sm outline-none"
                 />
               </div>
-            </div>
-
-            {/* الدورة */}
-            <div className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
-              <SectionHeader
-                icon={<ReceiptText size={20} />}
-                title="الدورة المرتبطة بالعملية"
-              />
-
-              <div className="mt-6 rounded-xl bg-[#faf8f4] p-5">
-                <p className="text-xs text-[#7c8898]">
-                  اسم الدورة
-                </p>
-
-                <p className="mt-2 text-lg font-bold leading-7">
-                  {payment.courseName}
-                </p>
-              </div>
-            </div>
-
-            {/* الملاحظات */}
-            <div className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
-              <SectionHeader
-                icon={<ReceiptText size={20} />}
-                title="الملاحظات"
-              />
-
-              <div className="mt-6 rounded-xl bg-[#faf8f4] p-4 text-sm leading-7 text-[#6f7d8f]">
-                {payment.notes}
-              </div>
-            </div>
-          </section>
-
-          {/* الجانب */}
-          <aside className="space-y-6">
-            <div className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
-              <h3 className="text-lg font-bold">
-                حالة العملية
-              </h3>
-
-              <div className="mt-5 rounded-xl bg-[#faf8f4] p-5 text-center">
-                <PaymentStatusBadge value={payment.status} />
-
-                <p className="mt-3 text-sm leading-6 text-[#758397]">
-                  {getStatusDescription(payment.status)}
-                </p>
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
-              <h3 className="text-lg font-bold">
-                ملخص السداد
-              </h3>
-
-              <div className="mt-5 space-y-4">
-                <SummaryRow
-                  label="المبلغ"
-                  value={
-                    payment.amount === 0
-                      ? "مجاني"
-                      : `${payment.amount} ر.س`
-                  }
-                />
-
-                <SummaryRow
-                  label="طريقة الدفع"
-                  value={payment.paymentMethod}
-                />
-
-                <SummaryRow
-                  label="تاريخ السداد"
-                  value={payment.paymentDate}
-                />
-
-                <SummaryRow
-                  label="الرقم المرجعي"
-                  value={payment.referenceNumber}
-                />
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
-              <h3 className="mb-4 text-lg font-bold">
-                إجراءات العملية
-              </h3>
-
-              {payment.status === "بانتظار السداد" && (
-                <button
-                  type="button"
-                  className="mb-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[#eaf6ef] px-4 py-3 font-bold text-[#3d875f]"
-                >
-                  <CheckCircle2 size={18} />
-                  تأكيد السداد
-                </button>
-              )}
-
-              {payment.status === "مسدد" &&
-                payment.amount > 0 && (
-                  <button
-                    type="button"
-                    className="mb-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[#edf3fb] px-4 py-3 font-bold text-[#496d9b]"
-                  >
-                    <RotateCcw size={18} />
-                    تسجيل استرداد
-                  </button>
-                )}
-
-              <button
-                type="button"
-                className="w-full rounded-xl border border-[#b88739] px-4 py-3 font-bold text-[#9d6d2a]"
+              <select
+                value={status}
+                onChange={(e) => setStatus(e.target.value)}
+                className="rounded-xl border border-[#e6dccb] px-3 py-2.5 text-sm"
               >
-                تحديث بيانات العملية
-              </button>
+                <option value="all">كل الحالات</option>
+                {Object.entries(STATUS).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v.label}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={courseId}
+                onChange={(e) => setCourseId(e.target.value)}
+                className="max-w-[260px] rounded-xl border border-[#e6dccb] px-3 py-2.5 text-sm"
+              >
+                <option value="all">كل الدورات</option>
+                {courses.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.title}
+                  </option>
+                ))}
+              </select>
             </div>
-          </aside>
-        </div>
+
+            {rows.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-[#e6dccb] bg-white p-10 text-center text-[#7c8898]">
+                <Banknote className="mx-auto mb-2" />
+                لا توجد عمليات مطابقة.
+              </div>
+            ) : (
+              <div className="overflow-x-auto rounded-2xl border border-[#eee3d3] bg-white shadow-sm">
+                <table className="w-full min-w-[720px] text-sm">
+                  <thead className="bg-[#faf8f4] text-[#7c8898]">
+                    <tr className="text-right">
+                      <th className="p-3">المتدربة</th>
+                      <th className="p-3">الدورة</th>
+                      <th className="p-3">المبلغ</th>
+                      <th className="p-3">الحالة</th>
+                      <th className="p-3">تاريخ التسجيل</th>
+                      <th className="p-3"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((r) => {
+                      const st = STATUS[r.payment_status || "unpaid"] || STATUS.unpaid;
+                      return (
+                        <tr key={r.id} className="border-t border-[#f1e9da]">
+                          <td className="p-3 font-bold">
+                            {profs[r.trainee_id]?.full_name || "—"}
+                            <div className="text-xs font-normal text-[#9a8f7e]" dir="ltr">
+                              {profs[r.trainee_id]?.phone || ""}
+                            </div>
+                          </td>
+                          <td className="p-3">{courseName[r.course_id] || "—"}</td>
+                          <td className="p-3 font-bold">
+                            {r.amount_due ? money(r.amount_due) : "مجاني"}
+                          </td>
+                          <td className="p-3">
+                            <span className={`rounded-full px-3 py-1 text-xs font-bold ${st.cls}`}>
+                              {st.label}
+                            </span>
+                          </td>
+                          <td className="p-3 text-[#657487]">
+                            {r.created_at
+                              ? new Date(r.created_at).toLocaleDateString("ar-SA")
+                              : "—"}
+                          </td>
+                          <td className="p-3">
+                            <Link
+                              href={`/trainer/registrations/${r.id}`}
+                              className="font-bold text-[#9d6d2a]"
+                            >
+                              مراجعة
+                            </Link>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </>
+        )}
       </div>
     </main>
   );
-}
-
-function SectionHeader({
-  icon,
-  title,
-}: {
-  icon: ReactNode;
-  title: string;
-}) {
-  return (
-    <div className="flex items-center gap-3">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
-        {icon}
-      </span>
-
-      <h2 className="text-lg font-bold sm:text-xl">
-        {title}
-      </h2>
-    </div>
-  );
-}
-
-function InfoItem({
-  label,
-  value,
-  icon,
-}: {
-  label: string;
-  value: string;
-  icon?: ReactNode;
-}) {
-  return (
-    <div className="rounded-xl bg-[#faf8f4] p-4">
-      <p className="mb-2 text-xs text-[#7c8898]">
-        {label}
-      </p>
-
-      <div className="flex items-center gap-2 font-bold">
-        {icon && (
-          <span className="shrink-0 text-[#b88739]">
-            {icon}
-          </span>
-        )}
-
-        <span className="break-all">
-          {value}
-        </span>
-      </div>
-    </div>
-  );
-}
-
-function SummaryRow({
-  label,
-  value,
-}: {
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="flex items-start justify-between gap-4 border-b border-[#f0ebe3] pb-3 last:border-0 last:pb-0">
-      <span className="text-sm text-[#7c8898]">
-        {label}
-      </span>
-
-      <span className="text-left text-sm font-bold">
-        {value}
-      </span>
-    </div>
-  );
-}
-
-function PaymentStatusBadge({
-  value,
-}: {
-  value: PaymentStatus;
-}) {
-  let className = "bg-[#f1f1f1] text-[#666]";
-
-  if (value === "مسدد") {
-    className = "bg-[#eaf6ef] text-[#3d875f]";
-  }
-
-  if (value === "بانتظار السداد") {
-    className = "bg-[#fff4df] text-[#ad772c]";
-  }
-
-  if (value === "مسترد") {
-    className = "bg-[#edf3fb] text-[#496d9b]";
-  }
-
-  if (value === "ملغي") {
-    className = "bg-[#fdecec] text-[#b94a4a]";
-  }
-
-  return (
-    <span
-      className={`inline-flex rounded-full px-4 py-2 text-sm font-bold ${className}`}
-    >
-      {value}
-    </span>
-  );
-}
-
-function getStatusDescription(value: PaymentStatus) {
-  if (value === "مسدد") {
-    return "تم اعتماد عملية السداد لهذه الدورة.";
-  }
-
-  if (value === "بانتظار السداد") {
-    return "العملية مسجلة وما زالت بانتظار إتمام أو اعتماد السداد.";
-  }
-
-  if (value === "مسترد") {
-    return "تم تسجيل استرداد المبلغ لهذه العملية.";
-  }
-
-  return "تم إلغاء عملية السداد.";
 }
