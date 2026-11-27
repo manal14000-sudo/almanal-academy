@@ -38,6 +38,7 @@ type Course = {
   start_at: string | null;
   end_at: string | null;
   certificate_enabled: boolean;
+  created_at?: string | null;
   registration_open: boolean;
   is_visible: boolean;
   status: string;
@@ -187,7 +188,7 @@ export default function CoursesPage() {
     try {
       const response =
         await fetch(
-          `${supabaseUrl}/rest/v1/courses?status=eq.published&is_visible=eq.true&registration_open=eq.true&select=id,title,category,short_description,training_type,price,seats,image_url,training_hours,training_days,schedule_note,start_at,end_at,certificate_enabled,registration_open,is_visible,status&order=start_at.asc.nullslast`,
+          `${supabaseUrl}/rest/v1/courses?status=eq.published&is_visible=eq.true&registration_open=eq.true&select=id,title,category,short_description,training_type,price,seats,image_url,training_hours,training_days,schedule_note,start_at,end_at,certificate_enabled,registration_open,is_visible,status,created_at&order=start_at.asc.nullslast`,
           {
             headers: {
               apikey:
@@ -470,6 +471,9 @@ function CourseCard({
   myStatus?: string;
 }) {
   const registered = !!myStatus;
+  const isNew =
+    !!course.created_at &&
+    Date.now() - new Date(course.created_at).getTime() < 14 * 86400000;
   const approved = myStatus === "approved";
   return (
     <article
@@ -501,6 +505,12 @@ function CourseCard({
             course.training_type
           )}
         </span>
+
+        {isNew && (
+          <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full bg-gradient-to-l from-[#b88739] to-[#d9a94f] px-3 py-1.5 text-xs font-extrabold text-white shadow-md">
+            ✨ جديد ومميز
+          </span>
+        )}
 
         {course.certificate_enabled && (
           <span className="absolute left-3 top-3 rounded-full bg-[#eaf6ef] px-3 py-1.5 text-xs font-bold text-[#34825d] shadow-sm">
