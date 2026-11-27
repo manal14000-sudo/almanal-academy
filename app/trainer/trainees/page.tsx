@@ -7,6 +7,7 @@ import {
   toManarRow,
 } from "@/lib/manar-export";
 import { useEffect, useMemo, useState } from "react";
+import WhatsappComposer from "@/components/WhatsappComposer";
 import {
   ArrowRight,
   Download,
@@ -45,11 +46,16 @@ type Reg = {
   payment_status: string | null;
   registration_status: string | null;
   created_at: string | null;
+  amount_due: number | null;
 };
 
 type CourseLite = {
   id: string;
   title: string;
+  start_at: string | null;
+  end_at: string | null;
+  schedule_note: string | null;
+  meeting_url: string | null;
 };
 
 function getToken() {
@@ -128,6 +134,7 @@ export default function TraineesPage() {
 
   const [search, setSearch] = useState("");
   const [courseFilter, setCourseFilter] = useState("all");
+  const [waTarget, setWaTarget] = useState<string | null>(null);
 
   useEffect(() => {
     async function load() {
@@ -153,10 +160,10 @@ export default function TraineesPage() {
             { headers }
           ),
           fetch(
-            `${url}/rest/v1/course_registrations?select=id,trainee_id,course_id,payment_status,registration_status,created_at&order=created_at.desc`,
+            `${url}/rest/v1/course_registrations?select=id,trainee_id,course_id,payment_status,registration_status,created_at,amount_due&order=created_at.desc`,
             { headers }
           ),
-          fetch(`${url}/rest/v1/courses?select=id,title`, {
+          fetch(`${url}/rest/v1/courses?select=id,title,start_at,end_at,schedule_note,meeting_url`, {
             headers,
           }),
         ]);
@@ -491,18 +498,17 @@ export default function TraineesPage() {
                             <span dir="ltr">{p.phone || "—"}</span>
 
                             {wa && (
-                              <a
-                                href={`https://wa.me/${wa}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                title="مراسلة عبر الواتساب"
+                              <button
+                                type="button"
+                                onClick={() => setWaTarget(p.id)}
+                                title="رسالة واتساب جاهزة"
                                 aria-label={`مراسلة ${
                                   p.full_name || "المتدربة"
                                 } عبر الواتساب`}
                                 className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#25D366] text-white shadow-sm transition hover:scale-110"
                               >
                                 <MessageCircle size={16} />
-                              </a>
+                              </button>
                             )}
                           </div>
                         </td>
@@ -589,6 +595,46 @@ export default function TraineesPage() {
           )}
         </section>
       </div>
+
+      {(() => {
+        const row = rows.find((r) => r.profile.id === waTarget);
+        if (!row) return null;
+        const p = row.profile;
+        const wa = toWhatsappNumber(p.phone);
+        if (!wa) return null;
+        const waCourses = row.regs
+          .map((r) => {
+            const c = courses.find((x) => x.id === r.course_id);
+            return c
+              ? {
+                  id: c.id,
+                  title: c.title,
+                  start_at: c.start_at,
+                  end_at: c.end_at,
+                  schedule_note: c.schedule_note,
+                  meeting_url: c.meeting_url,
+                  amount_due: r.amount_due,
+                }
+              : null;
+          })
+          .filter((x): x is NonNullable<typeof x> => x !== null);
+        const defaultCourse =
+          courseFilter !== "all" && waCourses.some((c) => c.id === courseFilter)
+            ? courseFilter
+            : waCourses[0]?.id || null;
+        const first =
+          p.first_name || (p.full_name || "").trim().split(/\s+/)[0] || "";
+        return (
+          <WhatsappComposer
+            traineeName={p.full_name || "المتدربة"}
+            firstName={first}
+            waNumber={wa}
+            courses={waCourses}
+            defaultCourseId={defaultCourse}
+            onClose={() => setWaTarget(null)}
+          />
+        );
+      })()}
     </main>
   );
 }
