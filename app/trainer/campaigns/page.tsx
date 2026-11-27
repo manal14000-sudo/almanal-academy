@@ -76,6 +76,8 @@ export default function CampaignsPage() {
   const [subject, setSubject] = useState("برنامج تدريبي جديد من أكاديمية أعماق");
   const [mailBusy, setMailBusy] = useState(false);
   const [mailResult, setMailResult] = useState("");
+  const [excluded, setExcluded] = useState<Record<string, boolean>>({});
+  const [includeAll, setIncludeAll] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -120,11 +122,13 @@ export default function CampaignsPage() {
     [profiles]
   );
 
-  const audience = useMemo(() => {
+  const baseList = includeAll && inCourse ? profiles : consenting;
+
+  const filtered = useMemo(() => {
     const q = search.trim();
     const active = (r: Reg) =>
       !["rejected", "cancelled"].includes(r.registration_status || "");
-    return consenting.filter((p) => {
+    return baseList.filter((p) => {
       if (
         q &&
         !(p.full_name || "").includes(q) &&
@@ -138,8 +142,12 @@ export default function CampaignsPage() {
         return false;
       return true;
     });
-  }, [consenting, regs, search, inCourse, notInCourse]);
+  }, [baseList, regs, search, inCourse, notInCourse]);
 
+  const audience = useMemo(
+    () => filtered.filter((p) => !excluded[p.id]),
+    [filtered, excluded]
+  );
   const withPhone = audience.filter((p) => toWhatsappNumber(p.phone));
   const withEmail = audience.filter((p) => p.email);
 
@@ -161,7 +169,7 @@ export default function CampaignsPage() {
     if (
       !test &&
       !window.confirm(
-        `سيُرسل البريد إلى ${withEmail.length} متدربة وافقن على العروض. متأكدة؟`
+        `سيُرسل البريد إلى ${withEmail.length} متدربة. متأكدة؟`
       )
     )
       return;
@@ -178,6 +186,7 @@ export default function CampaignsPage() {
           subject,
           message,
           test,
+          courseMode: includeAll && !!inCourse,
           ids: withEmail.map((p) => p.id),
         }),
       });
@@ -311,6 +320,19 @@ export default function CampaignsPage() {
             </div>
 
             <div className="mb-5 rounded-2xl border border-[#eadfce] bg-white p-4 shadow-sm">
+              <label className="mb-3 flex items-start gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={includeAll && !!inCourse}
+                  disabled={!inCourse}
+                  onChange={(e) => setIncludeAll(e.target.checked)}
+                  className="mt-1"
+                />
+                <span>
+                  <b>رسالة لمتدربات البرنامج المختار</b> (تشمل كل المسجّلات حتى من لم توافق على
+                  العروض). اختاري البرنامج من القائمة أعلاه أولًا.
+                </span>
+              </label>
               <label className="mb-2 block text-sm font-bold">
                 نص الحملة{" "}
                 <span className="text-xs font-normal text-[#657487]">
@@ -392,14 +414,34 @@ export default function CampaignsPage() {
               </p>
             </div>
 
+            <div className="mb-3 flex flex-wrap items-center gap-3 rounded-2xl border border-[#eadfce] bg-white p-3 text-sm">
+              <b>
+                المحدَّدات للإرسال: {audience.length} من {filtered.length}
+              </b>
+              <button
+                onClick={() => setExcluded({})}
+                className="rounded-lg border border-[#eadfce] px-3 py-1 font-bold"
+              >
+                تحديد الكل
+              </button>
+              <button
+                onClick={() =>
+                  setExcluded(Object.fromEntries(filtered.map((p) => [p.id, true])))
+                }
+                className="rounded-lg border border-[#eadfce] px-3 py-1 font-bold"
+              >
+                إلغاء تحديد الكل
+              </button>
+            </div>
+
             <div className="mb-2 flex items-center justify-between">
-              <h2 className="text-lg font-extrabold">إرسال واتساب</h2>
+              <h2 className="text-lg font-extrabold">المتدربات وإرسال واتساب</h2>
               <span className="text-xs text-[#657487]">
                 أُرسل: {sentCount} / {withPhone.length}
               </span>
             </div>
 
-            {audience.length === 0 ? (
+            {filtered.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-[#eadfce] bg-white p-8 text-center text-[#657487]">
                 {consenting.length === 0
                   ? "لا توجد متدربات وافقن على العروض بعد. تظهر هنا من تفعّل الموافقة عند إكمال ملفها أو من حسابها."
@@ -407,19 +449,28 @@ export default function CampaignsPage() {
               </div>
             ) : (
               <div className="grid gap-2">
-                {audience.map((p) => {
+                {filtered.map((p) => {
                   const wa = toWhatsappNumber(p.phone);
                   return (
                     <div
                       key={p.id}
                       className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#eadfce] bg-white p-3 shadow-sm"
                     >
+                      <label className="flex cursor-pointer items-center gap-3">
+                        <input
+                          type="checkbox"
+                          checked={!excluded[p.id]}
+                          onChange={(e) =>
+                            setExcluded((x) => ({ ...x, [p.id]: !e.target.checked }))
+                          }
+                        />
                       <div>
                         <p className="font-bold">{p.full_name || "—"}</p>
                         <p className="text-xs text-[#657487]" dir="ltr" style={{ textAlign: "right" }}>
                           {p.phone || "بدون جوال"} {p.email ? ` · ${p.email}` : ""}
                         </p>
                       </div>
+                      </label>
                       {wa ? (
                         <a
                           href={`https://wa.me/${wa}`}
