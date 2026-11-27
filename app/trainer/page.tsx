@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import CourseCover from "@/components/CourseCover";
 
 import {
   BarChart3,
@@ -31,80 +32,49 @@ import {
   WalletCards,
 } from "lucide-react";
 
-const stats = [
-  {
-    title: "إجمالي المتدربين",
-    value: "15,320",
-    subtitle: "متدرب ومتدربة",
-    icon: Users,
-  },
-  {
-    title: "الدورات الحالية",
-    value: "5",
-    subtitle: "دورات نشطة الآن",
-    icon: BookOpen,
-  },
-  {
-    title: "الدورات القادمة",
-    value: "3",
-    subtitle: "مجدولة قريبًا",
-    icon: CalendarDays,
-  },
-  {
-    title: "الخبرة التدريبية",
-    value: "20+",
-    subtitle: "أكثر من 20 عامًا",
-    icon: Medal,
-  },
-];
+type DashCourse = {
+  id: string;
+  title: string;
+  training_type: string;
+  status: string;
+  price: number | null;
+  training_hours: number | null;
+  start_at: string | null;
+  end_at: string | null;
+  image_url: string | null;
+};
 
-const currentCourses = [
-  {
-    title: "تطبيقات الذكاء الاصطناعي في التعليم",
-    type: "متزامن",
-    trainees: 48,
-    hours: 12,
-    progress: 65,
-  },
-  {
-    title: "استراتيجيات التدريب الحديثة",
-    type: "غير متزامن",
-    trainees: 35,
-    hours: 8,
-    progress: 80,
-  },
-  {
-    title: "تصميم الحقائب التدريبية",
-    type: "متزامن",
-    trainees: 27,
-    hours: 10,
-    progress: 40,
-  },
-];
+type DashReg = {
+  id: string;
+  course_id: string;
+  trainee_id: string;
+  payment_status: string | null;
+  created_at: string | null;
+};
 
-const registrations = [
-  {
-    name: "سارة محمد",
-    course: "الذكاء الاصطناعي في التعليم",
-    type: "متزامن",
-    amount: "350 ريال",
-    status: "مسدد",
-  },
-  {
-    name: "نورة أحمد",
-    course: "استراتيجيات التدريب الحديثة",
-    type: "غير متزامن",
-    amount: "250 ريال",
-    status: "مسدد",
-  },
-  {
-    name: "ريم عبدالله",
-    course: "تصميم الحقائب التدريبية",
-    type: "متزامن",
-    amount: "300 ريال",
-    status: "بانتظار المراجعة",
-  },
-];
+function trainingTypeLabel(type: string) {
+  if (type === "in_person") return "حضوري";
+  if (type === "asynchronous") return "غير متزامن";
+  return "متزامن";
+}
+
+function courseProgress(c: DashCourse) {
+  if (!c.start_at || !c.end_at) return 0;
+  const s = new Date(c.start_at).getTime();
+  const e = new Date(c.end_at).getTime();
+  const n = Date.now();
+  if (n <= s) return 0;
+  if (n >= e) return 100;
+  return Math.round(((n - s) / (e - s)) * 100);
+}
+
+function getDashToken() {
+  if (typeof window === "undefined") return null;
+  return (
+    localStorage.getItem("academy_access_token") ||
+    sessionStorage.getItem("academy_access_token")
+  );
+}
 
 const menuItems = [
   {
@@ -228,6 +198,130 @@ function formatHijriDate(date: Date) {
 
 export default function TrainerPage() {
   const router = useRouter();
+
+  const [dashCourses, setDashCourses] = useState<DashCourse[]>([]);
+  const [dashRegs, setDashRegs] = useState<DashReg[]>([]);
+  const [dashNames, setDashNames] = useState<Record<string, string>>({});
+  const [dashLoading, setDashLoading] = useState(true);
+
+  useEffect(() => {
+    async function loadDash() {
+      const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+      const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+      const token = getDashToken();
+
+      if (!url || !key || !token) {
+        setDashLoading(false);
+        return;
+      }
+
+      const headers = {
+        apikey: key,
+        Authorization: `Bearer ${token}`,
+      };
+
+      try {
+        const [cRes, rRes] = await Promise.all([
+          fetch(
+            `${url}/rest/v1/courses?select=id,title,training_type,status,price,training_hours,start_at,end_at,image_url&order=start_at.desc.nullslast`,
+            { headers }
+          ),
+          fetch(
+            `${url}/rest/v1/course_registrations?select=id,course_id,trainee_id,payment_status,created_at&order=created_at.desc`,
+            { headers }
+          ),
+        ]);
+
+        const cRows: DashCourse[] = cRes.ok ? await cRes.json() : [];
+        const rRows: DashReg[] = rRes.ok ? await rRes.json() : [];
+
+        setDashCourses(cRows);
+        setDashRegs(rRows);
+
+        const ids = Array.from(
+          new Set(rRows.slice(0, 5).map((r) => r.trainee_id))
+        );
+
+        if (ids.length > 0) {
+          const pRes = await fetch(
+            `${url}/rest/v1/profiles?id=in.(${ids.join(",")})&select=id,full_name`,
+            { headers }
+          );
+
+          if (pRes.ok) {
+            const pRows: { id: string; full_name: string | null }[] =
+              await pRes.json();
+
+            setDashNames(
+              Object.fromEntries(
+                pRows.map((p) => [p.id, p.full_name || "—"])
+              )
+            );
+          }
+        }
+      } catch {
+        // تبقى اللوحة فارغة بدل عرض بيانات خاطئة
+      } finally {
+        setDashLoading(false);
+      }
+    }
+
+    loadDash();
+  }, []);
+
+  const nowMs = Date.now();
+  const publishedCourses = dashCourses.filter(
+    (c) => c.status === "published"
+  );
+  const currentCourses = publishedCourses.filter(
+    (c) =>
+      c.start_at &&
+      c.end_at &&
+      new Date(c.start_at).getTime() <= nowMs &&
+      new Date(c.end_at).getTime() >= nowMs
+  );
+  const upcomingCourses = publishedCourses.filter(
+    (c) => c.start_at && new Date(c.start_at).getTime() > nowMs
+  );
+  const featuredCourses = [
+    ...currentCourses,
+    ...upcomingCourses.reverse(),
+  ].slice(0, 3);
+  const traineeCount = new Set(dashRegs.map((r) => r.trainee_id)).size;
+  const regCountByCourse = dashRegs.reduce<Record<string, number>>(
+    (acc, r) => {
+      acc[r.course_id] = (acc[r.course_id] || 0) + 1;
+      return acc;
+    },
+    {}
+  );
+
+  const stats = [
+    {
+      title: "إجمالي المتدربين",
+      value: traineeCount.toLocaleString("en-US"),
+      subtitle: "متدرب ومتدربة مسجلين",
+      icon: Users,
+    },
+    {
+      title: "الدورات الحالية",
+      value: String(currentCourses.length),
+      subtitle: "دورات نشطة الآن",
+      icon: BookOpen,
+    },
+    {
+      title: "الدورات القادمة",
+      value: String(upcomingCourses.length),
+      subtitle: "مجدولة قريبًا",
+      icon: CalendarDays,
+    },
+    {
+      title: "الخبرة التدريبية",
+      value: "20+",
+      subtitle: "أكثر من 20 عامًا",
+      icon: Medal,
+    },
+  ];
 
   const [gregorianDate, setGregorianDate] =
     useState("");
@@ -455,9 +549,6 @@ export default function TrainerPage() {
                   strokeWidth={1.8}
                 />
 
-                <span className="absolute -left-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] text-white">
-                  3
-                </span>
               </button>
 
               <div className="flex items-center gap-3 rounded-full bg-[#faf7f1] py-1.5 pl-4 pr-1.5">
@@ -586,116 +677,107 @@ export default function TrainerPage() {
             </div>
 
             {/* بطاقات الدورات */}
-            <section className="mb-10 grid gap-5 xl:grid-cols-3">
-              {currentCourses.map(
-                (course) => (
-                  <article
-                    key={
-                      course.title
-                    }
-                    className="overflow-hidden rounded-2xl border border-[#eee3d3] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md"
-                  >
-                    <div className="h-2 bg-[#b88739]" />
+            {dashLoading ? (
+              <div className="mb-10 rounded-2xl border border-[#eee3d3] bg-white p-10 text-center text-sm text-[#7c8898]">
+                جاري تحميل الدورات...
+              </div>
+            ) : featuredCourses.length === 0 ? (
+              <div className="mb-10 rounded-2xl border border-dashed border-[#e4dacb] bg-white p-10 text-center text-sm text-[#7c8898]">
+                لا توجد دورات حالية أو قادمة منشورة الآن.
+              </div>
+            ) : (
+              <section className="mb-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                {featuredCourses.map((course) => {
+                  const type = trainingTypeLabel(course.training_type);
+                  const progress = courseProgress(course);
+                  const isCurrent = currentCourses.some(
+                    (c) => c.id === course.id
+                  );
 
-                    <div className="p-6">
-                      <div className="mb-4 flex items-start justify-between gap-4">
+                  return (
+                    <article
+                      key={course.id}
+                      className="overflow-hidden rounded-2xl border border-[#eee3d3] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+                    >
+                      <div className="relative aspect-[16/9] bg-[#f0ebe3]">
+                        <CourseCover
+                          src={course.image_url}
+                          title={course.title}
+                        />
+
+                        <span className="absolute right-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-[#102f4c] shadow-sm">
+                          {type}
+                        </span>
+
                         <span
-                          className={`rounded-full px-3 py-1 text-xs font-bold ${
-                            course.type ===
-                            "متزامن"
-                              ? "bg-[#eef4ff] text-[#315f9d]"
-                              : "bg-[#edf6f1] text-[#34825d]"
+                          className={`absolute left-3 top-3 rounded-full px-3 py-1 text-xs font-bold shadow-sm ${
+                            isCurrent
+                              ? "bg-[#eaf6ef] text-[#377d59]"
+                              : "bg-[#eef4ff] text-[#37689d]"
                           }`}
                         >
-                          {
-                            course.type
-                          }
-                        </span>
-
-                        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
-                          <BookOpen
-                            size={
-                              20
-                            }
-                            strokeWidth={
-                              1.7
-                            }
-                          />
+                          {isCurrent ? "جارية" : "قادمة"}
                         </span>
                       </div>
 
-                      <h3 className="mb-5 min-h-14 text-lg font-bold leading-7">
-                        {
-                          course.title
-                        }
-                      </h3>
+                      <div className="p-6">
+                        <h3 className="mb-4 min-h-14 text-lg font-bold leading-7">
+                          {course.title}
+                        </h3>
 
-                      <div className="mb-5 flex gap-5 text-sm text-[#6d7a89]">
-                        <span className="flex items-center gap-1.5">
-                          <Users
-                            size={
-                              15
-                            }
-                          />
-                          {
-                            course.trainees
-                          }{" "}
-                          متدرب
-                        </span>
+                        <div className="mb-5 flex gap-5 text-sm text-[#6d7a89]">
+                          <span className="flex items-center gap-1.5">
+                            <Users size={15} />
+                            {regCountByCourse[course.id] || 0} متدرب
+                          </span>
 
-                        <span className="flex items-center gap-1.5">
-                          <CalendarDays
-                            size={
-                              15
-                            }
-                          />
-                          {
-                            course.hours
-                          }{" "}
-                          ساعة
-                        </span>
-                      </div>
+                          <span className="flex items-center gap-1.5">
+                            <CalendarDays size={15} />
+                            {course.training_hours ?? "—"} ساعة
+                          </span>
+                        </div>
 
-                      <div className="mb-2 flex justify-between text-xs">
-                        <span>
-                          التقدم
-                        </span>
+                        {isCurrent && (
+                          <>
+                            <div className="mb-2 flex justify-between text-xs">
+                              <span>التقدم</span>
+                              <span className="font-bold">{progress}%</span>
+                            </div>
 
-                        <span className="font-bold">
-                          {
-                            course.progress
-                          }
-                          %
-                        </span>
-                      </div>
+                            <div className="mb-6 h-2 overflow-hidden rounded-full bg-[#eee8df]">
+                              <div
+                                className="h-full rounded-full bg-[#b88739]"
+                                style={{ width: `${progress}%` }}
+                              />
+                            </div>
+                          </>
+                        )}
 
-                      <div className="mb-6 h-2 overflow-hidden rounded-full bg-[#eee8df]">
                         <div
-                          className="h-full rounded-full bg-[#b88739]"
-                          style={{
-                            width:
-                              `${course.progress}%`,
-                          }}
-                        />
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-3">
-                        <button className="rounded-xl bg-[#102f4c] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#173e61]">
-                          إدارة الدورة
-                        </button>
-
-                        <Link
-                          href="/trainer/trainees"
-                          className="flex items-center justify-center rounded-xl border border-[#ded5c7] px-4 py-3 text-sm font-bold transition hover:bg-[#faf7f1]"
+                          className={`grid grid-cols-2 gap-3 ${
+                            isCurrent ? "" : "mt-6"
+                          }`}
                         >
-                          المتدربون
-                        </Link>
+                          <Link
+                            href={`/trainer/courses/${course.id}/manage`}
+                            className="flex items-center justify-center rounded-xl bg-[#102f4c] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#173e61]"
+                          >
+                            إدارة الدورة
+                          </Link>
+
+                          <Link
+                            href="/trainer/trainees"
+                            className="flex items-center justify-center rounded-xl border border-[#ded5c7] px-4 py-3 text-sm font-bold transition hover:bg-[#faf7f1]"
+                          >
+                            المتدربون
+                          </Link>
+                        </div>
                       </div>
-                    </div>
-                  </article>
-                )
-              )}
-            </section>
+                    </article>
+                  );
+                })}
+              </section>
+            )}
 
             {/* آخر التسجيلات */}
             <section className="overflow-hidden rounded-2xl border border-[#eee3d3] bg-white shadow-sm">
@@ -751,54 +833,61 @@ export default function TrainerPage() {
                   </thead>
 
                   <tbody>
-                    {registrations.map(
-                      (item) => (
+                    {dashRegs.slice(0, 5).map((item) => {
+                      const course = dashCourses.find(
+                        (c) => c.id === item.course_id
+                      );
+                      const paid = item.payment_status === "paid";
+
+                      return (
                         <tr
-                          key={
-                            item.name
-                          }
+                          key={item.id}
                           className="border-t border-[#f0ebe3]"
                         >
                           <td className="px-6 py-4 font-bold">
-                            {
-                              item.name
-                            }
+                            {dashNames[item.trainee_id] || "—"}
                           </td>
 
                           <td className="px-6 py-4">
-                            {
-                              item.course
-                            }
+                            {course?.title || "—"}
                           </td>
 
                           <td className="px-6 py-4 text-[#68788a]">
-                            {
-                              item.type
-                            }
+                            {course
+                              ? trainingTypeLabel(course.training_type)
+                              : "—"}
                           </td>
 
                           <td className="px-6 py-4">
-                            {
-                              item.amount
-                            }
+                            {course?.price
+                              ? `${Number(course.price).toLocaleString("en-US")} ريال`
+                              : "مجانية"}
                           </td>
 
                           <td className="px-6 py-4">
                             <span
                               className={`rounded-full px-3 py-1 text-xs font-bold ${
-                                item.status ===
-                                "مسدد"
+                                paid
                                   ? "bg-[#eaf6ef] text-[#3d875f]"
                                   : "bg-[#fff4df] text-[#ad772c]"
                               }`}
                             >
-                              {
-                                item.status
-                              }
+                              {paid ? "مسدد" : "بانتظار المراجعة"}
                             </span>
                           </td>
                         </tr>
-                      )
+                      );
+                    })}
+
+                    {!dashLoading && dashRegs.length === 0 && (
+                      <tr>
+                        <td
+                          colSpan={5}
+                          className="px-6 py-8 text-center text-sm text-[#7c8898]"
+                        >
+                          لا توجد تسجيلات بعد.
+                        </td>
+                      </tr>
                     )}
                   </tbody>
                 </table>
