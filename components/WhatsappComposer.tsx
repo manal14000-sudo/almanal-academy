@@ -98,8 +98,6 @@ export default function WhatsappComposer({
     }
   }
 
-  const link = `https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`;
-
   async function copyAndOpen() {
     try {
       await navigator.clipboard.writeText(message);
@@ -241,7 +239,7 @@ export default function WhatsappComposer({
               className="input-style w-full leading-7"
             />
             <p className="mt-2 text-xs leading-6 text-[#657487]">
-              للإيموجي سليمة على ويندوز: اضغطي «نسخ الرسالة وفتح المحادثة» ثم الصقي بـ Ctrl+V في الواتساب وأرسلي.
+              اضغطي «نسخ الرسالة وفتح المحادثة» ثم الصقي بـ Ctrl+V في الواتساب وأرسلي، فتصل الإيموجي سليمة.
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <button
@@ -250,14 +248,6 @@ export default function WhatsappComposer({
               >
                 <MessageCircle size={16} /> نسخ الرسالة وفتح المحادثة
               </button>
-              <a
-                href={link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-xl border border-[#25D366] px-4 py-2.5 text-sm font-bold text-[#1a9a4b]"
-              >
-                فتح مع النص
-              </a>
               <button
                 onClick={copy}
                 className="inline-flex items-center gap-2 rounded-xl border border-[#eadfce] px-4 py-2.5 text-sm font-bold"
