@@ -34,6 +34,7 @@ type Course = {
   image_url: string | null;
   training_hours: number | null;
   training_days: number | null;
+  schedule_note: string | null;
   start_at: string | null;
   end_at: string | null;
   certificate_enabled: boolean | null;
@@ -203,7 +204,7 @@ export default function HomePage() {
         categoriesResponse,
       ] = await Promise.all([
         fetch(
-          `${supabaseUrl}/rest/v1/courses?select=id,title,category,short_description,description,training_type,price,seats,image_url,training_hours,training_days,start_at,end_at,certificate_enabled,registration_open,is_visible,status&is_visible=eq.true&status=eq.published&order=start_at.asc.nullslast`,
+          `${supabaseUrl}/rest/v1/courses?select=id,title,category,short_description,description,training_type,price,seats,image_url,training_hours,training_days,schedule_note,start_at,end_at,certificate_enabled,registration_open,is_visible,status&is_visible=eq.true&status=eq.published&order=start_at.asc.nullslast`,
           {
             headers: {
               apikey: supabaseKey,
@@ -1018,6 +1019,17 @@ function CourseCard({
                 course.end_at
               )}
             />
+
+            {course.schedule_note && (
+              <CourseInfo
+                icon={
+                  <CalendarDays
+                    size={16}
+                  />
+                }
+                text={course.schedule_note}
+              />
+            )}
 
             <CourseInfo
               icon={
