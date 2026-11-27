@@ -54,6 +54,7 @@ type CoursePackage = {
   includes_materials: boolean;
   includes_recordings: boolean;
   recordings_access_days: number | null;
+  extra_benefits?: string | null;
   materials_download_allowed: boolean;
   is_active: boolean;
 };
@@ -1489,6 +1490,17 @@ export default function CourseRegistrationPage() {
                                 }
                               />
                             )}
+
+                            {(item.extra_benefits || "")
+                              .split("\n")
+                              .map((line) => line.trim())
+                              .filter(Boolean)
+                              .map((line) => (
+                                <Benefit
+                                  key={line}
+                                  text={line}
+                                />
+                              ))}
                           </div>
                         </button>
                       );
