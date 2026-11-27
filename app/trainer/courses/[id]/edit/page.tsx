@@ -61,6 +61,7 @@ type Course = {
 
   training_hours: number | null;
   training_days: number | null;
+  schedule_note: string | null;
 
   meeting_url: string | null;
 
@@ -328,6 +329,11 @@ export default function EditCoursePage() {
   ] = useState("");
 
   const [
+    scheduleNote,
+    setScheduleNote,
+  ] = useState("");
+
+  const [
     meetingUrl,
     setMeetingUrl,
   ] = useState("");
@@ -578,6 +584,10 @@ export default function EditCoursePage() {
           : String(
               course.training_days
             )
+      );
+
+      setScheduleNote(
+        course.schedule_note || ""
       );
 
       setMeetingUrl(
@@ -1137,6 +1147,10 @@ export default function EditCoursePage() {
 
         training_days:
           numericDays,
+
+        schedule_note:
+          scheduleNote.trim() ||
+          null,
 
         meeting_url:
           meetingUrl.trim() ||
@@ -2043,6 +2057,17 @@ export default function EditCoursePage() {
                       className="input-style pr-11"
                     />
                   </div>
+                </FieldGroup>
+
+                <FieldGroup label="أيام إقامة البرنامج (تظهر للمتدربة)">
+                  <input
+                    value={scheduleNote}
+                    onChange={(event) =>
+                      setScheduleNote(event.target.value)
+                    }
+                    placeholder="مثال: الأحد والاثنين والثلاثاء من كل أسبوع"
+                    className="input-style"
+                  />
                 </FieldGroup>
               </div>
             </CourseSection>
