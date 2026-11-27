@@ -39,6 +39,7 @@ type Course = {
   end_at: string | null;
   certificate_enabled: boolean;
   created_at?: string | null;
+  is_featured?: boolean | null;
   registration_open: boolean;
   is_visible: boolean;
   status: string;
@@ -188,7 +189,7 @@ export default function CoursesPage() {
     try {
       const response =
         await fetch(
-          `${supabaseUrl}/rest/v1/courses?status=eq.published&is_visible=eq.true&registration_open=eq.true&select=id,title,category,short_description,training_type,price,seats,image_url,training_hours,training_days,schedule_note,start_at,end_at,certificate_enabled,registration_open,is_visible,status,created_at&order=start_at.asc.nullslast`,
+          `${supabaseUrl}/rest/v1/courses?status=eq.published&is_visible=eq.true&registration_open=eq.true&select=id,title,category,short_description,training_type,price,seats,image_url,training_hours,training_days,schedule_note,start_at,end_at,certificate_enabled,registration_open,is_visible,status,created_at,is_featured&order=start_at.asc.nullslast`,
           {
             headers: {
               apikey:
@@ -506,10 +507,19 @@ function CourseCard({
           )}
         </span>
 
-        {isNew && (
-          <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full bg-gradient-to-l from-[#b88739] to-[#d9a94f] px-3 py-1.5 text-xs font-extrabold text-white shadow-md">
-            ✨ جديد ومميز
-          </span>
+        {(isNew || course.is_featured) && (
+          <div className="absolute bottom-3 right-3 flex gap-2">
+            {isNew && (
+              <span className="rounded-full bg-[#102f4c] px-3 py-1.5 text-xs font-extrabold text-white shadow-md">
+                جديد
+              </span>
+            )}
+            {course.is_featured && (
+              <span className="rounded-full bg-gradient-to-l from-[#b88739] to-[#d9a94f] px-3 py-1.5 text-xs font-extrabold text-white shadow-md">
+                ✨ مميز
+              </span>
+            )}
+          </div>
         )}
 
         {course.certificate_enabled && (
