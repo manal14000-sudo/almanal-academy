@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import NotificationSettingsCard from "@/components/NotificationSettingsCard";
 import {
   ArrowRight,
   Banknote,
@@ -604,6 +605,8 @@ export default function SettingsPage() {
 
         <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
           <section className="space-y-6">
+            <NotificationSettingsCard />
+
             <SettingsCard
               icon={
                 <Building2
