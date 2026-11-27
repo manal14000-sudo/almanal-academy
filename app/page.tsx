@@ -105,6 +105,8 @@ const CATEGORY_KEYWORDS: Record<string, string[]> = {
   ],
 };
 
+import { formatDateRange } from "@/lib/dates";
+
 function formatDate(value: string | null) {
   if (!value) {
     return "يحدد لاحقًا";
@@ -1011,8 +1013,9 @@ function CourseCard({
                   size={16}
                 />
               }
-              text={formatDate(
-                course.start_at
+              text={formatDateRange(
+                course.start_at,
+                course.end_at
               )}
             />
 
