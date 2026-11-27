@@ -121,9 +121,42 @@ export default function CoursesPage() {
   const [typeFilter, setTypeFilter] =
     useState("all");
 
+  const [myRegs, setMyRegs] = useState<Record<string, string>>({});
+
   useEffect(() => {
     loadCourses();
+    loadMyRegs();
   }, []);
+
+  async function loadMyRegs() {
+    try {
+      const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
+      const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+      const token =
+        localStorage.getItem("academy_access_token") ||
+        sessionStorage.getItem("academy_access_token");
+      if (!base || !token) return;
+      const headers = { apikey: key, Authorization: `Bearer ${token}` };
+      const u = await fetch(`${base}/auth/v1/user`, { headers, cache: "no-store" });
+      if (!u.ok) return;
+      const user = await u.json();
+      const r = await fetch(
+        `${base}/rest/v1/course_registrations?trainee_id=eq.${user.id}&select=course_id,registration_status`,
+        { headers, cache: "no-store" }
+      );
+      if (!r.ok) return;
+      const rows: { course_id: string; registration_status: string | null }[] =
+        await r.json();
+      const m: Record<string, string> = {};
+      for (const x of rows) {
+        if (["rejected", "cancelled"].includes(x.registration_status || "")) continue;
+        m[x.course_id] = x.registration_status || "pending";
+      }
+      setMyRegs(m);
+    } catch {
+      /* الزائرة غير المسجلة: لا شيء */
+    }
+  }
 
   async function loadCourses() {
     setLoading(true);
@@ -417,6 +450,7 @@ export default function CoursesPage() {
                 <CourseCard
                   key={course.id}
                   course={course}
+                  myStatus={myRegs[course.id]}
                 />
               )
             )}
@@ -429,11 +463,25 @@ export default function CoursesPage() {
 
 function CourseCard({
   course,
+  myStatus,
 }: {
   course: Course;
+  myStatus?: string;
 }) {
+  const registered = !!myStatus;
+  const approved = myStatus === "approved";
   return (
-    <article className="overflow-hidden rounded-3xl border border-[#eee3d3] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+    <article
+      className={`overflow-hidden ${
+        registered ? "ring-2 ring-[#34825d]/40 " : ""
+      } rounded-3xl border border-[#eee3d3] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md`}
+    >
+      {registered && (
+        <div className="bg-[#34825d] px-4 py-2 text-center text-sm font-bold text-white">
+          ✓ أنتِ مسجّلة في هذا البرنامج
+          {approved ? "" : " (بانتظار الاعتماد)"}
+        </div>
+      )}
       {/* الصورة */}
       <div className="relative aspect-[16/9] bg-[#f0ebe3]">
         <CourseCover
@@ -559,7 +607,7 @@ function CourseCard({
           </div>
 
           <span className="rounded-full bg-[#eaf6ef] px-3 py-1.5 text-xs font-bold text-[#34825d]">
-            التسجيل مفتوح
+            {registered ? "مسجّلة" : "التسجيل مفتوح"}
           </span>
         </div>
 
@@ -571,12 +619,21 @@ function CourseCard({
             التفاصيل
           </Link>
 
-          <Link
-            href={`/courses/${course.id}/register`}
-            className="flex min-h-12 items-center justify-center rounded-xl bg-[#102f4c] px-4 py-3 text-sm font-bold text-white"
-          >
-            التسجيل الآن
-          </Link>
+          {registered ? (
+            <Link
+              href="/student"
+              className="flex min-h-12 items-center justify-center rounded-xl bg-[#34825d] px-4 py-3 text-sm font-bold text-white"
+            >
+              فتح لوحتي
+            </Link>
+          ) : (
+            <Link
+              href={`/courses/${course.id}/register`}
+              className="flex min-h-12 items-center justify-center rounded-xl bg-[#102f4c] px-4 py-3 text-sm font-bold text-white"
+            >
+              التسجيل الآن
+            </Link>
+          )}
         </div>
       </div>
     </article>
