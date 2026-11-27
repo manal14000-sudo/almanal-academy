@@ -1,9 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import {
+  buildManarXlsx,
+  missingFields,
+  toManarRow,
+} from "@/lib/manar-export";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
+  Download,
   Eye,
   IdCard,
   Loader2,
@@ -23,6 +29,9 @@ type Profile = {
   national_id: string | null;
   qualification: string | null;
   training_record_number: string | null;
+  birth_date: string | null;
+  gender: string | null;
+  nationality: string | null;
 };
 
 type Reg = {
@@ -30,6 +39,7 @@ type Reg = {
   trainee_id: string;
   course_id: string;
   payment_status: string | null;
+  registration_status: string | null;
   created_at: string | null;
 };
 
@@ -70,6 +80,21 @@ function toWhatsappNumber(phone: string | null) {
   return digits.length >= 9 ? digits : null;
 }
 
+const QUAL_LABELS: Record<string, string> = {
+  primary: "ابتدائي",
+  middle: "متوسط",
+  secondary: "ثانوي",
+  diploma: "دبلوم",
+  bachelor: "بكالوريوس",
+  master: "ماجستير",
+  phd: "دكتوراه",
+};
+
+const GENDER_LABELS: Record<string, string> = {
+  male: "ذكر",
+  female: "أنثى",
+};
+
 function maskId(id: string | null) {
   if (!id) return "—";
   if (id.length <= 4) return id;
@@ -94,6 +119,9 @@ export default function TraineesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const [exportCourse, setExportCourse] = useState("");
+  const [paidOnly, setPaidOnly] = useState(true);
+
   const [search, setSearch] = useState("");
   const [courseFilter, setCourseFilter] = useState("all");
 
@@ -117,11 +145,11 @@ export default function TraineesPage() {
       try {
         const [pRes, rRes, cRes] = await Promise.all([
           fetch(
-            `${url}/rest/v1/profiles?role=eq.trainee&select=id,full_name,email,phone,national_id,qualification,training_record_number&order=full_name.asc`,
+            `${url}/rest/v1/profiles?role=eq.trainee&select=id,full_name,email,phone,national_id,qualification,training_record_number,birth_date,gender,nationality&order=full_name.asc`,
             { headers }
           ),
           fetch(
-            `${url}/rest/v1/course_registrations?select=id,trainee_id,course_id,payment_status,created_at&order=created_at.desc`,
+            `${url}/rest/v1/course_registrations?select=id,trainee_id,course_id,payment_status,registration_status,created_at&order=created_at.desc`,
             { headers }
           ),
           fetch(`${url}/rest/v1/courses?select=id,title`, {
@@ -186,6 +214,59 @@ export default function TraineesPage() {
     return matchesSearch && matchesCourse;
   });
 
+  const exportRows = useMemo(() => {
+    if (!exportCourse) return [];
+
+    const byId = new Map(profiles.map((p) => [p.id, p]));
+    const seen = new Set<string>();
+    const out: { name: string; row: string[]; missing: string[] }[] = [];
+
+    for (const r of regs) {
+      if (r.course_id !== exportCourse || seen.has(r.trainee_id)) continue;
+
+      if (
+        paidOnly &&
+        !(r.registration_status === "approved" && r.payment_status === "paid")
+      )
+        continue;
+
+      const p = byId.get(r.trainee_id);
+
+      if (!p) continue;
+
+      seen.add(r.trainee_id);
+
+      const row = toManarRow(p);
+
+      out.push({
+        name: p.full_name || "—",
+        row,
+        missing: missingFields(row),
+      });
+    }
+
+    return out;
+  }, [exportCourse, paidOnly, profiles, regs]);
+
+  function downloadManar() {
+    if (exportRows.length === 0) return;
+
+    const blob = buildManarXlsx(exportRows.map((r) => r.row));
+    const title = (courseTitle[exportCourse] || "دورة").replace(
+      /[\\/:*?"<>|]/g,
+      " "
+    );
+    const link = document.createElement("a");
+
+    link.href = URL.createObjectURL(blob);
+    link.download = `بيانات المتدربين - ${title}.xlsx`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
+
   const completeCount = rows.filter((r) => r.complete).length;
 
   return (
@@ -233,6 +314,75 @@ export default function TraineesPage() {
             value={rows.length - completeCount}
             icon={<IdCard size={22} />}
           />
+        </section>
+
+        <section className="mb-7 rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm">
+          <h2 className="text-lg font-bold">
+            تصدير ملف المعهد (منصة منار)
+          </h2>
+
+          <p className="mt-1 text-sm text-[#7c8898]">
+            ملف Excel بنفس ترتيب أعمدة المعهد، جاهز للرفع لإصدار الشهادات.
+          </p>
+
+          <div className="mt-4 grid gap-4 lg:grid-cols-[2fr_1fr_auto] lg:items-end">
+            <select
+              value={exportCourse}
+              onChange={(e) => setExportCourse(e.target.value)}
+              className="input-style"
+            >
+              <option value="">اختاري الدورة...</option>
+
+              {courses.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.title}
+                </option>
+              ))}
+            </select>
+
+            <label className="flex items-center gap-2 text-sm font-bold">
+              <input
+                type="checkbox"
+                checked={paidOnly}
+                onChange={(e) => setPaidOnly(e.target.checked)}
+              />
+              المعتمدات والمسددات فقط
+            </label>
+
+            <button
+              type="button"
+              onClick={downloadManar}
+              disabled={exportRows.length === 0}
+              className="flex items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-6 py-3 font-bold text-white disabled:opacity-40"
+            >
+              <Download size={18} />
+              تنزيل Excel ({exportRows.length})
+            </button>
+          </div>
+
+          {exportCourse && exportRows.length === 0 && (
+            <p className="mt-4 text-sm text-[#ad772c]">
+              لا توجد متدربات مطابقات في هذه الدورة.
+            </p>
+          )}
+
+          {exportRows.some((r) => r.missing.length > 0) && (
+            <div className="mt-4 rounded-xl bg-[#fff7e8] p-4 text-sm text-[#8a5a1c]">
+              <p className="mb-2 font-bold">
+                بيانات ناقصة تحتاج استكمالًا قبل الرفع على منار:
+              </p>
+
+              <ul className="space-y-1">
+                {exportRows
+                  .filter((r) => r.missing.length > 0)
+                  .map((r) => (
+                    <li key={r.name}>
+                      {r.name}: {r.missing.join("، ")}
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          )}
         </section>
 
         <section className="mb-7 rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm">
@@ -295,6 +445,7 @@ export default function TraineesPage() {
                     <th className="px-5 py-4 text-right">الهوية</th>
                     <th className="px-5 py-4 text-right">الجوال</th>
                     <th className="px-5 py-4 text-right">البريد</th>
+                    <th className="px-5 py-4 text-right">النوع</th>
                     <th className="px-5 py-4 text-right">المؤهل</th>
                     <th className="px-5 py-4 text-right">الدورات</th>
                     <th className="px-5 py-4 text-right">آخر تسجيل</th>
@@ -360,7 +511,13 @@ export default function TraineesPage() {
                         </td>
 
                         <td className="px-5 py-4">
-                          {p.qualification || "—"}
+                          {GENDER_LABELS[p.gender || ""] || "—"}
+                        </td>
+
+                        <td className="px-5 py-4">
+                          {QUAL_LABELS[p.qualification || ""] ||
+                            p.qualification ||
+                            "—"}
                         </td>
 
                         <td className="max-w-[260px] px-5 py-4">
