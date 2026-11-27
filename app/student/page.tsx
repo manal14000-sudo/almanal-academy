@@ -3,6 +3,7 @@
 import { MarketingConsentCard } from "@/components/MarketingConsent";
 
 import Link from "next/link";
+import CourseCountdown from "@/components/CourseCountdown";
 import {
   useEffect,
   useMemo,
@@ -1574,6 +1575,8 @@ function StudentCourseCard({
               : "—"}
           </div>
         </div>
+
+        <CourseCountdown start={course.start_at} end={course.end_at} />
 
         <div className="mt-5">
           <div className="mb-2 flex items-center justify-between text-xs">
