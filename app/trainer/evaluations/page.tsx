@@ -3,14 +3,20 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Loader2, Star, ThumbsUp } from "lucide-react";
+import { evalSections } from "@/lib/evaluation-questions";
 
-type Course = { id: string; title: string; end_at: string | null; evaluation_open: boolean | null };
+type Course = {
+  id: string;
+  title: string;
+  end_at: string | null;
+  evaluation_open: boolean | null;
+  guest_trainer_name: string | null;
+  has_training_bag: boolean | null;
+};
 type Ev = {
   course_id: string;
   rating_overall: number;
-  rating_content: number | null;
-  rating_trainer: number | null;
-  rating_organization: number | null;
+  answers: Record<string, number> | null;
   would_recommend: boolean | null;
   comment: string | null;
   created_at: string;
@@ -69,12 +75,12 @@ export default function TrainerEvaluationsPage() {
     (async () => {
       try {
         const [c, e] = await Promise.all([
-          fetch(`${base}/rest/v1/courses?select=id,title,end_at,evaluation_open&order=created_at.desc`, {
+          fetch(`${base}/rest/v1/courses?select=id,title,end_at,evaluation_open,guest_trainer_name,has_training_bag&order=created_at.desc`, {
             headers: headers(),
             cache: "no-store",
           }),
           fetch(
-            `${base}/rest/v1/course_evaluations?select=course_id,rating_overall,rating_content,rating_trainer,rating_organization,would_recommend,comment,created_at&order=created_at.desc`,
+            `${base}/rest/v1/course_evaluations?select=course_id,rating_overall,answers,would_recommend,comment,created_at&order=created_at.desc`,
             { headers: headers(), cache: "no-store" }
           ),
         ]);
@@ -212,11 +218,34 @@ export default function TrainerEvaluationsPage() {
                   </div>
                 </div>
 
-                <div className="mb-4 grid gap-4 rounded-2xl border border-[#eadfce] bg-white p-5 shadow-sm">
-                  <Bar label="المحتوى التدريبي" value={avg(list.map((e) => e.rating_content))} />
-                  <Bar label="أسلوب المدربة" value={avg(list.map((e) => e.rating_trainer))} />
-                  <Bar label="التنظيم والتواصل" value={avg(list.map((e) => e.rating_organization))} />
-                </div>
+                {evalSections({
+                  guestTrainer: course?.guest_trainer_name,
+                  hasBag: course?.has_training_bag,
+                }).map((sec) => {
+                  const secAvg = avg(
+                    list.flatMap((e) => sec.questions.map((q) => e.answers?.[q.key] ?? null))
+                  );
+                  return (
+                    <div
+                      key={sec.id}
+                      className="mb-4 grid gap-3 rounded-2xl border border-[#eadfce] bg-white p-5 shadow-sm"
+                    >
+                      <div className="flex items-center justify-between border-b border-[#f0e8da] pb-2">
+                        <h3 className="font-extrabold text-[#9d6d2a]">{sec.title}</h3>
+                        <span className="text-sm font-extrabold">
+                          {secAvg === null ? "—" : secAvg.toFixed(1)} / 5
+                        </span>
+                      </div>
+                      {sec.questions.map((q) => (
+                        <Bar
+                          key={q.key}
+                          label={q.text}
+                          value={avg(list.map((e) => e.answers?.[q.key] ?? null))}
+                        />
+                      ))}
+                    </div>
+                  );
+                })}
 
                 <h2 className="mb-2 text-lg font-extrabold">التعليقات</h2>
                 <div className="grid gap-2">
