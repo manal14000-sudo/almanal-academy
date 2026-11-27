@@ -2,7 +2,7 @@
 
 import PushSetup from "@/components/PushSetup";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import CourseCover from "@/components/CourseCover";
 
@@ -219,6 +219,8 @@ export default function TrainerPage() {
   const [bellOpen, setBellOpen] = useState(false);
   const [dashNames, setDashNames] = useState<Record<string, string>>({});
   const [dashLoading, setDashLoading] = useState(true);
+  const [liveToast, setLiveToast] = useState("");
+  const prevInboxRef = useRef<number | null>(null);
 
   useEffect(() => {
     async function loadDash() {
@@ -259,6 +261,18 @@ export default function TrainerPage() {
         setDashCourses(cRows);
         setDashRegs(rRows);
 
+        const inbox = rRows.filter(
+          (r) =>
+            r.payment_status === "receipt_uploaded" ||
+            (r.registration_status &&
+              !["approved", "rejected", "cancelled"].includes(r.registration_status))
+        ).length;
+        if (prevInboxRef.current !== null && inbox > prevInboxRef.current) {
+          setLiveToast("🔔 وصل تسجيل أو إيصال جديد");
+          window.setTimeout(() => setLiveToast(""), 8000);
+        }
+        prevInboxRef.current = inbox;
+
         const ids = Array.from(
           new Set(rRows.slice(0, 5).map((r) => r.trainee_id))
         );
@@ -288,6 +302,19 @@ export default function TrainerPage() {
     }
 
     loadDash();
+
+    // تحديث لحظي: كل 20 ثانية وعند العودة للصفحة
+    const iv = window.setInterval(loadDash, 20000);
+    const onVis = () => {
+      if (document.visibilityState === "visible") loadDash();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("focus", loadDash);
+    return () => {
+      window.clearInterval(iv);
+      document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("focus", loadDash);
+    };
   }, []);
 
   const receiptsWaiting = dashRegs.filter((r) => r.payment_status === "receipt_uploaded").length;
@@ -636,6 +663,12 @@ export default function TrainerPage() {
 
           <div className="p-6 lg:p-10">
             {/* الترحيب */}
+            {liveToast && (
+              <div className="fixed left-4 top-4 z-50 rounded-2xl bg-[#123552] px-5 py-3 text-sm font-bold text-white shadow-xl">
+                {liveToast}
+              </div>
+            )}
+
             <PushSetup />
 
             <section className="relative mb-8 overflow-hidden rounded-3xl bg-[#123552] p-8 text-white shadow-sm lg:p-10">
