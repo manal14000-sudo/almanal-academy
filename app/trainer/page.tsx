@@ -17,6 +17,7 @@ import {
   FileText,
   Gift,
   Tag,
+  Megaphone,
   GraduationCap,
   Home,
   ImageIcon,
@@ -108,6 +109,11 @@ const menuItems = [
     label: "المدفوعات",
     href: "/trainer/payments",
     icon: WalletCards,
+  },
+  {
+    label: "الجمهور والحملات",
+    href: "/trainer/campaigns",
+    icon: Megaphone,
   },
   {
     label: "أكواد الخصم",
