@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import CourseCountdown from "@/components/CourseCountdown";
 import CourseCover from "@/components/CourseCover";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -592,6 +593,8 @@ function CourseCard({
             />
           )}
         </div>
+
+        <CourseCountdown start={course.start_at} end={course.end_at} />
 
         <div className="mt-5 flex items-center justify-between rounded-2xl bg-[#faf7f1] p-4">
           <div>
