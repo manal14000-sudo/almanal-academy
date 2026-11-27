@@ -534,6 +534,20 @@ export default function CourseManagementHubPage() {
 
     {
       title:
+        "فتح المحتوى للمتدربات",
+
+      description:
+        "فتح التسجيلات أو الحقيبة التدريبية لأول عدد من المسجلات أو لباقة معينة داخل هذا البرنامج.",
+
+      href:
+        `/trainer/courses/${courseId}/access`,
+
+      icon:
+        PackageCheck,
+    },
+
+    {
+      title:
         "محتوى البرنامج",
 
       description:
