@@ -657,6 +657,17 @@ export default function CourseDetailsPage() {
                 </p>
               )}
 
+              {(course.brochure_url ||
+                ((course as { extra_brochures?: unknown[] | null })
+                  .extra_brochures || []).length > 0) && (
+                <Link
+                  href={`/courses/${course.id}/brochure`}
+                  className="mt-6 inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/20"
+                >
+                  📄 عرض بروشور البرنامج
+                </Link>
+              )}
+
               <div className="mt-7 grid gap-3 sm:grid-cols-2">
                 <HeroInfo
                   icon={
