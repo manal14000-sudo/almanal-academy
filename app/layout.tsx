@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { UiEffects } from "@/components/ui-effects";
 import PwaRegister from "@/components/PwaRegister";
+import ThemeToggle from "@/components/ThemeToggle";
 
 export const metadata: Metadata = {
   title: "أكاديمية أعماق للتدريب والتطوير",
@@ -18,11 +19,20 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ar" dir="rtl" className="h-full antialiased">
+    <html lang="ar" dir="rtl" className="h-full antialiased" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              'try{if(localStorage.getItem("academy_theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}',
+          }}
+        />
+      </head>
       <body className="min-h-full flex flex-col">
         {children}
         <UiEffects />
         <PwaRegister />
+        <ThemeToggle />
       </body>
     </html>
   );

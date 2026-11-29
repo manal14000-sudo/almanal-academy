@@ -171,17 +171,16 @@ section[class*="bg-[#123552]"] {
     radial-gradient(50% 70% at 5% 95%, rgba(43, 179, 163, 0.22), transparent 60%),
     linear-gradient(135deg, #0a2238 0%, #123552 55%, #16435f 100%) !important;
 }
-section[class*="bg-[#123552]"] { position: relative; overflow: hidden; }
 section[class*="bg-[#123552]"]::before,
 section[class*="bg-[#123552]"]::after {
   content: ""; position: absolute; border-radius: 50%; pointer-events: none; filter: blur(60px);
 }
-section[class*="bg-[#123552"]::before {
+section[class*="bg-[#123552]"]::before {
   width: 440px; height: 440px; right: -80px; top: -120px;
   background: rgba(243, 210, 122, 0.22);
   animation: ui-float-a 14s ease-in-out infinite alternate;
 }
-section[class*="bg-[#123552"]::after {
+section[class*="bg-[#123552]"]::after {
   width: 380px; height: 380px; left: -60px; bottom: -140px;
   background: rgba(43, 179, 163, 0.20);
   animation: ui-float-b 17s ease-in-out infinite alternate;
@@ -211,7 +210,7 @@ section[class*="bg-[#123552]"] div[class*="rounded-full"] svg { animation: ui-sp
 @keyframes ui-spin-slow { to { transform: rotate(360deg); } }
 
 /* بطاقة "تعلم بمرونة" تطفو */
-section[class*="bg-[#123552"] div[class*="backdrop-blur"][class*="shadow-2xl"] {
+section[class*="bg-[#123552]"] div[class*="backdrop-blur"][class*="shadow-2xl"] {
   animation: ui-bob 6s ease-in-out infinite;
 }
 @keyframes ui-bob { 50% { transform: translateY(-14px); } }
@@ -245,4 +244,25 @@ input:focus, select:focus, textarea:focus {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   [data-r="0"] { opacity: 1; transform: none; }
+}
+
+/* =====================================================================
+   المظهر الليلي: عكس ألوان الصفحة مع إبقاء الصور والفيديو على حالها
+   ===================================================================== */
+html.dark {
+  filter: invert(1) hue-rotate(180deg);
+  background: #fff;
+}
+html.dark img,
+html.dark video,
+html.dark canvas,
+html.dark iframe,
+html.dark picture,
+html.dark svg image,
+html.dark [style*="background-image"],
+html.dark .keep-colors {
+  filter: invert(1) hue-rotate(180deg);
+}
+html.dark .theme-toggle {
+  filter: invert(1) hue-rotate(180deg);
 }
