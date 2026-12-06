@@ -3,6 +3,7 @@
 import { MarketingConsentCard } from "@/components/MarketingConsent";
 
 import Link from "next/link";
+import { formatDateRangeDual } from "@/lib/dates";
 import CourseCountdown from "@/components/CourseCountdown";
 import PushSetup from "@/components/PushSetup";
 import {
@@ -1557,15 +1558,17 @@ function StudentCourseCard({
           </p>
         )}
 
-        <div className="mt-5 grid grid-cols-2 gap-3 text-xs text-[#657487]">
-          <div className="flex items-center gap-2">
+        <div className="mt-5 grid grid-cols-1 gap-3 text-xs text-[#657487] sm:grid-cols-2">
+          <div className="flex items-center gap-2 sm:col-span-2">
             <CalendarDays
               size={15}
               className="text-[#b88739]"
             />
 
-            {formatDate(
-              course.start_at
+            {formatDateRangeDual(
+              course.start_at,
+              course.end_at,
+              "—"
             )}
           </div>
 
