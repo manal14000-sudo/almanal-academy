@@ -896,7 +896,7 @@ export default function StudentDashboardPage() {
 
             <span>
               <span className="block text-lg font-bold">
-                أكاديمية أعماق
+                أعماق
               </span>
 
               <span className="text-xs text-[#a77936]">
