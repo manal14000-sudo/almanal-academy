@@ -78,7 +78,7 @@ type Course = {
   brochure_url?: string | null;
 };
 
-import { arabicDays, formatDateRange } from "@/lib/dates";
+import { arabicDays, formatDateRangeDual } from "@/lib/dates";
 
 function formatDate(
   value: string | null
@@ -676,7 +676,7 @@ export default function CourseDetailsPage() {
                     />
                   }
                   label="موعد الدورة"
-                  value={formatDateRange(
+                  value={formatDateRangeDual(
                     course.start_at,
                     course.end_at
                   )}
