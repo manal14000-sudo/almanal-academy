@@ -36,7 +36,7 @@ function Inner() {
   return (
     <main dir="rtl" className="flex min-h-screen items-center justify-center bg-[#f8f5ef] p-6 text-[#102f4c]">
       <div className="max-w-md rounded-3xl border border-[#eadfce] bg-white p-8 text-center shadow-sm">
-        <h1 className="mb-3 text-xl font-extrabold">أكاديمية أعماق</h1>
+        <h1 className="mb-3 text-xl font-extrabold">أعماق</h1>
         {state === "loading" && <p>جاري المعالجة...</p>}
         {state === "done" && (
           <p className="leading-8">
