@@ -1,6 +1,6 @@
 import { useId } from "react";
 
-// شعار أكاديمية أعماق: لؤلؤة ذهبية فوق موجات العمق
+// شعار أعماق: موجات تنحني كصفحات كتاب مفتوح مع لؤلؤة ذهبية
 export function BrandMark({
   size = 44,
   className = "",
@@ -25,12 +25,16 @@ export function BrandMark({
           <stop offset="0.5" stopColor="#f3d27a" />
           <stop offset="1" stopColor="#b88739" />
         </radialGradient>
+        <linearGradient id={gid + "d"} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#1c4a70" />
+          <stop offset="1" stopColor="#0a1f33" />
+        </linearGradient>
       </defs>
-      <rect x="2" y="2" width="116" height="116" rx="30" fill="#123552" />
-      <circle cx="60" cy="42" r="18" fill={`url(#${gid})`} />
-      <path d="M16 72 Q30 62 44 72 T72 72 T104 72" fill="none" stroke="#e7c78f" strokeWidth="4" strokeLinecap="round" />
-      <path d="M16 87 Q30 77 44 87 T72 87 T104 87" fill="none" stroke="#e7c78f" strokeWidth="4" strokeLinecap="round" opacity="0.6" />
-      <path d="M16 102 Q30 92 44 102 T72 102 T104 102" fill="none" stroke="#e7c78f" strokeWidth="4" strokeLinecap="round" opacity="0.3" />
+      <rect x="2" y="2" width="116" height="116" rx="30" fill={`url(#${gid}d)`} />
+      <path d="M18 30 Q39 20 60 34 Q81 20 102 30" fill="none" stroke="#e7c78f" strokeWidth="4" strokeLinecap="round" />
+      <path d="M18 45 Q39 35 60 49 Q81 35 102 45" fill="none" stroke="#e7c78f" strokeWidth="4" strokeLinecap="round" opacity="0.6" />
+      <path d="M18 60 Q39 50 60 64 Q81 50 102 60" fill="none" stroke="#e7c78f" strokeWidth="4" strokeLinecap="round" opacity="0.3" />
+      <circle cx="60" cy="90" r="13" fill={`url(#${gid})`} />
     </svg>
   );
 }
