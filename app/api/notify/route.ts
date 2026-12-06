@@ -11,7 +11,7 @@ export async function POST(req: Request) {
   const secret = process.env.NOTIFY_SECRET;
   const brevoKey = process.env.BREVO_API_KEY;
   const senderEmail = process.env.BREVO_SENDER_EMAIL;
-  const senderName = process.env.BREVO_SENDER_NAME || "أكاديمية أعماق";
+  const senderName = process.env.BREVO_SENDER_NAME || "أعماق";
 
   if (!secret || !brevoKey || !senderEmail) {
     return NextResponse.json({ error: "غير مفعّل" }, { status: 503 });
@@ -40,7 +40,7 @@ export async function POST(req: Request) {
 
   const name = b.name || "متدربة";
   const course = b.course || "";
-  let subject = "تنبيه من أكاديمية أعماق";
+  let subject = "تنبيه من أعماق";
   let line = "";
   let link = "https://aamaq-academy.vercel.app/trainer/registrations";
 
