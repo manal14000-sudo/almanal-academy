@@ -316,7 +316,7 @@ export default function CoursesPage() {
 
             <span>
               <span className="block text-lg font-bold">
-                أكاديمية أعماق
+                أعماق
               </span>
 
               <span className="text-xs text-[#a77936]">
@@ -343,7 +343,7 @@ export default function CoursesPage() {
         <section className="rounded-3xl bg-[#123552] p-6 text-white sm:p-8 lg:p-10">
           <div className="max-w-3xl">
             <p className="text-sm font-bold text-[#e6c791]">
-              أكاديمية أعماق
+              أعماق
             </p>
 
             <h1 className="mt-2 text-3xl font-bold sm:text-4xl">
