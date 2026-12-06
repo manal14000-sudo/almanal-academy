@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { formatDateRange } from "@/lib/dates";
+import { formatDateRangeDual } from "@/lib/dates";
 import {
   useEffect,
   useMemo,
@@ -1917,7 +1917,7 @@ export default function CourseRegistrationPage() {
 
                   {(course.start_at || course.schedule_note) && (
                     <p className="mt-1 text-xs leading-6 text-[#7c8898]">
-                      {formatDateRange(course.start_at, course.end_at, "")}
+                      {formatDateRangeDual(course.start_at, course.end_at, "")}
                       {course.schedule_note
                         ? ` — ${course.schedule_note}`
                         : ""}
