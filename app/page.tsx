@@ -334,7 +334,7 @@ export default function HomePage() {
 
             <div>
               <p className="font-bold text-[#102f4c]">
-                أكاديمية أعماق
+                أعماق
               </p>
 
               <p className="text-[11px] text-[#9b7a47]">
@@ -928,7 +928,7 @@ export default function HomePage() {
 
               <div>
                 <p className="font-bold">
-                  أكاديمية أعماق
+                  أعماق
                 </p>
 
                 <p className="text-xs text-[#8390a0]">
@@ -953,7 +953,7 @@ export default function HomePage() {
           </div>
 
           <p className="mt-8 border-t border-[#eee3d3] pt-6 text-center text-xs text-[#929ba7]">
-            أكاديمية أعماق للتدريب والتطوير
+            أعماق للتدريب والتطوير
           </p>
         </div>
       </footer>
@@ -1121,7 +1121,7 @@ function CourseCard({
                 </div>
 
                 <p className="mt-4 px-4 text-sm font-bold text-white/80">
-                  أكاديمية أعماق
+                  أعماق
                 </p>
               </div>
             </div>

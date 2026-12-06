@@ -3,8 +3,8 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "أكاديمية أعماق للتدريب والتطوير",
-    short_name: "أكاديمية أعماق",
+    name: "أعماق للتدريب والتطوير",
+    short_name: "أعماق",
     description: "برامج تدريبية ولقاءات مباشرة وشهادات.",
     start_url: "/login",
     scope: "/",

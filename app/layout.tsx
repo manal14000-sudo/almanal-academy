@@ -5,10 +5,10 @@ import PwaRegister from "@/components/PwaRegister";
 import ThemeToggle from "@/components/ThemeToggle";
 
 export const metadata: Metadata = {
-  title: "أكاديمية أعماق للتدريب والتطوير",
+  title: "أعماق للتدريب والتطوير",
   description:
     "برامج تدريبية في التداول وتطوير الذات والتطوير المهني والتقنية والتعليم. حضوري وعن بُعد مباشر وغير متزامن.",
-  applicationName: "أكاديمية أعماق",
+  applicationName: "أعماق",
   icons: { apple: "/icons/apple-touch-icon.png" },
   appleWebApp: { capable: true, title: "أعماق", statusBarStyle: "default" },
 };
