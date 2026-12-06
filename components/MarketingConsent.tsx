@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { BellRing, Loader2 } from "lucide-react";
 
 export const MARKETING_CONSENT_TEXT =
-  "أوافق على أن تصلني أحدث البرامج التدريبية والعروض من أكاديمية أعماق عبر الواتساب والبريد الإلكتروني، ويمكنني إيقاف ذلك في أي وقت من حسابي.";
+  "أوافق على أن تصلني أحدث البرامج التدريبية والعروض من أعماق عبر الواتساب والبريد الإلكتروني، ويمكنني إيقاف ذلك في أي وقت من حسابي.";
 
 function getToken() {
   if (typeof window === "undefined") return null;

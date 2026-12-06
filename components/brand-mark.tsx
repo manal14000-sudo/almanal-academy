@@ -15,7 +15,7 @@ export function BrandMark({
       height={size}
       viewBox="0 0 120 120"
       role="img"
-      aria-label="شعار أكاديمية أعماق"
+      aria-label="شعار أعماق"
       className={className}
       style={{ flexShrink: 0 }}
     >
