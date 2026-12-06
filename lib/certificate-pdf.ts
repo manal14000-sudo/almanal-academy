@@ -152,7 +152,7 @@ export function renderCertificateCanvas(d: CertificateData) {
   drawLogo(ctx, cx, 250, 170);
   ctx.fillStyle = NAVY;
   ctx.font = `bold 58px Arial, "Segoe UI", Tahoma, sans-serif`;
-  ctx.fillText("أكاديمية أعماق للتدريب والتطوير", cx, 395);
+  ctx.fillText("أعماق للتدريب والتطوير", cx, 395);
 
   // العنوان
   ctx.fillStyle = GOLD;
@@ -173,7 +173,7 @@ export function renderCertificateCanvas(d: CertificateData) {
 
   ctx.fillStyle = GRAY;
   ctx.font = `48px Arial, "Segoe UI", Tahoma, sans-serif`;
-  ctx.fillText("تشهد أكاديمية أعماق بأن المتدربة", cx, 735);
+  ctx.fillText("تشهد أعماق بأن المتدربة", cx, 735);
 
   // اسم المتدربة
   ctx.fillStyle = NAVY;
@@ -239,8 +239,9 @@ export function renderCertificateCanvas(d: CertificateData) {
   ctx.stroke();
   ctx.fillStyle = "#fff6d3";
   ctx.font = `bold 34px Arial, "Segoe UI", Tahoma, sans-serif`;
-  ctx.fillText("أكاديمية", cx, sealY - 18);
-  ctx.fillText("أعماق", cx, sealY + 24);
+  ctx.fillText("أعماق", cx, sealY - 4);
+  ctx.font = `bold 26px Arial, "Segoe UI", Tahoma, sans-serif`;
+  ctx.fillText("تدريب وتطوير", cx, sealY + 36);
 
   // رقم الشهادة (يمين)
   const noX = W - 560;

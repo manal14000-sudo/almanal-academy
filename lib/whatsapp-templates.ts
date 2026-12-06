@@ -123,7 +123,7 @@ export function fillTemplate(text: string, c: WaContext) {
     رابط_الزوم: c.meetingUrl || "",
     المبلغ: c.amountDue ? String(Number(c.amountDue)) : "",
     رابط_الموقع: c.siteUrl,
-    التوقيع: "منال النمري\nأكاديمية أعماق للتدريب والتطوير",
+    التوقيع: "منال النمري\nأعماق للتدريب والتطوير",
   };
 
   const missing = new Set<string>();
