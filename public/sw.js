@@ -1,4 +1,4 @@
-/* Service worker — أكاديمية أعماق: إشعارات + رقم على الأيقونة */
+/* Service worker — أعماق: إشعارات + رقم على الأيقونة */
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 
@@ -21,7 +21,7 @@ self.addEventListener("push", (event) => {
   }
   event.waitUntil(
     Promise.all([
-      self.registration.showNotification(d.title || "أكاديمية أعماق", {
+      self.registration.showNotification(d.title || "أعماق", {
         body: d.body || "لديك تنبيه جديد",
         icon: "/icons/icon-192.png",
         badge: "/icons/icon-192.png",
