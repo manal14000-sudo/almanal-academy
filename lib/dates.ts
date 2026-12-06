@@ -9,6 +9,46 @@ function parts(value: string) {
   return { d: d.getDate(), m: d.getMonth(), y: d.getFullYear() };
 }
 
+const HIJRI_FMT = new Intl.DateTimeFormat(
+  "ar-SA-u-ca-islamic-umalqura-nu-latn",
+  { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Riyadh" }
+);
+
+function hijriParts(value: string) {
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return null;
+  const p = HIJRI_FMT.formatToParts(d);
+  const get = (t: string) => p.find((x) => x.type === t)?.value || "";
+  return {
+    d: get("day"),
+    m: get("month"),
+    y: get("year").replace(/\D/g, ""),
+    key: `${get("year")}-${get("month")}`,
+  };
+}
+
+/** فترة هجرية: «من 3 إلى 8 رجب 1448هـ» */
+export function formatHijriRange(start: string | null, end: string | null) {
+  const s = start ? hijriParts(start) : null;
+  const e = end ? hijriParts(end) : null;
+  if (!s) return "";
+  if (!e || (s.d === e.d && s.key === e.key)) return `${s.d} ${s.m} ${s.y}هـ`;
+  if (s.key === e.key) return `من ${s.d} إلى ${e.d} ${e.m} ${e.y}هـ`;
+  if (s.y === e.y) return `من ${s.d} ${s.m} إلى ${e.d} ${e.m} ${e.y}هـ`;
+  return `من ${s.d} ${s.m} ${s.y}هـ إلى ${e.d} ${e.m} ${e.y}هـ`;
+}
+
+/** فترة الدورة بالتاريخين: ميلادي (الموافق هجري) */
+export function formatDateRangeDual(
+  start: string | null,
+  end: string | null,
+  empty = "يحدد لاحقًا"
+) {
+  const g = formatDateRange(start, end, empty);
+  const h = formatHijriRange(start, end);
+  return h ? `${g}م (هجريًا: ${h})` : g;
+}
+
 /** فترة الدورة من إلى: «من 13 إلى 18 ديسمبر 2026» أو «من 28 نوفمبر إلى 3 ديسمبر 2026» */
 export function formatDateRange(
   start: string | null,
