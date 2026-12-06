@@ -57,7 +57,7 @@ const DEFAULT_MESSAGE =
   "📌 اكتبي هنا اسم الدورة وموعدها\n\n" +
   "التفاصيل والتسجيل:\n" +
   "https://aamaq-academy.vercel.app/courses\n\n" +
-  "منال النمري\nأكاديمية أعماق للتدريب والتطوير\n" +
+  "منال النمري\nأعماق للتدريب والتطوير\n" +
   "لإيقاف وصول الرسائل: ردّي بكلمة «إيقاف».";
 
 export default function CampaignsPage() {
@@ -73,7 +73,7 @@ export default function CampaignsPage() {
   const [message, setMessage] = useState(DEFAULT_MESSAGE);
   const [sent, setSent] = useState<Record<string, boolean>>({});
   const [copied, setCopied] = useState("");
-  const [subject, setSubject] = useState("برنامج تدريبي جديد من أكاديمية أعماق");
+  const [subject, setSubject] = useState("برنامج تدريبي جديد من أعماق");
   const [mailBusy, setMailBusy] = useState(false);
   const [mailResult, setMailResult] = useState("");
   const [excluded, setExcluded] = useState<Record<string, boolean>>({});
