@@ -1,4 +1,4 @@
-import { formatDateRange } from "./dates";
+import { formatDateRangeDual } from "./dates";
 
 export type WaTemplate = { id: string; title: string; text: string };
 
@@ -118,7 +118,7 @@ export function fillTemplate(text: string, c: WaContext) {
   const values: Record<string, string> = {
     الاسم: c.firstName,
     الدورة: c.courseTitle,
-    الفترة: formatDateRange(c.startAt, c.endAt, ""),
+    الفترة: formatDateRangeDual(c.startAt, c.endAt, ""),
     الأيام: c.scheduleNote || "",
     رابط_الزوم: c.meetingUrl || "",
     المبلغ: c.amountDue ? String(Number(c.amountDue)) : "",
