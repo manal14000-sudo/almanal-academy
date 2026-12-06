@@ -174,7 +174,7 @@ export default function ForgotPasswordPage() {
               <BrandMark size={56} className="mb-4" />
 
               <h1 className="text-3xl font-bold">
-                أكاديمية أعماق
+                أعماق
               </h1>
 
               <p className="mt-2 text-[#e6c791]">
