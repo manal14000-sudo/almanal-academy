@@ -64,7 +64,7 @@ function Inner() {
   return (
     <main dir="rtl" className="flex min-h-screen items-center justify-center bg-[#f8f5ef] p-5 text-[#102f4c]">
       <div className="w-full max-w-lg rounded-3xl border border-[#eadfce] bg-white p-7 shadow-sm">
-        <h1 className="text-center text-2xl font-extrabold">أكاديمية أعماق</h1>
+        <h1 className="text-center text-2xl font-extrabold">أعماق</h1>
         <p className="mt-1 text-center text-sm text-[#657487]">التحقق من صحة الشهادة</p>
 
         <form
