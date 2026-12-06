@@ -106,7 +106,7 @@ const CATEGORY_KEYWORDS: Record<string, string[]> = {
   ],
 };
 
-import { formatDateRange } from "@/lib/dates";
+import { formatDateRangeDual } from "@/lib/dates";
 
 function formatDate(value: string | null) {
   if (!value) {
@@ -1014,7 +1014,7 @@ function CourseCard({
                   size={16}
                 />
               }
-              text={formatDateRange(
+              text={formatDateRangeDual(
                 course.start_at,
                 course.end_at
               )}
