@@ -484,7 +484,7 @@ export default function TrainerPage() {
 
                 <div>
                   <h1 className="text-xl font-bold">
-                    أكاديمية أعماق
+                    أعماق
                   </h1>
 
                   <p className="text-xs text-[#a77936]">
