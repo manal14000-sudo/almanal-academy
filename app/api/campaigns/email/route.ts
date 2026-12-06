@@ -19,7 +19,7 @@ function toHtml(text: string, unsubUrl: string, courseMode: boolean) {
 <hr style="border:none;border-top:1px solid #eadfce;margin:24px 0 12px">
 <p style="font-size:12px;color:#8a96a5">${
     courseMode
-      ? "وصلتك هذه الرسالة لأنك مسجّلة في أحد برامج أكاديمية أعماق."
+      ? "وصلتك هذه الرسالة لأنك مسجّلة في أحد برامج أعماق."
       : `وصلتك هذه الرسالة لأنك وافقتِ على استقبال برامجنا وعروضنا. 
 <a href="${unsubUrl}" style="color:#9d6d2a">إيقاف استقبال الرسائل</a>`
   }</p></div>`;
@@ -30,7 +30,7 @@ export async function POST(req: Request) {
   const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const brevoKey = process.env.BREVO_API_KEY;
   const senderEmail = process.env.BREVO_SENDER_EMAIL;
-  const senderName = process.env.BREVO_SENDER_NAME || "أكاديمية أعماق";
+  const senderName = process.env.BREVO_SENDER_NAME || "أعماق";
 
   if (!base || !anon) {
     return NextResponse.json({ error: "إعدادات الموقع ناقصة." }, { status: 500 });
