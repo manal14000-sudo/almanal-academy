@@ -577,7 +577,7 @@ export default function CourseDetailsPage() {
 
             <div>
               <p className="font-bold">
-                أكاديمية أعماق
+                أعماق
               </p>
 
               <p className="text-[11px] text-[#9b7a47]">
@@ -1051,7 +1051,7 @@ export default function CourseDetailsPage() {
         <div className="mx-auto flex max-w-[1450px] flex-col gap-5 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-10">
           <div>
             <p className="font-bold">
-              أكاديمية أعماق
+              أعماق
             </p>
 
             <p className="mt-1 text-xs text-[#8390a0]">
