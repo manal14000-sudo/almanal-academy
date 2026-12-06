@@ -786,7 +786,7 @@ export default function TrainingRecordPage() {
             </Link>
 
             <p className="text-sm font-bold text-[#b88739]">
-              أكاديمية أعماق
+              أعماق
             </p>
 
             <h1 className="mt-2 text-3xl font-bold sm:text-4xl">
