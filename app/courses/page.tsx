@@ -45,7 +45,7 @@ type Course = {
   status: string;
 };
 
-import { arabicDays, formatDateRange } from "@/lib/dates";
+import { arabicDays, formatDateRangeDual } from "@/lib/dates";
 
 function formatDate(value: string | null) {
   if (!value) {
@@ -556,7 +556,7 @@ function CourseCard({
                 size={16}
               />
             }
-            value={formatDateRange(
+            value={formatDateRangeDual(
               course.start_at,
               course.end_at,
               "غير محدد"
