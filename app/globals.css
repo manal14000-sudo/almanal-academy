@@ -266,3 +266,12 @@ html.dark .keep-colors {
 html.dark .theme-toggle {
   filter: invert(1) hue-rotate(180deg);
 }
+
+/* مشغّل الفيديو المحمي يحتفظ بألوانه في المظهر الليلي */
+html.dark .secure-player {
+  filter: invert(1) hue-rotate(180deg);
+}
+html.dark .secure-player iframe,
+html.dark .secure-player video {
+  filter: none;
+}
