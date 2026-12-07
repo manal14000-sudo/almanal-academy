@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import SecureVideoPlayer, { isPlayableInSite } from "@/components/SecureVideoPlayer";
 import {
   useEffect,
   useMemo,
@@ -402,6 +403,15 @@ export default function StudentCourseContentPage() {
       type: null,
     });
 
+  const [player, setPlayer] = useState<{
+    open: boolean;
+    itemId: string | null;
+    url: string;
+    loading: boolean;
+  }>({ open: false, itemId: null, url: "", loading: false });
+
+  const [watermark, setWatermark] = useState("");
+
   useEffect(() => {
     if (!courseId) {
       return;
@@ -695,6 +705,22 @@ export default function StudentCourseContentPage() {
 
       const user =
         await userResponse.json();
+
+      /* علامة مائية باسم المتدربة (بريدها + رقمها المختصر) */
+      try {
+        const pr = await fetch(
+          `${supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(
+            user.id
+          )}&select=full_name,email&limit=1`,
+          { headers, cache: "no-store" }
+        );
+        const pd = pr.ok ? await pr.json() : [];
+        const nm = pd?.[0]?.full_name || "";
+        const em = pd?.[0]?.email || user.email || "";
+        setWatermark([nm, em].filter(Boolean).join(" • "));
+      } catch {
+        setWatermark(user.email || "");
+      }
 
       const [
         courseResponse,
@@ -1420,6 +1446,20 @@ export default function StudentCourseContentPage() {
       }
 
       if (
+        (item.content_type === "video" ||
+          item.content_type === "external_link") &&
+        isPlayableInSite(url)
+      ) {
+        setPlayer({
+          open: true,
+          itemId: item.id,
+          url,
+          loading: false,
+        });
+        return;
+      }
+
+      if (
         item.content_type ===
         "image"
       ) {
@@ -1466,6 +1506,37 @@ export default function StudentCourseContentPage() {
       setOpeningId(
         null
       );
+    }
+  }
+
+  const playlistItems = availableItems.filter(
+    (it) =>
+      (it.content_type === "video" ||
+        it.content_type === "external_link") &&
+      (it.content_type === "video" ||
+        (it.external_url && isPlayableInSite(it.external_url)))
+  );
+
+  async function switchVideo(id: string) {
+    const it = availableItems.find((x) => x.id === id);
+    if (!it) return;
+    setPlayer((p) => ({ ...p, itemId: id, loading: true }));
+    try {
+      try {
+        await markStarted(it.id);
+      } catch {
+        /* لا نمنع التشغيل */
+      }
+      const url = it.external_url
+        ? it.external_url
+        : it.storage_path
+        ? await createSignedUrl(it.storage_path)
+        : "";
+      if (!url) throw new Error("لا يوجد ملف أو رابط لهذه المادة.");
+      setPlayer({ open: true, itemId: id, url, loading: false });
+    } catch (err) {
+      setPlayer((p) => ({ ...p, loading: false }));
+      setError(err instanceof Error ? err.message : "تعذر فتح المادة.");
     }
   }
 
@@ -2039,6 +2110,31 @@ export default function StudentCourseContentPage() {
             </div>
           )}
       </div>
+
+      <SecureVideoPlayer
+        open={player.open}
+        title={
+          availableItems.find((x) => x.id === player.itemId)?.title || ""
+        }
+        url={player.url}
+        loading={player.loading}
+        currentId={player.itemId}
+        playlist={playlistItems.map((x) => ({
+          id: x.id,
+          title: x.title,
+          completed: isItemCompleted(x.id),
+        }))}
+        watermark={watermark}
+        completing={completingItemId === player.itemId}
+        onClose={() =>
+          setPlayer({ open: false, itemId: null, url: "", loading: false })
+        }
+        onSelect={switchVideo}
+        onToggleComplete={(id) => {
+          const it = availableItems.find((x) => x.id === id);
+          if (it) toggleItemComplete(it);
+        }}
+      />
 
       {viewer.open &&
         viewer.url && (
