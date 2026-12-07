@@ -1976,6 +1976,13 @@ export default function CourseContentPage() {
                     }
                     placeholder="https://..."
                   />
+
+                  <div className="mt-3 rounded-xl bg-[#fff8e9] px-4 py-3 text-xs font-bold leading-7 text-[#8a6226]">
+                    روابط الفيديو التي تُشغَّل داخل الموقع (بدون خروج المتدربة منه):
+                    YouTube (يُفضَّل «غير مدرج») وVimeo وGoogle Drive.
+                    تظهر عليها علامة مائية باسم المتدربة وتنتقل بين الفيديوهات بحرية.
+                    الروابط الأخرى تُفتح في صفحة جديدة.
+                  </div>
                 </div>
               )}
             </div>
