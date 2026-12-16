@@ -1110,7 +1110,7 @@ export default function CoursePackagesPage() {
                     )
                   }
                   rows={3}
-                  placeholder="مثال: تشمل الشهادة والحقيبة والتسجيلات"
+                  placeholder="مثال: تشمل الحقيبة والتسجيلات"
                   className="input-style resize-none"
                 />
               </Field>
@@ -1186,27 +1186,6 @@ export default function CoursePackagesPage() {
               </div>
 
               <div className="space-y-3">
-                <ToggleRow
-                  icon={
-                    <Award
-                      size={18}
-                    />
-                  }
-                  title="تشمل الشهادة"
-                  description="هذه الباقة مخصصة لمن يرغب في الشهادة."
-                  checked={
-                    form.includes_certificate
-                  }
-                  onChange={(
-                    value
-                  ) =>
-                    updateField(
-                      "includes_certificate",
-                      value
-                    )
-                  }
-                />
-
                 <ToggleRow
                   icon={
                     <BookOpen
@@ -1440,12 +1419,6 @@ export default function CoursePackagesPage() {
                       </div>
 
                       <div className="mt-5 space-y-2">
-                        <Feature
-                          label="الشهادة"
-                          enabled={
-                            item.includes_certificate
-                          }
-                        />
 
                         <Feature
                           label="الحقيبة التدريبية"
