@@ -1,9 +1,5 @@
 "use client";
 
-import {
-  certificateNumber,
-  downloadCertificate,
-} from "@/lib/certificate-pdf";
 
 import Link from "next/link";
 import {
@@ -732,19 +728,6 @@ export default function TrainingRecordPage() {
       [approvedItems]
     );
 
-  const certificateEligibleCount =
-    useMemo(
-      () =>
-        approvedItems.filter(
-          (item) =>
-            item.course
-              .certificate_enabled &&
-            item.progress >=
-              100
-        ).length,
-      [approvedItems]
-    );
-
   if (loading) {
     return (
       <main
@@ -794,7 +777,7 @@ export default function TrainingRecordPage() {
             </h1>
 
             <p className="mt-3 max-w-2xl text-sm leading-7 text-[#758397]">
-              سجل البرامج التدريبية وحالة الإنجاز والساعات والشهادات.
+              سجل البرامج التدريبية وحالة الإنجاز والساعات.
             </p>
           </div>
 
@@ -925,17 +908,6 @@ export default function TrainingRecordPage() {
             )}
           />
 
-          <StatCard
-            icon={
-              <Award
-                size={22}
-              />
-            }
-            label="شهادات مستحقة"
-            value={String(
-              certificateEligibleCount
-            )}
-          />
         </div>
 
         {recordItems.length ===
@@ -1009,11 +981,6 @@ function TrainingRecordCard({
     registrationStatus(
       registration
     );
-
-  const certificateReady =
-    accessible &&
-    course.certificate_enabled &&
-    progress >= 100;
 
   return (
     <article className="overflow-hidden rounded-3xl border border-[#eee3d3] bg-white shadow-sm">
@@ -1150,76 +1117,7 @@ function TrainingRecordCard({
           </div>
 
           <div className="mt-5 flex flex-col gap-3 border-t border-[#f0ebe3] pt-5 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              {course.certificate_enabled ? (
-                certificateReady ? (
-                  <div className="flex items-center gap-2 font-bold text-green-700">
-                    <Medal
-                      size={18}
-                    />
-
-                    مستحق للشهادة
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        downloadCertificate(
-                          {
-                            traineeName,
-                            courseTitle:
-                              course.title,
-                            hours:
-                              course.training_hours
-                                ? Number(
-                                    course.training_hours
-                                  )
-                                : null,
-                            startDate:
-                              course.start_at,
-                            endDate:
-                              course.end_at,
-                            days:
-                              course.training_days
-                                ? Number(
-                                    course.training_days
-                                  )
-                                : null,
-                            certificateNo:
-                              certificateNumber(
-                                registration.id
-                              ),
-                          },
-                          `شهادة - ${course.title}.pdf`
-                        )
-                      }
-                      className="mr-3 rounded-lg border border-green-300 bg-green-50 px-3 py-1.5 text-xs font-bold text-green-800"
-                    >
-                      تحميل الشهادة PDF
-                    </button>
-                  </div>
-                ) : accessible ? (
-                  <div className="flex items-center gap-2 text-sm font-bold text-[#a8752e]">
-                    <Award
-                      size={18}
-                    />
-
-                    الشهادة متاحة بعد إكمال البرنامج
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-2 text-sm text-[#8a96a5]">
-                    <Award
-                      size={18}
-                    />
-
-                    الشهادة مرتبطة باعتماد التسجيل
-                  </div>
-                )
-              ) : (
-                <div className="text-sm text-[#8a96a5]">
-                  لا توجد شهادة لهذا البرنامج
-                </div>
-              )}
-            </div>
+            <div />
 
             <div className="flex flex-wrap gap-2">
               <Link
