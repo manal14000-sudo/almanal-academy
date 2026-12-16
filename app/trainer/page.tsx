@@ -168,11 +168,6 @@ const menuItems = [
     icon: FileSpreadsheet,
   },
   {
-    label: "الشهادات",
-    href: "/trainer/certificates",
-    icon: GraduationCap,
-  },
-  {
     label: "التقارير",
     href: "/trainer/reports",
     icon: FileText,
