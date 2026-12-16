@@ -1,0 +1,144 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+function token() {
+  if (typeof window === "undefined") return null;
+  return (
+    localStorage.getItem("academy_access_token") ||
+    sessionStorage.getItem("academy_access_token")
+  );
+}
+
+function formatUntil(iso: string) {
+  return new Intl.DateTimeFormat("ar-SA-u-nu-latn", {
+    timeZone: "Asia/Riyadh",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date(iso));
+}
+
+export function AutoApproveCard({ onChanged }: { onChanged?: () => void }) {
+  const [until, setUntil] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+
+  const active = !!until && new Date(until).getTime() > Date.now();
+
+  const call = useCallback(async (fn: string, body: object) => {
+    const t = token();
+    if (!supabaseUrl || !supabaseKey || !t) throw new Error("انتهت الجلسة، سجّلي الدخول من جديد.");
+    const r = await fetch(`${supabaseUrl}/rest/v1/rpc/${fn}`, {
+      method: "POST",
+      headers: {
+        apikey: supabaseKey,
+        Authorization: `Bearer ${t}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+    });
+    const data = await r.json().catch(() => null);
+    if (!r.ok) throw new Error(data?.message || "تعذّر تنفيذ العملية.");
+    return data;
+  }, []);
+
+  const load = useCallback(async () => {
+    const t = token();
+    if (!supabaseUrl || !supabaseKey || !t) return;
+    try {
+      const r = await fetch(
+        `${supabaseUrl}/rest/v1/academy_settings?select=auto_approve_until&limit=1`,
+        { headers: { apikey: supabaseKey, Authorization: `Bearer ${t}` } }
+      );
+      const rows = await r.json();
+      setUntil(rows?.[0]?.auto_approve_until ?? null);
+    } catch {
+      /* نتجاهل */
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  async function setHours(h: number) {
+    setBusy(true);
+    setMsg("");
+    try {
+      const res = await call("set_auto_approve", { p_hours: h });
+      setUntil(res ?? null);
+      setMsg(h > 0 ? "تم تفعيل القبول التلقائي." : "تم إيقاف القبول التلقائي.");
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "حدث خطأ.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function approveAll() {
+    if (!window.confirm("قبول كل الأعضاء المنتظرين الآن؟")) return;
+    setBusy(true);
+    setMsg("");
+    try {
+      const n = await call("approve_all_pending", {});
+      setMsg(`تم قبول ${n} عضوًا.`);
+      onChanged?.();
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "حدث خطأ.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const btn =
+    "rounded-xl border border-[#ded5c7] bg-white px-4 py-2.5 text-sm font-bold transition hover:bg-[#faf7f1] disabled:opacity-60";
+
+  return (
+    <div
+      className={`mb-6 rounded-2xl border p-5 ${
+        active ? "border-[#bfe0cc] bg-[#edf6f1]" : "border-[#eee3d3] bg-white"
+      }`}
+    >
+      <p className="text-lg font-bold">
+        {active ? "القبول التلقائي مفعّل" : "القبول التلقائي متوقف"}
+      </p>
+      <p className="mt-1 text-sm leading-7 text-[#758397]">
+        {active && until
+          ? `أي عضو جديد يدخل مباشرة حتى ${formatUntil(until)}، وبعدها يرجع القبول اليدوي تلقائيًا.`
+          : "الأعضاء الجدد ينتظرون موافقتك. فعّلي القبول التلقائي لمدة محددة إذا توقعتِ تسجيلات كثيرة."}
+      </p>
+
+      <div className="mt-4 flex flex-wrap gap-2">
+        {!active && (
+          <>
+            <button type="button" disabled={busy} onClick={() => setHours(24)} className={btn}>
+              تفعيل يوم
+            </button>
+            <button type="button" disabled={busy} onClick={() => setHours(72)} className={btn}>
+              تفعيل 3 أيام
+            </button>
+            <button type="button" disabled={busy} onClick={() => setHours(168)} className={btn}>
+              تفعيل أسبوع
+            </button>
+          </>
+        )}
+        {active && (
+          <button type="button" disabled={busy} onClick={() => setHours(0)} className={btn}>
+            إيقاف الآن
+          </button>
+        )}
+        <button type="button" disabled={busy} onClick={approveAll} className={btn}>
+          قبول كل المنتظرين الآن
+        </button>
+      </div>
+
+      {msg && <p className="mt-3 text-sm font-bold text-[#a8752e]">{msg}</p>}
+    </div>
+  );
+}
