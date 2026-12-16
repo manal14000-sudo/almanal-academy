@@ -1019,17 +1019,6 @@ export default function EditCoursePage() {
       return;
     }
 
-    if (
-      certificateEnabled &&
-      !certificateIssuer.trim()
-    ) {
-      setError(
-        "يرجى كتابة جهة إصدار الشهادة أو إلغاء خيار الشهادة."
-      );
-
-      return;
-    }
-
     const supabaseUrl =
       process.env
         .NEXT_PUBLIC_SUPABASE_URL;
@@ -1535,7 +1524,7 @@ export default function EditCoursePage() {
           <p className="mt-2 max-w-3xl text-sm leading-7 text-[#758397] sm:text-base">
             يمكنك تعديل بيانات الدورة
             وصورتها وحالة النشر
-            وإعدادات التسجيل والشهادة.
+            وإعدادات التسجيل.
           </p>
         </div>
 
@@ -1743,17 +1732,6 @@ export default function EditCoursePage() {
                   description="تظهر عليه شارة «مميز» في الدورات المتاحة"
                   checked={isFeatured}
                   onChange={setIsFeatured}
-                />
-
-                <CheckboxRow
-                  title="تشمل شهادة"
-                  description="هذه الدورة مؤهلة لشهادة"
-                  checked={
-                    certificateEnabled
-                  }
-                  onChange={
-                    setCertificateEnabled
-                  }
                 />
 
                 <CheckboxRow
@@ -2390,66 +2368,6 @@ export default function EditCoursePage() {
                   />
                 </div>
               </FieldGroup>
-            </CourseSection>
-
-            <CourseSection
-              icon={
-                <GraduationCap
-                  size={21}
-                />
-              }
-              title="بيانات الشهادة"
-              description="الشهادة تصدر من الجهة التدريبية المرتبطة بالدورة"
-            >
-              {!certificateEnabled ? (
-                <div className="rounded-2xl bg-[#faf8f4] p-5 text-sm leading-7 text-[#6f7e8f]">
-                  خيار الشهادة غير مفعل.
-                  يمكنك تفعيله من قسم
-                  «حالة الدورة».
-                </div>
-              ) : (
-                <>
-                  <FieldGroup
-                    label="جهة إصدار الشهادة"
-                    required
-                  >
-                    <input
-                      value={
-                        certificateIssuer
-                      }
-                      onChange={(
-                        event
-                      ) =>
-                        setCertificateIssuer(
-                          event.target
-                            .value
-                        )
-                      }
-                      className="input-style"
-                    />
-                  </FieldGroup>
-
-                  <div className="mt-5">
-                    <FieldGroup label="ملاحظات الشهادة">
-                      <textarea
-                        value={
-                          certificateNotes
-                        }
-                        onChange={(
-                          event
-                        ) =>
-                          setCertificateNotes(
-                            event.target
-                              .value
-                          )
-                        }
-                        rows={4}
-                        className="input-style resize-none"
-                      />
-                    </FieldGroup>
-                  </div>
-                </>
-              )}
             </CourseSection>
 
             <CourseSection
