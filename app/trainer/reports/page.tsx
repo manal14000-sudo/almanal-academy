@@ -124,7 +124,6 @@ export default function ReportsPage() {
           approved: approved.length,
           paid: paid.length,
           revenue: paid.reduce((a, r) => a + (r.amount_due || 0), 0),
-          certs: c.certificate_enabled ? eligible.length : 0,
           rating: ratings.length ? ratings.reduce((a, b) => a + b, 0) / ratings.length : null,
           ratingCount: ratings.length,
         };
@@ -144,7 +143,6 @@ export default function ReportsPage() {
       revenue: inPeriod
         .filter((r) => r.payment_status === "paid")
         .reduce((a, r) => a + (r.amount_due || 0), 0),
-      certs: rows.reduce((a, r) => a + r.certs, 0),
       rating: (() => {
         const v = evs.map((e) => e.rating_overall);
         return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
@@ -155,14 +153,13 @@ export default function ReportsPage() {
   function exportExcel() {
     const blob = buildXlsx(
       "تقرير الدورات",
-      ["الدورة", "التسجيلات", "المعتمدة", "المسددة", "الإيرادات (ر.س)", "الشهادات المستحقة", "متوسط التقييم", "عدد التقييمات"],
+      ["الدورة", "التسجيلات", "المعتمدة", "المسددة", "الإيرادات (ر.س)", "متوسط التقييم", "عدد التقييمات"],
       rows.map((r) => [
         r.title,
         String(r.regs),
         String(r.approved),
         String(r.paid),
         String(r.revenue),
-        String(r.certs),
         r.rating === null ? "" : r.rating.toFixed(1),
         String(r.ratingCount),
       ]),
@@ -182,7 +179,6 @@ export default function ReportsPage() {
     { t: "التسجيلات", v: String(totals.regs), i: <UserRound size={22} /> },
     { t: "المعتمدة", v: String(totals.approved), i: <CheckCircle2 size={22} /> },
     { t: "الإيرادات", v: money(totals.revenue), i: <WalletCards size={22} /> },
-    { t: "الشهادات المستحقة", v: String(totals.certs), i: <Award size={22} /> },
     {
       t: "متوسط التقييم",
       v: totals.rating === null ? "—" : `${totals.rating.toFixed(1)} / 5`,
@@ -284,7 +280,6 @@ export default function ReportsPage() {
                         <th className="p-3">المعتمدة</th>
                         <th className="p-3">المسددة</th>
                         <th className="p-3">الإيرادات</th>
-                        <th className="p-3">الشهادات</th>
                         <th className="p-3">التقييم</th>
                       </tr>
                     </thead>
@@ -303,7 +298,6 @@ export default function ReportsPage() {
                           <td className="p-3 font-bold">
                             {r.revenue === 0 ? "—" : money(r.revenue)}
                           </td>
-                          <td className="p-3">{r.certs}</td>
                           <td className="p-3">
                             {r.rating === null
                               ? "—"
@@ -318,7 +312,7 @@ export default function ReportsPage() {
             </section>
 
             <p className="mt-4 text-xs leading-6 text-[#8a96a5]">
-              ملاحظة: الشهادات المستحقة = تسجيلات معتمدة ومسددة في دورات الشهادة فيها مفعّلة.
+              ملاحظة:
               نسب الحضور غير معروضة لأن الحضور لم يُربط بقاعدة البيانات بعد.
             </p>
           </>
