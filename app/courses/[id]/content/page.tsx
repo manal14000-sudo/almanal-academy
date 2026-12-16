@@ -858,11 +858,16 @@ export default function StudentCourseContentPage() {
       ] =
         await Promise.all([
           fetch(
-            `${supabaseUrl}/rest/v1/course_sessions?course_id=eq.${encodeURIComponent(
-              courseId
-            )}&select=id,course_id,title,description,session_number,sort_order,starts_at,ends_at,meeting_url,meeting_password,join_button_text,status,recording_url,recording_source,recording_available&order=sort_order.asc`,
+            `${supabaseUrl}/rest/v1/rpc/get_trainee_sessions`,
             {
-              headers,
+              method: "POST",
+              headers: {
+                ...headers,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                p_course_id: courseId,
+              }),
               cache:
                 "no-store",
             }
