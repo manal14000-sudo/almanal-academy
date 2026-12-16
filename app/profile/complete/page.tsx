@@ -805,7 +805,7 @@ export default function CompleteProfilePage() {
         );
       }
 
-      /* حفظ أجزاء الاسم منفصلة (للملف المرفوع على منار) */
+      /* حفظ أجزاء الاسم منفصلة */
       await fetch(
         `${supabaseUrl}/rest/v1/rpc/set_my_name_parts`,
         {
@@ -824,7 +824,7 @@ export default function CompleteProfilePage() {
         }
       ).catch(() => null);
 
-      /* حفظ الجنسية (مطلوبة في ملف المعهد) */
+      /* حفظ الجنسية */
       await fetch(
         `${supabaseUrl}/rest/v1/rpc/set_my_nationality`,
         {
