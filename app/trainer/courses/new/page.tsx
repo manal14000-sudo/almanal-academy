@@ -793,17 +793,6 @@ export default function NewCoursePage() {
       return;
     }
 
-    if (
-      certificateEnabled &&
-      !certificateIssuer.trim()
-    ) {
-      setError(
-        "يرجى كتابة جهة إصدار الشهادة أو إلغاء خيار الشهادة."
-      );
-
-      return;
-    }
-
     const supabaseUrl =
       process.env
         .NEXT_PUBLIC_SUPABASE_URL;
@@ -1370,17 +1359,6 @@ export default function NewCoursePage() {
                   }
                   onChange={
                     setIsVisible
-                  }
-                />
-
-                <CheckboxRow
-                  title="تشمل شهادة"
-                  description="هذه الدورة مؤهلة لشهادة"
-                  checked={
-                    certificateEnabled
-                  }
-                  onChange={
-                    setCertificateEnabled
                   }
                 />
 
@@ -2003,66 +1981,6 @@ export default function NewCoursePage() {
                   />
                 </div>
               </FieldGroup>
-            </CourseSection>
-
-            <CourseSection
-              icon={
-                <GraduationCap
-                  size={21}
-                />
-              }
-              title="بيانات الشهادة"
-              description="الشهادة تصدر من الجهة التدريبية المرتبطة بالدورة"
-            >
-              {!certificateEnabled ? (
-                <div className="rounded-2xl bg-[#faf8f4] p-5 text-sm leading-7 text-[#6f7e8f]">
-                  خيار الشهادة غير مفعل حاليًا. يمكنك تفعيله من بطاقة «حالة الدورة».
-                </div>
-              ) : (
-                <>
-                  <FieldGroup
-                    label="جهة إصدار الشهادة"
-                    required
-                  >
-                    <input
-                      value={
-                        certificateIssuer
-                      }
-                      onChange={(
-                        event
-                      ) =>
-                        setCertificateIssuer(
-                          event.target
-                            .value
-                        )
-                      }
-                      className="input-style"
-                      placeholder="مثال: معهد ..."
-                    />
-                  </FieldGroup>
-
-                  <div className="mt-5">
-                    <FieldGroup label="ملاحظات الشهادة">
-                      <textarea
-                        value={
-                          certificateNotes
-                        }
-                        onChange={(
-                          event
-                        ) =>
-                          setCertificateNotes(
-                            event.target
-                              .value
-                          )
-                        }
-                        rows={4}
-                        className="input-style resize-none"
-                        placeholder="مثال: تصدر الشهادة بعد استيفاء الحضور..."
-                      />
-                    </FieldGroup>
-                  </div>
-                </>
-              )}
             </CourseSection>
 
             <CourseSection
