@@ -636,11 +636,7 @@ export default function CourseDetailsPage() {
                   )}
                 </span>
 
-                {course.certificate_enabled && (
-                  <span className="rounded-full border border-green-300/20 bg-green-400/10 px-3 py-1.5 text-xs font-bold text-green-100">
-                    شهادة متاحة
-                  </span>
-                )}
+
               </div>
 
               <h1 className="mt-5 text-3xl font-bold leading-[1.45] sm:text-4xl lg:text-5xl">
@@ -864,50 +860,7 @@ export default function CourseDetailsPage() {
               </ContentSection>
             )}
 
-            {course.certificate_enabled && (
-              <ContentSection
-                icon={
-                  <Award
-                    size={22}
-                  />
-                }
-                title="الشهادة"
-              >
-                <div className="rounded-2xl border border-green-100 bg-green-50 p-5">
-                  <div className="flex items-start gap-3">
-                    <CheckCircle2
-                      size={21}
-                      className="mt-1 shrink-0 text-green-700"
-                    />
 
-                    <div>
-                      <p className="font-bold text-green-800">
-                        البرنامج يشمل شهادة
-                      </p>
-
-                      {course.certificate_issuer && (
-                        <p className="mt-2 text-sm leading-7 text-green-800/80">
-                          جهة إصدار الشهادة:{" "}
-                          <strong>
-                            {
-                              course.certificate_issuer
-                            }
-                          </strong>
-                        </p>
-                      )}
-
-                      {course.certificate_notes && (
-                        <p className="mt-2 whitespace-pre-line text-sm leading-7 text-green-800/80">
-                          {
-                            course.certificate_notes
-                          }
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </ContentSection>
-            )}
 
             {(course.allow_materials ||
               course.allow_recordings) && (
