@@ -1258,12 +1258,6 @@ export default function RegistrationDetailsPage() {
 
               {coursePackage && (
                 <div className="mt-5 grid gap-3 sm:grid-cols-3">
-                  <PackageFeature
-                    label="الشهادة"
-                    active={
-                      coursePackage.includes_certificate
-                    }
-                  />
 
                   <PackageFeature
                     label="الحقيبة"
