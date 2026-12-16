@@ -15,9 +15,21 @@ import {
   Phone,
 } from "lucide-react";
 
-import {
-  submitMembershipRequest,
-} from "@/lib/supabase";
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+function signupErrorMessage(code: string, msg: string) {
+  const m = `${code} ${msg}`.toLowerCase();
+  if (m.includes("rate_limit") || m.includes("rate limit") || m.includes("security purposes"))
+    return "المحاولات كثيرة الآن، انتظري دقيقة ثم أعيدي المحاولة.";
+  if (m.includes("weak_password") || m.includes("password"))
+    return "كلمة المرور ضعيفة. استخدمي 8 خانات على الأقل مع حروف وأرقام.";
+  if (m.includes("already") || m.includes("registered"))
+    return "هذا البريد مسجّل مسبقًا. سجّلي الدخول أو استخدمي «نسيت كلمة المرور».";
+  if (m.includes("email") && m.includes("invalid"))
+    return "البريد الإلكتروني غير صحيح.";
+  return "تعذّر إنشاء الحساب. تأكدي من البيانات وأعيدي المحاولة.";
+}
 
 function getSafeNextPath() {
   if (
@@ -74,6 +86,10 @@ export default function RegisterPage() {
     setPhone,
   ] = useState("");
 
+  const [password, setPassword] = useState("");
+  const [password2, setPassword2] = useState("");
+  const [needsConfirm, setNeedsConfirm] = useState(true);
+
   const [
     submitted,
     setSubmitted,
@@ -129,17 +145,57 @@ export default function RegisterPage() {
     setLoading(true);
 
     try {
-      await submitMembershipRequest({
-        full_name: fullName,
+      if (!supabaseUrl || !supabaseKey) {
+        throw new Error("إعدادات الموقع غير مكتملة.");
+      }
 
-        email:
-          email
-            .trim()
-            .toLowerCase(),
+      if (password.length < 8) {
+        throw new Error("كلمة المرور يجب أن تكون 8 خانات على الأقل.");
+      }
 
-        phone:
-          phone.trim(),
+      if (password !== password2) {
+        throw new Error("كلمتا المرور غير متطابقتين.");
+      }
+
+      const response = await fetch(`${supabaseUrl}/auth/v1/signup`, {
+        method: "POST",
+        headers: {
+          apikey: supabaseKey,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: email.trim().toLowerCase(),
+          password,
+          data: {
+            full_name: fullName,
+            phone: phone.trim(),
+          },
+        }),
       });
+
+      const result = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(
+          signupErrorMessage(
+            String(result?.error_code || result?.code || ""),
+            String(result?.msg || result?.message || "")
+          )
+        );
+      }
+
+      /* بريد مسجّل مسبقًا: Supabase يرجع مستخدمًا بلا هويات */
+      if (
+        result?.user &&
+        Array.isArray(result.user.identities) &&
+        result.user.identities.length === 0
+      ) {
+        throw new Error(
+          "هذا البريد مسجّل مسبقًا. سجّلي الدخول أو استخدمي «نسيت كلمة المرور»."
+        );
+      }
+
+      setNeedsConfirm(!result?.access_token);
 
       /*
         نؤكد حفظ البرنامج مرة أخرى
@@ -181,6 +237,8 @@ export default function RegisterPage() {
     setEmail("");
 
     setPhone("");
+    setPassword("");
+    setPassword2("");
 
     setError("");
   }
@@ -203,11 +261,14 @@ export default function RegisterPage() {
           </h1>
 
           <p className="mt-3 leading-8 text-[#758397]">
-            شكرًا لك. تم استلام طلب
-            العضوية وسيكون بانتظار مراجعة
-            الإدارة. بعد الموافقة يمكنك
-            الدخول واستكمال بياناتك
-            الشخصية.
+            شكرًا لك. تم إنشاء حسابك.
+            {needsConfirm &&
+              " أرسلنا لك رسالة على بريدك الإلكتروني، افتحيها واضغطي رابط التأكيد أولًا (وراجعي البريد غير الهام)."}
+            {" "}
+            إذا كانت عضويتك بانتظار موافقة
+            الإدارة فسيظهر لك ذلك عند تسجيل
+            الدخول، وبعد الموافقة تدخلين
+            وتستكملين بياناتك الشخصية.
           </p>
 
           {nextPath && (
@@ -474,13 +535,40 @@ export default function RegisterPage() {
                 </div>
               </Field>
 
-              <div className="rounded-2xl bg-[#fff8ed] p-4 text-sm leading-7 text-[#8a682f]">
-                بعد إرسال الطلب ستكون حالة
-                العضوية:
+              <Field label="كلمة المرور" required>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="8 خانات على الأقل"
+                  className="input-style"
+                  required
+                  minLength={8}
+                  autoComplete="new-password"
+                  disabled={loading}
+                  dir="ltr"
+                />
+              </Field>
 
-                <span className="mr-1 font-bold">
-                  بانتظار موافقة الإدارة
-                </span>
+              <Field label="تأكيد كلمة المرور" required>
+                <input
+                  type="password"
+                  value={password2}
+                  onChange={(e) => setPassword2(e.target.value)}
+                  placeholder="أعيدي كتابة كلمة المرور"
+                  className="input-style"
+                  required
+                  minLength={8}
+                  autoComplete="new-password"
+                  disabled={loading}
+                  dir="ltr"
+                />
+              </Field>
+
+              <div className="rounded-2xl bg-[#fff8ed] p-4 text-sm leading-7 text-[#8a682f]">
+                بعد إنشاء الحساب تُراجع
+                الإدارة عضويتك، وقد تُفعَّل
+                مباشرة.
               </div>
 
               <button
@@ -491,8 +579,8 @@ export default function RegisterPage() {
                 className="w-full rounded-xl bg-[#102f4c] px-5 py-3.5 font-bold text-white transition hover:bg-[#173e61] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading
-                  ? "جاري إرسال الطلب..."
-                  : "إرسال طلب العضوية"}
+                  ? "جاري إنشاء الحساب..."
+                  : "إنشاء الحساب"}
               </button>
 
               <p className="text-center text-sm text-[#758397]">
