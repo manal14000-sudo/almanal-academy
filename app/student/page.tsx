@@ -1008,14 +1008,6 @@ export default function StudentDashboardPage() {
               <UserRound size={17} />
               بياناتي
             </Link>
-
-            <Link
-              href="/student#certificates"
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-[#53677b] transition hover:bg-[#faf6ef] hover:text-[#a8752e]"
-            >
-              <Award size={17} />
-              الشهادات
-            </Link>
           </div>
         </div>
       </nav>
@@ -1123,10 +1115,10 @@ export default function StudentDashboardPage() {
           />
         </section>
 
-        {/* السجل والشهادات والنقاط */}
+        {/* السجل والنقاط */}
         <section
           id="training-record"
-          className="mt-6 grid scroll-mt-28 gap-4 lg:grid-cols-3"
+          className="mt-6 grid scroll-mt-28 gap-4 lg:grid-cols-2"
         >
           <div className="rounded-3xl border border-[#eee3d3] bg-white p-6 shadow-sm">
             <div className="flex items-start gap-4">
@@ -1153,32 +1145,7 @@ export default function StudentDashboardPage() {
             </div>
           </div>
 
-          <div
-            id="certificates"
-            className="scroll-mt-28 rounded-3xl border border-[#eee3d3] bg-white p-6 shadow-sm"
-          >
-            <div className="flex items-start gap-4">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#f7eddf] text-[#b88739]">
-                <Award
-                  size={24}
-                />
-              </span>
-
-              <div className="min-w-0 flex-1">
-                <p className="text-sm text-[#758397]">
-                  الشهادات
-                </p>
-
-                <h2 className="mt-1 text-xl font-bold">
-                  شهاداتك التدريبية
-                </h2>
-
-                <p className="mt-2 text-sm leading-7 text-[#758397]">
-                  ستظهر هنا الشهادات المستحقة للدورات بعد استكمال متطلبات الإصدار والاعتماد.
-                </p>
-              </div>
-            </div>
-          </div>
+          
 
           <div className="rounded-3xl border border-[#eee3d3] bg-white p-6 shadow-sm">
             <div className="flex items-start gap-4">
@@ -1633,16 +1600,7 @@ function StudentCourseCard({
           </Link>
         </div>
 
-        {course.certificate_enabled &&
-          progress >= 100 && (
-            <div className="mt-4 flex items-center gap-2 rounded-xl bg-[#eaf6ef] px-4 py-3 text-sm font-bold text-[#34825d]">
-              <CheckCircle2
-                size={17}
-              />
-
-              مكتملة — مؤهلة لمراجعة الشهادة
-            </div>
-          )}
+        
 
         <input
           type="hidden"
