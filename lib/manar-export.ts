@@ -1,6 +1,6 @@
 import { buildXlsx } from "./xlsx-lite";
 
-/** رؤوس الأعمدة كما في ملف المعهد (منصة منار) بنفس الترتيب */
+/** رؤوس الأعمدة كما في ملف الأعمدة بنفس الترتيب */
 export const MANAR_HEADERS = [
   "رقم الهوية",
   "الاسم الاول",
@@ -30,7 +30,7 @@ export type ManarProfile = {
   phone: string | null;
 };
 
-/** مؤهلات الموقع ← خيارات ملف المعهد الأربعة */
+/** مؤهلات الموقع ← خيارات الأربعة */
 const QUALIFICATION_MAP: Record<string, string> = {
   phd: "بكالوريوس",
   master: "بكالوريوس",
@@ -91,7 +91,7 @@ export function toManarRow(p: ManarProfile) {
   ];
 }
 
-/** حقول ناقصة في الصف (للتنبيه قبل الرفع على منار) */
+/** حقول ناقصة في الصف */
 export function missingFields(row: string[]) {
   const missing: string[] = [];
 
