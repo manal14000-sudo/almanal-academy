@@ -1499,7 +1499,7 @@ export default function RewardDrawsPage() {
                       })
                     )
                   }
-                  placeholder="مثال: شهادة مجانية"
+                  placeholder="مثال: برنامج تدريبي مجاني"
                   className="input-style"
                 />
               </Field>
@@ -1618,7 +1618,7 @@ export default function RewardDrawsPage() {
                       })
                     )
                   }
-                  placeholder="مثال: شهادة مجانية تصدر عن طريق مركز التدريب"
+                  placeholder="مثال: برنامج تدريبي مجاني"
                   className="input-style resize-none"
                 />
               </Field>
