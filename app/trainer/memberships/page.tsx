@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AutoApproveCard } from "@/components/AutoApproveCard";
 import {
   useCallback,
   useEffect,
@@ -337,6 +338,8 @@ export default function MembershipsPage() {
             تحديث البيانات
           </button>
         </div>
+
+        <AutoApproveCard onChanged={loadRequests} />
 
         {/* الخطأ */}
         {error && (
