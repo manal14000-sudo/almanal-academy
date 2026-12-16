@@ -65,7 +65,7 @@ const emptyForm: PackageForm = {
   name: "",
   description: "",
   price: "",
-  includes_certificate: true,
+  includes_certificate: false,
   includes_materials: false,
   includes_recordings: false,
   recordings_access_days: "",
@@ -903,7 +903,7 @@ export default function CoursePackagesPage() {
                         .value
                     )
                   }
-                  placeholder="مثال: الحضور + الشهادة"
+                  placeholder="مثال: الحضور + الحقيبة"
                   className="input-style"
                 />
               </Field>
@@ -979,27 +979,6 @@ export default function CoursePackagesPage() {
               </div>
 
               <div className="space-y-3">
-                <ToggleRow
-                  icon={
-                    <Award
-                      size={18}
-                    />
-                  }
-                  title="تشمل الشهادة"
-                  description="يحصل المتدرب على الشهادة ضمن هذه الباقة."
-                  checked={
-                    form.includes_certificate
-                  }
-                  onChange={(
-                    value
-                  ) =>
-                    updateField(
-                      "includes_certificate",
-                      value
-                    )
-                  }
-                />
-
                 <ToggleRow
                   icon={
                     <BookOpen
@@ -1232,12 +1211,6 @@ export default function CoursePackagesPage() {
                       </div>
 
                       <div className="mt-5 space-y-2">
-                        <Feature
-                          label="الشهادة"
-                          enabled={
-                            item.includes_certificate
-                          }
-                        />
 
                         <Feature
                           label="الحقيبة التدريبية"
