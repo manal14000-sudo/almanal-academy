@@ -213,7 +213,7 @@ export default function AccountPage() {
                   />
                 </div>
                 <p className="text-xs leading-6 text-[#8a96a5] sm:col-span-2">
-                  الاسم ورقم الهوية يُستخدمان في الشهادات وسجل المعهد، فلا يتغيران من هنا. للتصحيح
+                  الاسم ورقم الهوية لا يتغيران من هنا. للتصحيح
                   تواصلي مع المدربة.
                 </p>
               </div>
