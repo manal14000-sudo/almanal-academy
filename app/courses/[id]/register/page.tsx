@@ -1541,9 +1541,7 @@ export default function CourseRegistrationPage() {
                           </div>
 
                           <div className="mt-4 space-y-2 text-sm text-[#657487]">
-                            {item.includes_certificate && (
-                              <Benefit text="تشمل الشهادة" />
-                            )}
+
 
                             {item.includes_materials && (
                               <Benefit text="تشمل الحقيبة التدريبية" />
@@ -2013,15 +2011,6 @@ export default function CourseRegistrationPage() {
                     label="التسجيلات"
                     value={
                       selectedPackage.includes_recordings
-                        ? "مشمولة"
-                        : "غير مشمولة"
-                    }
-                  />
-
-                  <SummaryRow
-                    label="الشهادة"
-                    value={
-                      selectedPackage.includes_certificate
                         ? "مشمولة"
                         : "غير مشمولة"
                     }
