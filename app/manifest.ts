@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: "أعماق للتدريب والتطوير",
     short_name: "أعماق",
-    description: "برامج تدريبية ولقاءات مباشرة وشهادات.",
+    description: "برامج تدريبية ولقاءات مباشرة.",
     start_url: "/login",
     scope: "/",
     display: "standalone",

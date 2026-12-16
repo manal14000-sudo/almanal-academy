@@ -986,11 +986,7 @@ function CourseCard({
               )}
             </span>
 
-            {course.certificate_enabled && (
-              <span className="rounded-full bg-green-50 px-3 py-1 text-xs font-bold text-green-700">
-                شهادة
-              </span>
-            )}
+
           </div>
 
           <h3 className="text-xl font-bold leading-8 sm:text-2xl">
