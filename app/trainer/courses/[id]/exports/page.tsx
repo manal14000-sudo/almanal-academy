@@ -746,9 +746,6 @@ export default function CourseExportsPage() {
                   <td>${escapeHtml(
                     packageItem.price
                   )}</td>
-                  <td>${packageItem.includes_certificate
-                    ? "نعم"
-                    : "لا"}</td>
                   <td>${packageItem.includes_materials
                     ? "نعم"
                     : "لا"}</td>
@@ -893,7 +890,6 @@ export default function CourseExportsPage() {
                 <th>المجموعة</th>
                 <th>الباقة</th>
                 <th>السعر</th>
-                <th>تشمل شهادة</th>
                 <th>تشمل حقيبة</th>
                 <th>تشمل تسجيلات</th>
                 <th>تاريخ التسجيل</th>
@@ -1282,12 +1278,6 @@ export default function CourseExportsPage() {
                       </div>
 
                       <div className="mt-4 space-y-2 text-sm">
-                        <FeatureRow
-                          label="الشهادة"
-                          enabled={
-                            packageItem.includes_certificate
-                          }
-                        />
 
                         <FeatureRow
                           label="الحقيبة"
@@ -1354,7 +1344,7 @@ export default function CourseExportsPage() {
               </p>
 
               <p className="mt-2 text-sm leading-7 text-[#758397]">
-                يحتوي الملف على الاسم، رقم الهوية، الجوال، البريد الإلكتروني، تاريخ الميلاد، النوع، المؤهل، جهة العمل، رقم السجل التدريبي، اسم البرنامج، نوع التدريب، المجموعة، الباقة، السعر، وما إذا كانت الباقة تشمل الشهادة والحقيبة والتسجيلات، بالإضافة إلى تاريخ التسجيل.
+                يحتوي الملف على الاسم، رقم الهوية، الجوال، البريد الإلكتروني، تاريخ الميلاد، النوع، المؤهل، جهة العمل، رقم السجل التدريبي، اسم البرنامج، نوع التدريب، المجموعة، الباقة، السعر، وما إذا كانت الباقة تشمل الحقيبة والتسجيلات، بالإضافة إلى تاريخ التسجيل.
               </p>
             </div>
           </div>
