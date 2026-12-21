@@ -11,7 +11,7 @@
 <g stroke="#e3c27e" stroke-width="7" stroke-linecap="round"><path d="M400 50 v-0"/><path d="M400 45 v25"/><path d="M310 85 l18 18"/><path d="M490 85 l-18 18"/><path d="M280 175 h25"/><path d="M520 175 h-25"/></g>
 <circle cx="400" cy="170" r="72" fill="#ffd977"/><circle cx="380" cy="150" r="22" fill="#fff6cf" opacity=".8"/>
 <path d="M375 238 h50 v30 a10 10 0 0 1 -10 10 h-30 a10 10 0 0 1 -10 -10 z" fill="#cfe0dc"/><rect x="372" y="248" width="56" height="7" fill="#9fb9b5"/><rect x="372" y="262" width="56" height="7" fill="#9fb9b5"/>
-<path d="M382 205 q18 -40 36 0" stroke="#c0533d" stroke-width="5" fill="none"/>
+<path d="M380 215 l10 -20 l10 20 l10 -20 l10 20" stroke="#c0533d" stroke-width="5" fill="none" stroke-linejoin="round"/>
 <rect x="540" y="140" width="8" height="150" fill="#cfe0dc"/><path d="M548 145 h70 l-18 24 l18 24 h-70 z" fill="#c0533d"/>
 <path d="M230 300 l25 -60 l25 60 z" fill="#7fd1c7"/><path d="M250 300 l35 -90 l35 90 z" fill="#2f8f9a"/></g>
 <rect x="345" y="338" width="110" height="34" rx="17" fill="#e3c27e"/>
