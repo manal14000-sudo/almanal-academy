@@ -469,7 +469,7 @@ export default function TrainerPage() {
         <aside className="hidden w-72 shrink-0 border-l border-[#cfe0dc] bg-white lg:block">
           <div className="flex min-h-screen flex-col">
             {/* شعار الأكاديمية */}
-            <div className="border-b border-[#eee5d7] px-7 py-7">
+            <div className="flex h-28 items-center border-b border-[#cfe0dc] px-7">
               <div className="flex items-center gap-3">
                 <BrandMark size={48} />
 
@@ -564,7 +564,7 @@ export default function TrainerPage() {
         {/* محتوى الصفحة */}
         <section className="min-w-0 flex-1">
           {/* الشريط العلوي */}
-          <header className="flex min-h-24 items-center justify-between border-b border-[#cfe0dc] bg-white px-6 py-3 lg:px-10">
+          <header className="flex min-h-28 items-center justify-between border-b border-[#cfe0dc] bg-white px-6 py-3 lg:h-28 lg:py-0 lg:px-10">
             <div>
               <p className="mb-1 text-sm text-[#718096]">
                 لوحة المدرب
