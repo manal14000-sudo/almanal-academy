@@ -648,6 +648,16 @@ export default function TrainerPage() {
                     مدربة
                   </div>
                 </div>
+
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  aria-label="تسجيل الخروج"
+                  title="تسجيل الخروج"
+                  className="keep-colors flex h-10 w-10 items-center justify-center rounded-full bg-[#e3c27e] text-[#1d3540] shadow-[0_6px_16px_-8px_rgba(227,194,126,0.9)] transition hover:scale-105 hover:bg-[#d6b06a]"
+                >
+                  <LogOut size={18} strokeWidth={2} />
+                </button>
               </div>
             </div>
           </header>

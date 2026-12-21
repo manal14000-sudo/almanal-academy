@@ -924,7 +924,9 @@ export default function StudentDashboardPage() {
               onClick={
                 handleLogout
               }
-              className="flex h-11 items-center gap-2 rounded-xl border border-[#e7ddd0] px-3 text-sm font-bold text-[#4a6470]"
+              aria-label="تسجيل الخروج"
+              title="تسجيل الخروج"
+              className="keep-colors flex h-11 items-center gap-2 rounded-xl bg-[#e3c27e] px-3 text-sm font-bold text-[#1d3540] shadow-[0_6px_16px_-8px_rgba(227,194,126,0.9)] transition hover:bg-[#d6b06a]"
             >
               <LogOut
                 size={17}
