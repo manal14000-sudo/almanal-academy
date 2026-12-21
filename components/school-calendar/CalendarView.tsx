@@ -60,7 +60,7 @@ export default function CalendarView() {
       <section className="bg-[var(--s3)] text-[var(--s3-ink)]">
         <div className="mx-auto grid max-w-[1240px] items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1.2fr_1fr] lg:px-10">
           <div>
-            <span className="dive-depth text-[var(--s3-mut)]">جدول العام</span>
+            <span className="text-sm font-bold text-[var(--s3-mut)]">جدول العام</span>
             <h1 className="dive-title mt-2 text-4xl leading-[1.3] sm:text-5xl">التقويم الدراسي {SCHOOL_YEAR_LABEL}</h1>
             <p className="mt-4 max-w-[56ch] text-[var(--s3-mut)]">
               الأيام الدراسية والإجازات والاختبارات بالتاريخين الهجري والميلادي، حسب تقويم إدارات التعليم في مكة المكرمة والمدينة المنورة وجدة والطائف.
