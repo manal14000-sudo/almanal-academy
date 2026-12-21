@@ -399,7 +399,7 @@ export default function TrainerCourseDashboardPage() {
                 )}
               </div>
 
-              <h1 className="mt-4 text-2xl font-bold sm:text-3xl lg:text-4xl">
+              <h1 className="keep-colors mt-4 inline-block rounded-full bg-[#e3c27e] px-7 py-2.5 text-2xl font-bold text-[#1d3540] shadow-[0_10px_24px_-10px_rgba(227,194,126,0.9)] sm:text-3xl lg:text-4xl">
                 {course.title}
               </h1>
 

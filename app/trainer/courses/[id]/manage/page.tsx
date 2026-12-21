@@ -599,7 +599,7 @@ export default function CourseManagementHubPage() {
               إدارة البرنامج
             </p>
 
-            <h1 className="mt-2 text-3xl font-bold sm:text-4xl">
+            <h1 className="keep-colors mt-3 inline-block rounded-full bg-[#e3c27e] px-7 py-2.5 text-3xl font-bold text-[#1d3540] shadow-[0_10px_24px_-10px_rgba(227,194,126,0.9)] sm:text-4xl">
               {course.title}
             </h1>
 
