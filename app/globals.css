@@ -324,3 +324,28 @@ html.dark:has(.aamaq-home) .theme-toggle { background: #213742; color: #e2ebe8; 
 .aamaq-home .input-style:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(42, 102, 112, 0.15); }
 html.dark .aamaq-home [class*="bg-[#fff1f1]"] { background: #3a2226; border-color: #6b3a40; }
 html.dark .aamaq-home [class*="text-[#b94a4a]"] { color: #ffb4b4; }
+
+/* =====================================================================
+   حيوية الصفحات الداخلية: كل أيقونة في الشبكة بلون خاص (مثل سند)
+   ===================================================================== */
+:root {
+  --tile-1: #0f8a6d; --tile-2: #2f6fb0; --tile-3: #b9861f;
+  --tile-4: #c0533d; --tile-5: #6b4fa0; --tile-6: #127f88;
+}
+.grid > * [class*="bg-[#e3efec]"][class*="justify-center"][class*="text-[#2a6670]"],
+.grid > [class*="bg-[#e3efec]"][class*="justify-center"][class*="text-[#2a6670]"] {
+  color: #fff !important;
+  background: var(--tile-c, var(--tile-1)) !important;
+  box-shadow: 0 8px 18px -8px var(--tile-c, var(--tile-1));
+}
+.grid > :nth-child(6n+1) { --tile-c: var(--tile-1); }
+.grid > :nth-child(6n+2) { --tile-c: var(--tile-2); }
+.grid > :nth-child(6n+3) { --tile-c: var(--tile-3); }
+.grid > :nth-child(6n+4) { --tile-c: var(--tile-4); }
+.grid > :nth-child(6n+5) { --tile-c: var(--tile-5); }
+.grid > :nth-child(6n+6) { --tile-c: var(--tile-6); }
+/* البطاقات داخل الشبكات: خط لوني علوي خفيف بنفس لون أيقونتها */
+.grid > [class*="rounded-3xl"][class*="bg-white"],
+.grid > [class*="rounded-2xl"][class*="bg-white"][class*="border"] {
+  border-top: 4px solid var(--tile-c, var(--tile-1)) !important;
+}
