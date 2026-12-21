@@ -10,7 +10,7 @@
 <rect x="320" y="92" width="160" height="44" rx="22" fill="#e3c27e"/>
 <text x="400" y="122" text-anchor="middle" direction="rtl" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" font-size="22" font-weight="700" fill="#1d3540">خدماتنا</text>
 <rect x="370" y="172" width="60" height="6" rx="3" fill="#b9861f"/>
-<text x="400" y="270" text-anchor="middle" direction="rtl" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" font-size="50" font-weight="700" fill="#ffffff">المسابقات والألعاب</text>
+<text x="400" y="270" text-anchor="middle" direction="rtl" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" font-size="58" font-weight="700" fill="#ffffff">المسابقات التفاعلية</text>
 <text x="400" y="330" text-anchor="middle" direction="rtl" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" font-size="26" fill="#d6ebe8">مسابقات وأنشطة ممتعة للفصول والفعاليات</text>
 <g fill="none" stroke-width="7" stroke-linecap="round">
 <path d="M-20 470 q50 -36 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#bfeee6" opacity=".55"/>
