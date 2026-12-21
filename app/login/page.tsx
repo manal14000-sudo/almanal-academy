@@ -661,6 +661,7 @@ export default function LoginPage() {
               onSubmit={
                 handleSubmit
               }
+              method="post"
               className="space-y-5"
             >
               {/* البريد */}
@@ -697,6 +698,10 @@ export default function LoginPage() {
                     }
                     required
                     dir="ltr"
+                    id="login-email"
+                    name="email"
+                    autoComplete="username"
+                    inputMode="email"
                   />
                 </div>
               </div>
@@ -740,6 +745,9 @@ export default function LoginPage() {
                       loading
                     }
                     required
+                    id="login-password"
+                    name="password"
+                    autoComplete="current-password"
                   />
 
                   <button

@@ -417,6 +417,7 @@ export default function RegisterPage() {
               onSubmit={
                 handleSubmit
               }
+              method="post"
               className="space-y-5"
             >
               <div className="grid gap-4 sm:grid-cols-2">
@@ -426,6 +427,8 @@ export default function RegisterPage() {
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
                     placeholder="مثال: منال"
+                    name="first_name"
+                    autoComplete="given-name"
                     className="input-style"
                     required
                     disabled={loading}
@@ -438,6 +441,8 @@ export default function RegisterPage() {
                     value={secondName}
                     onChange={(e) => setSecondName(e.target.value)}
                     placeholder="اسم الأب"
+                    name="second_name"
+                    autoComplete="additional-name"
                     className="input-style"
                     required
                     disabled={loading}
@@ -450,6 +455,8 @@ export default function RegisterPage() {
                     value={thirdName}
                     onChange={(e) => setThirdName(e.target.value)}
                     placeholder="اسم الجد"
+                    name="third_name"
+                    autoComplete="off"
                     className="input-style"
                     required
                     disabled={loading}
@@ -462,6 +469,8 @@ export default function RegisterPage() {
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
                     placeholder="اللقب / اسم العائلة"
+                    name="last_name"
+                    autoComplete="family-name"
                     className="input-style"
                     required
                     disabled={loading}
@@ -498,6 +507,10 @@ export default function RegisterPage() {
                       loading
                     }
                     dir="ltr"
+                    id="register-email"
+                    name="email"
+                    autoComplete="username"
+                    inputMode="email"
                   />
                 </div>
               </Field>
@@ -531,6 +544,9 @@ export default function RegisterPage() {
                       loading
                     }
                     dir="ltr"
+                    name="phone"
+                    autoComplete="tel"
+                    inputMode="tel"
                   />
                 </div>
               </Field>
@@ -541,6 +557,8 @@ export default function RegisterPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="8 خانات على الأقل"
+                  id="register-password"
+                  name="new-password"
                   className="input-style"
                   required
                   minLength={8}
@@ -556,6 +574,8 @@ export default function RegisterPage() {
                   value={password2}
                   onChange={(e) => setPassword2(e.target.value)}
                   placeholder="أعيدي كتابة كلمة المرور"
+                  id="register-password-confirm"
+                  name="confirm-password"
                   className="input-style"
                   required
                   minLength={8}

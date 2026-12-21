@@ -264,6 +264,9 @@ export default function ForgotPasswordPage() {
                     }
                     placeholder="name@example.com"
                     className="input-style pr-12"
+                    name="email"
+                    autoComplete="username"
+                    inputMode="email"
                     disabled={loading}
                     required
                     dir="ltr"

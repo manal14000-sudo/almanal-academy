@@ -286,6 +286,8 @@ export default function ResetPasswordPage() {
                       setPassword(event.target.value)
                     }
                     placeholder="أدخلي كلمة المرور الجديدة"
+                    name="new-password"
+                    autoComplete="new-password"
                     className="input-style px-12"
                     disabled={loading}
                     required
@@ -342,6 +344,8 @@ export default function ResetPasswordPage() {
                       )
                     }
                     placeholder="أعيدي كتابة كلمة المرور"
+                    name="confirm-password"
+                    autoComplete="new-password"
                     className="input-style px-12"
                     disabled={loading}
                     required
