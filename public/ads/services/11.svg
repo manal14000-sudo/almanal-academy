@@ -1,23 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
 <defs>
 <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f4a57"/><stop offset="1" stop-color="#0a2233"/></linearGradient>
-<radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#e3c27e" stop-opacity="0.55"/><stop offset="1" stop-color="#e3c27e" stop-opacity="0"/></radialGradient>
+<radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#e3c27e" stop-opacity="0.75"/><stop offset="1" stop-color="#e3c27e" stop-opacity="0"/></radialGradient>
 <radialGradient id="pearl" cx="0.38" cy="0.35" r="0.7"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#eef6f5"/><stop offset="1" stop-color="#b9d3d0"/></radialGradient>
 </defs>
 <rect width="800" height="600" fill="url(#bg)"/>
-<circle cx="400" cy="250" r="300" fill="url(#glow)"/>
-<circle cx="120" cy="90" r="3" fill="#ffffff" opacity=".6"/><circle cx="680" cy="120" r="2.5" fill="#ffffff" opacity=".5"/><circle cx="700" cy="330" r="2" fill="#ffffff" opacity=".5"/>
-<text x="400" y="150" text-anchor="middle" direction="rtl" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" font-size="30" fill="#d6ebe8">بالتعاون مع</text>
-<rect x="370" y="178" width="60" height="6" rx="3" fill="#e3c27e"/>
-<text x="400" y="270" text-anchor="middle" direction="rtl" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" font-size="66" font-weight="700" fill="#ffffff">تيكنوفا</text>
-<text x="400" y="322" text-anchor="middle" direction="rtl" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" font-size="30" font-weight="700" fill="#e3c27e">للحلول الرقمية</text>
-<rect x="250" y="355" width="300" height="50" rx="25" fill="#e3c27e"/>
-<text x="400" y="388" text-anchor="middle" direction="rtl" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" font-size="22" font-weight="700" fill="#1d3540">اضغط لزيارة الموقع</text>
-<g fill="none" stroke-width="7" stroke-linecap="round">
-<path d="M-20 470 q50 -36 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#bfeee6" opacity=".55"/>
-<path d="M-70 520 q50 -36 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#7fd1c7" opacity=".45"/>
-<path d="M-20 570 q50 -36 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#2f8f9a" opacity=".6"/>
+<circle cx="400" cy="185" r="230" fill="url(#glow)"/>
+<circle cx="90" cy="70" r="3" fill="#fff" opacity=".6"/><circle cx="720" cy="90" r="2.5" fill="#fff" opacity=".5"/><circle cx="120" cy="300" r="2" fill="#fff" opacity=".5"/><circle cx="690" cy="290" r="3" fill="#fff" opacity=".45"/>
+<g>
+<rect x="250" y="90" width="120" height="150" rx="16" fill="#ffffff"/><rect x="430" y="90" width="120" height="150" rx="16" fill="#ffffff"/>
+<path d="M285 165 c25 -45 55 45 80 0" stroke="#6b4fa0" stroke-width="6" fill="none"/><circle cx="285" cy="165" r="7" fill="#e3c27e"/><circle cx="365" cy="165" r="7" fill="#e3c27e"/>
+<text x="490" y="182" text-anchor="middle" font-family="Consolas, monospace" font-size="40" font-weight="700" fill="#127f88">&lt;/&gt;</text>
+<circle cx="400" cy="165" r="36" fill="#e3c27e"/><path d="M382 168 l12 12 l24 -26" stroke="#1d3540" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M235 280 q165 50 330 0" stroke="#7fd1c7" stroke-width="4" fill="none" stroke-dasharray="6 10"/></g>
+<rect x="345" y="338" width="110" height="34" rx="17" fill="#e3c27e"/>
+<text x="400" y="361" text-anchor="middle" direction="rtl" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" fill="#1d3540">بالتعاون مع</text>
+<text x="400" y="425" text-anchor="middle" direction="rtl" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" font-size="48" font-weight="700" fill="#ffffff">تيكنوفا للحلول الرقمية</text>
+<text x="400" y="468" text-anchor="middle" direction="rtl" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" font-size="24" fill="#d6ebe8">لمسات مميزة بأيدي خبراء ومتخصصين في التصميم والبرمجة</text>
+<g fill="none" stroke-width="5" stroke-linecap="round">
+<path d="M-20 530 q50 -26 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#bfeee6" opacity=".45"/>
+<path d="M-70 560 q50 -26 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#7fd1c7" opacity=".35"/>
+<path d="M-20 590 q50 -26 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#2f8f9a" opacity=".5"/>
 </g>
-<circle cx="400" cy="560" r="20" fill="url(#pearl)"/>
-<text x="760" y="60" text-anchor="end" font-family="Tahoma, Arial, sans-serif" font-size="20" font-weight="700" fill="#e3c27e" opacity=".9">أعماق</text>
+<circle cx="400" cy="584" r="13" fill="url(#pearl)"/>
 </svg>

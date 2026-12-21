@@ -1,22 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
 <defs>
 <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f4a57"/><stop offset="1" stop-color="#0a2233"/></linearGradient>
-<radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#c0533d" stop-opacity="0.85"/><stop offset="1" stop-color="#c0533d" stop-opacity="0"/></radialGradient>
+<radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#c0533d" stop-opacity="0.75"/><stop offset="1" stop-color="#c0533d" stop-opacity="0"/></radialGradient>
 <radialGradient id="pearl" cx="0.38" cy="0.35" r="0.7"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#eef6f5"/><stop offset="1" stop-color="#b9d3d0"/></radialGradient>
 </defs>
 <rect width="800" height="600" fill="url(#bg)"/>
-<circle cx="640" cy="130" r="260" fill="url(#glow)"/>
-<circle cx="120" cy="90" r="3" fill="#ffffff" opacity=".6"/><circle cx="210" cy="150" r="2" fill="#ffffff" opacity=".5"/><circle cx="700" cy="330" r="2.5" fill="#ffffff" opacity=".5"/>
-<rect x="320" y="92" width="160" height="44" rx="22" fill="#e3c27e"/>
-<text x="400" y="122" text-anchor="middle" direction="rtl" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" font-size="22" font-weight="700" fill="#1d3540">خدماتنا</text>
-<rect x="370" y="172" width="60" height="6" rx="3" fill="#c0533d"/>
-<text x="400" y="270" text-anchor="middle" direction="rtl" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" font-size="58" font-weight="700" fill="#ffffff">الدروس النموذجية</text>
-<text x="400" y="330" text-anchor="middle" direction="rtl" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" font-size="26" fill="#d6ebe8">دروس نموذجية متكاملة بأدواتها وأنشطتها</text>
-<g fill="none" stroke-width="7" stroke-linecap="round">
-<path d="M-20 470 q50 -36 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#bfeee6" opacity=".55"/>
-<path d="M-70 520 q50 -36 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#7fd1c7" opacity=".45"/>
-<path d="M-20 570 q50 -36 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#2f8f9a" opacity=".6"/>
+<circle cx="400" cy="185" r="230" fill="url(#glow)"/>
+<circle cx="90" cy="70" r="3" fill="#fff" opacity=".6"/><circle cx="720" cy="90" r="2.5" fill="#fff" opacity=".5"/><circle cx="120" cy="300" r="2" fill="#fff" opacity=".5"/><circle cx="690" cy="290" r="3" fill="#fff" opacity=".45"/>
+<g>
+<rect x="200" y="60" width="300" height="160" rx="10" fill="#1f5a4b"/><rect x="200" y="60" width="300" height="160" rx="10" fill="none" stroke="#b9861f" stroke-width="8"/>
+<text x="350" y="125" text-anchor="middle" font-family="Arial" font-size="30" fill="#ffffff" opacity=".9">2 + 3 = 5</text>
+<text x="350" y="175" text-anchor="middle" direction="rtl" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" font-size="26" fill="#ffd977">درس اليوم</text>
+<rect x="532.4" y="170.7" width="55.199999999999996" height="50.599999999999994" rx="23.0" fill="#c0533d"/><path d="M538.15 154.6 a21.849999999999998 24.15 0 1 1 43.699999999999996 0 v13.799999999999999 h-43.699999999999996 z" fill="#1d3540"/><circle cx="560" cy="152.3" r="13.799999999999999" fill="#f3d2b3"/>
+<path d="M520 175 l-40 -30" stroke="#f3d2b3" stroke-width="8" stroke-linecap="round"/>
+<rect x="230.8" y="276.4" width="38.400000000000006" height="35.2" rx="16.0" fill="#7fd1c7"/><path d="M234.8 265.2 a15.200000000000001 16.8 0 1 1 30.400000000000002 0 v9.600000000000001 h-30.400000000000002 z" fill="#2f6fb0"/><circle cx="250" cy="263.6" r="9.600000000000001" fill="#f3d2b3"/><rect x="330.8" y="276.4" width="38.400000000000006" height="35.2" rx="16.0" fill="#e3c27e"/><path d="M334.8 265.2 a15.200000000000001 16.8 0 1 1 30.400000000000002 0 v9.600000000000001 h-30.400000000000002 z" fill="#6b4fa0"/><circle cx="350" cy="263.6" r="9.600000000000001" fill="#f3d2b3"/><rect x="430.8" y="276.4" width="38.400000000000006" height="35.2" rx="16.0" fill="#bfeee6"/><path d="M434.8 265.2 a15.200000000000001 16.8 0 1 1 30.400000000000002 0 v9.600000000000001 h-30.400000000000002 z" fill="#0f8a6d"/><circle cx="450" cy="263.6" r="9.600000000000001" fill="#f3d2b3"/>
+<rect x="210" y="292" width="80" height="22" rx="4" fill="#b9861f"/><rect x="310" y="292" width="80" height="22" rx="4" fill="#b9861f"/><rect x="410" y="292" width="80" height="22" rx="4" fill="#b9861f"/></g>
+<rect x="345" y="338" width="110" height="34" rx="17" fill="#e3c27e"/>
+<text x="400" y="361" text-anchor="middle" direction="rtl" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" fill="#1d3540">خدماتنا</text>
+<text x="400" y="425" text-anchor="middle" direction="rtl" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" font-size="52" font-weight="700" fill="#ffffff">الدروس النموذجية</text>
+<text x="400" y="468" text-anchor="middle" direction="rtl" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" font-size="24" fill="#d6ebe8">دروس نموذجية متكاملة بأدواتها وأنشطتها</text>
+<g fill="none" stroke-width="5" stroke-linecap="round">
+<path d="M-20 530 q50 -26 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#bfeee6" opacity=".45"/>
+<path d="M-70 560 q50 -26 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#7fd1c7" opacity=".35"/>
+<path d="M-20 590 q50 -26 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#2f8f9a" opacity=".5"/>
 </g>
-<circle cx="400" cy="560" r="20" fill="url(#pearl)"/>
-<text x="760" y="60" text-anchor="end" font-family="Tahoma, Arial, sans-serif" font-size="20" font-weight="700" fill="#e3c27e" opacity=".9">أعماق</text>
+<circle cx="400" cy="584" r="13" fill="url(#pearl)"/>
 </svg>

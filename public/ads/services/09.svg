@@ -1,22 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
 <defs>
 <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f4a57"/><stop offset="1" stop-color="#0a2233"/></linearGradient>
-<radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#b9861f" stop-opacity="0.85"/><stop offset="1" stop-color="#b9861f" stop-opacity="0"/></radialGradient>
+<radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#b9861f" stop-opacity="0.75"/><stop offset="1" stop-color="#b9861f" stop-opacity="0"/></radialGradient>
 <radialGradient id="pearl" cx="0.38" cy="0.35" r="0.7"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#eef6f5"/><stop offset="1" stop-color="#b9d3d0"/></radialGradient>
 </defs>
 <rect width="800" height="600" fill="url(#bg)"/>
-<circle cx="640" cy="130" r="260" fill="url(#glow)"/>
-<circle cx="120" cy="90" r="3" fill="#ffffff" opacity=".6"/><circle cx="210" cy="150" r="2" fill="#ffffff" opacity=".5"/><circle cx="700" cy="330" r="2.5" fill="#ffffff" opacity=".5"/>
-<rect x="320" y="92" width="160" height="44" rx="22" fill="#e3c27e"/>
-<text x="400" y="122" text-anchor="middle" direction="rtl" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" font-size="22" font-weight="700" fill="#1d3540">خدماتنا</text>
-<rect x="370" y="172" width="60" height="6" rx="3" fill="#b9861f"/>
-<text x="400" y="270" text-anchor="middle" direction="rtl" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" font-size="58" font-weight="700" fill="#ffffff">المسابقات التفاعلية</text>
-<text x="400" y="330" text-anchor="middle" direction="rtl" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" font-size="26" fill="#d6ebe8">مسابقات وأنشطة ممتعة للفصول والفعاليات</text>
-<g fill="none" stroke-width="7" stroke-linecap="round">
-<path d="M-20 470 q50 -36 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#bfeee6" opacity=".55"/>
-<path d="M-70 520 q50 -36 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#7fd1c7" opacity=".45"/>
-<path d="M-20 570 q50 -36 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#2f8f9a" opacity=".6"/>
+<circle cx="400" cy="185" r="230" fill="url(#glow)"/>
+<circle cx="90" cy="70" r="3" fill="#fff" opacity=".6"/><circle cx="720" cy="90" r="2.5" fill="#fff" opacity=".5"/><circle cx="120" cy="300" r="2" fill="#fff" opacity=".5"/><circle cx="690" cy="290" r="3" fill="#fff" opacity=".45"/>
+<g>
+<path d="M345 90 h110 v55 a55 55 0 0 1 -110 0 z" fill="#e3c27e"/>
+<path d="M345 105 h-30 a28 28 0 0 0 33 40" stroke="#e3c27e" stroke-width="10" fill="none"/><path d="M455 105 h30 a28 28 0 0 1 -33 40" stroke="#e3c27e" stroke-width="10" fill="none"/>
+<rect x="390" y="198" width="20" height="35" fill="#d9a441"/><rect x="355" y="230" width="90" height="22" rx="6" fill="#b9861f"/><rect x="340" y="250" width="120" height="30" rx="6" fill="#8a6414"/>
+<path d="M400 112 l8 16 l17 3 l-12 12 l3 17 l-16 -8 l-16 8 l3 -17 l-12 -12 l17 -3 z" fill="#fff6cf"/>
+<rect x="180" y="110" width="120" height="56" rx="14" fill="#ffffff"/><text x="240" y="147" text-anchor="middle" font-family="Arial" font-size="26" font-weight="700" fill="#2f6fb0">A ✓</text>
+<rect x="500" y="170" width="120" height="56" rx="14" fill="#ffffff"/><text x="560" y="207" text-anchor="middle" font-family="Arial" font-size="26" font-weight="700" fill="#c0533d">B ?</text>
+<g><rect x="270" y="70" width="10" height="16" fill="#e05a47" transform="rotate(25 275 78)"/><rect x="520" y="80" width="10" height="16" fill="#7fd1c7" transform="rotate(-30 525 88)"/><rect x="560" y="120" width="10" height="16" fill="#e3c27e" transform="rotate(15 565 128)"/><rect x="230" y="200" width="10" height="16" fill="#6b4fa0" transform="rotate(-20 235 208)"/><circle cx="310" cy="210" r="5" fill="#2f6fb0"/><circle cx="500" cy="130" r="5" fill="#e05a47"/></g></g>
+<rect x="345" y="338" width="110" height="34" rx="17" fill="#e3c27e"/>
+<text x="400" y="361" text-anchor="middle" direction="rtl" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" fill="#1d3540">خدماتنا</text>
+<text x="400" y="425" text-anchor="middle" direction="rtl" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" font-size="52" font-weight="700" fill="#ffffff">المسابقات التفاعلية</text>
+<text x="400" y="468" text-anchor="middle" direction="rtl" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" font-size="24" fill="#d6ebe8">مسابقات وأنشطة ممتعة للفصول والفعاليات</text>
+<g fill="none" stroke-width="5" stroke-linecap="round">
+<path d="M-20 530 q50 -26 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#bfeee6" opacity=".45"/>
+<path d="M-70 560 q50 -26 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#7fd1c7" opacity=".35"/>
+<path d="M-20 590 q50 -26 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#2f8f9a" opacity=".5"/>
 </g>
-<circle cx="400" cy="560" r="20" fill="url(#pearl)"/>
-<text x="760" y="60" text-anchor="end" font-family="Tahoma, Arial, sans-serif" font-size="20" font-weight="700" fill="#e3c27e" opacity=".9">أعماق</text>
+<circle cx="400" cy="584" r="13" fill="url(#pearl)"/>
 </svg>
