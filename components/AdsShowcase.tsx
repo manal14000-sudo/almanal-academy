@@ -151,7 +151,7 @@ export function ServicesPanel() {
   }
 
   return (
-    <div className="relative z-10 my-8 w-full max-w-md">
+    <div className="relative z-10 my-6 w-full max-w-sm">
       <span className="mb-3 inline-flex rounded-full bg-[var(--gold)] px-4 py-1 text-sm font-bold text-[var(--gold-ink)]">
         خدماتنا
       </span>
