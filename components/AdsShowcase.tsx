@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { cleanSlides, safeAdLink, type SiteAd } from "@/lib/site-ads";
 
-function AdCard({ ad }: { ad: SiteAd }) {
+export function AdCard({ ad }: { ad: SiteAd }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const slides = ad.slides;
@@ -113,7 +113,7 @@ function AdCard({ ad }: { ad: SiteAd }) {
   );
 }
 
-export default function AdsShowcase() {
+export function useActiveAds() {
   const [ads, setAds] = useState<SiteAd[]>([]);
 
   useEffect(() => {
@@ -138,6 +138,30 @@ export default function AdsShowcase() {
       )
       .catch(() => setAds([]));
   }, []);
+
+  return ads;
+}
+
+/* بطاقة «خدماتنا» في الجانب التعريفي لصفحات الدخول والتسجيل */
+export function ServicesPanel() {
+  const ads = useActiveAds();
+
+  if (ads.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className="relative z-10 my-8 w-full max-w-md">
+      <span className="mb-3 inline-flex rounded-full bg-[var(--gold)] px-4 py-1 text-sm font-bold text-[var(--gold-ink)]">
+        خدماتنا
+      </span>
+      <AdCard ad={ads[0]} />
+    </div>
+  );
+}
+
+export default function AdsShowcase() {
+  const ads = useActiveAds();
 
   if (ads.length === 0) {
     return null;

@@ -407,3 +407,32 @@ html.dark .aamaq-home [class*="text-[#b94a4a]"] { color: #ffb4b4; }
   }
   .ad-caption { animation: none; }
 }
+
+/* ===== روابط الرجوع: كبسولة واضحة بنصف دائرة على الجانبين ===== */
+a.inline-flex:has(> svg.lucide-arrow-right:first-child) {
+  gap: 0.55rem;
+  padding: 0.6rem 1.3rem;
+  border-radius: 9999px;
+  border: 1.5px solid #cfe0dc;
+  background: #e3efec;
+  color: #1d3540 !important;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+  box-shadow: 0 8px 20px -14px rgba(29, 53, 64, 0.6);
+  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+a.inline-flex:has(> svg.lucide-arrow-right:first-child):hover {
+  background: #d3e6e1;
+  transform: translateX(3px);
+  box-shadow: 0 12px 24px -14px rgba(29, 53, 64, 0.7);
+}
+a.inline-flex:has(> svg.lucide-arrow-right:first-child) > svg {
+  width: 18px;
+  height: 18px;
+}
+.aamaq-home a.inline-flex:has(> svg.lucide-arrow-right:first-child) {
+  border-color: var(--line);
+  background: var(--card);
+  color: var(--ink) !important;
+}

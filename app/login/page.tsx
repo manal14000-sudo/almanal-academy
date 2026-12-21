@@ -1,6 +1,7 @@
 "use client";
 
 import { BrandMark } from "@/components/brand-mark";
+import { ServicesPanel } from "@/components/AdsShowcase";
 import Link from "next/link";
 import {
   FormEvent,
@@ -606,13 +607,7 @@ export default function LoginPage() {
             )}
           </div>
 
-          <div className="relative z-10 rounded-2xl border border-white/10 bg-white/5 p-5">
-            <p className="text-sm leading-7 text-white/80">
-              يمكنك تفعيل خيار تذكرني على هذا
-              الجهاز للبقاء مسجلًا في المرات
-              القادمة.
-            </p>
-          </div>
+          <ServicesPanel />
         </section>
 
         {/* تسجيل الدخول */}

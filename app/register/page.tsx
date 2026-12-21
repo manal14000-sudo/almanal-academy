@@ -1,6 +1,7 @@
 "use client";
 
 import { BrandMark } from "@/components/brand-mark";
+import { ServicesPanel } from "@/components/AdsShowcase";
 import Link from "next/link";
 import {
   FormEvent,
@@ -360,13 +361,7 @@ export default function RegisterPage() {
             )}
           </div>
 
-          <div className="relative z-10 rounded-2xl border border-white/10 bg-white/5 p-5">
-            <p className="text-sm leading-7 text-white/80">
-              تسجيل العضوية في هذه المرحلة
-              لا يتطلب سوى الاسم والبريد
-              الإلكتروني ورقم الجوال.
-            </p>
-          </div>
+          <ServicesPanel />
         </section>
 
         {/* نموذج التسجيل */}
