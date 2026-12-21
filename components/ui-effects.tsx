@@ -72,6 +72,10 @@ export function UiEffects() {
         tone(520, 0, 0.11, "sine", 0.08);
         tone(784, 0.06, 0.15, "sine", 0.07);
       },
+      pearl: () =>
+        [1568, 2093, 2637, 3136].forEach((f, i) =>
+          tone(f, i * 0.07, 0.4, "sine", 0.035)
+        ),
       success: () =>
         [523, 659, 784, 1047].forEach((f, i) =>
           tone(f, i * 0.09, 0.28, "sine", 0.09)
@@ -79,7 +83,20 @@ export function UiEffects() {
     };
 
     let lastHover = 0;
+    let lastPearl = 0;
     const onOver = (e: PointerEvent) => {
+      const mark = (e.target as Element).closest?.(".brand-mark");
+      if (mark && !mark.contains(e.relatedTarget as Node)) {
+        const now = performance.now();
+        if (now - lastPearl > 900) {
+          lastPearl = now;
+          sounds.pearl();
+          mark.classList.remove("is-glint");
+          void (mark as SVGElement).getBoundingClientRect();
+          mark.classList.add("is-glint");
+          window.setTimeout(() => mark.classList.remove("is-glint"), 1200);
+        }
+      }
       if (e.pointerType !== "mouse") return;
       const el = (e.target as Element).closest?.(HOVER_SELECTOR);
       if (!el || el.contains(e.relatedTarget as Node)) return;

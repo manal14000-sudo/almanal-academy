@@ -4,6 +4,7 @@ import { BrandMark } from "@/components/brand-mark";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
+  ArrowDown,
   ArrowLeft,
   BookOpen,
   CalendarDays,
@@ -13,7 +14,6 @@ import {
   LogIn,
   MonitorPlay,
   Search,
-  Sparkles,
   UserPlus,
   Users,
 } from "lucide-react";
@@ -106,26 +106,7 @@ const CATEGORY_KEYWORDS: Record<string, string[]> = {
   ],
 };
 
-import { formatDateRangeDual } from "@/lib/dates";
-
-function formatDate(value: string | null) {
-  if (!value) {
-    return "يحدد لاحقًا";
-  }
-
-  try {
-    return new Intl.DateTimeFormat(
-      "ar-SA-u-ca-gregory-nu-latn",
-      {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      }
-    ).format(new Date(value));
-  } catch {
-    return "يحدد لاحقًا";
-  }
-}
+import { formatDateRange, formatHijriRange } from "@/lib/dates";
 
 function getTrainingTypeLabel(
   type: Course["training_type"]
@@ -318,93 +299,42 @@ export default function HomePage() {
     }, 50);
   }
 
+  const scrollTo = (id: string) =>
+    document
+      .getElementById(id)
+      ?.scrollIntoView({ behavior: "smooth" });
+
   return (
-    <main
-      dir="rtl"
-      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
-    >
+    <main dir="rtl" className="aamaq-home min-h-screen bg-[var(--s1)] text-[var(--ink)]">
       {/* رأس الموقع */}
-      <header className="sticky top-0 z-50 border-b border-[#eee3d3] bg-[#f8f5ef]/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-10">
-          <Link
-            href="/"
-            className="flex items-center gap-3"
-          >
-            <BrandMark size={44} />
-
+      <header className="sticky top-0 z-50 border-b border-[var(--line)] bg-[var(--s1)]/95 backdrop-blur">
+        <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-10">
+          <Link href="/" className="flex items-center gap-3">
+            <BrandMark size={46} />
             <div>
-              <p className="font-bold text-[#102f4c]">
-                أعماق
-              </p>
-
-              <p className="text-[11px] text-[#9b7a47]">
-                للتدريب والتطوير
-              </p>
+              <p className="dive-title text-lg">أعماق</p>
+              <p className="text-[12px] text-[var(--mut)]">للتدريب والتطوير</p>
             </div>
           </Link>
 
-          <nav className="hidden items-center gap-7 text-sm font-bold lg:flex">
-            <Link
-              href="/"
-              className="text-[#b88739]"
-            >
-              الرئيسية
-            </Link>
-
-            <button
-              type="button"
-              onClick={() =>
-                document
-                  .getElementById(
-                    "fields"
-                  )
-                  ?.scrollIntoView({
-                    behavior:
-                      "smooth",
-                  })
-              }
-              className="transition hover:text-[#b88739]"
-            >
-              المجالات التدريبية
-            </button>
-
-            <button
-              type="button"
-              onClick={() =>
-                document
-                  .getElementById(
-                    "training-programs"
-                  )
-                  ?.scrollIntoView({
-                    behavior:
-                      "smooth",
-                  })
-              }
-              className="transition hover:text-[#b88739]"
-            >
-              البرامج التدريبية
-            </button>
-
-            <Link
-              href="/courses"
-              className="transition hover:text-[#b88739]"
-            >
-              جميع الدورات
-            </Link>
+          <nav className="hidden items-center gap-7 text-[15px] font-bold lg:flex">
+            <Link href="/" className="text-[var(--accent)]">الرئيسية</Link>
+            <button type="button" onClick={() => scrollTo("fields")}>المجالات التدريبية</button>
+            <button type="button" onClick={() => scrollTo("training-programs")}>البرامج التدريبية</button>
+            <Link href="/courses">جميع الدورات</Link>
           </nav>
 
           <div className="flex items-center gap-2">
             <Link
               href="/login"
-              className="hidden items-center gap-2 rounded-xl border border-[#ddd2c3] bg-white px-4 py-2.5 text-sm font-bold sm:flex"
+              className="hidden items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--card)] px-4 py-2.5 text-sm font-bold sm:flex"
             >
               <LogIn size={16} />
               تسجيل الدخول
             </Link>
-
             <Link
               href="/register"
-              className="flex items-center gap-2 rounded-xl bg-[#102f4c] px-4 py-2.5 text-sm font-bold text-white"
+              className="flex items-center gap-2 rounded-full bg-[var(--btn)] px-4 py-2.5 text-sm font-bold text-[var(--btn-ink)]"
             >
               <UserPlus size={16} />
               إنشاء حساب
@@ -413,713 +343,304 @@ export default function HomePage() {
         </div>
       </header>
 
-      {/* البانر الرئيسي */}
-      <section className="relative overflow-hidden bg-[#123552] text-white">
-        <div className="absolute -left-24 -top-32 h-96 w-96 rounded-full border-[60px] border-white/5" />
-
-        <div className="absolute -bottom-32 right-[10%] h-96 w-96 rounded-full bg-[#b88739]/15 blur-3xl" />
-
-        <div className="relative mx-auto grid min-h-[560px] max-w-[1500px] items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.1fr_.9fr] lg:px-10 lg:py-20">
-          <div>
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-4 py-2 text-sm font-bold text-[#f0d6a5]">
-              <Sparkles size={16} />
-              تعلم • طوّر • انطلق
-            </div>
-
-            <h1 className="max-w-4xl text-4xl font-bold leading-[1.45] sm:text-5xl lg:text-6xl">
-              برامج تدريبية
-              <span className="text-[#e6c791]">
-                {" "}
-                تصنع فرقًا
-              </span>
+      {/* السطح */}
+      <section className="relative overflow-hidden">
+        <div className="relative mx-auto flex max-w-[1240px] flex-wrap items-end justify-between gap-10 px-4 pb-24 pt-16 sm:px-6 lg:px-10 lg:pt-24">
+          <div className="min-w-0 flex-[1_1_520px]">
+            <span className="dive-depth">السطح ٠ م</span>
+            <h1 className="dive-title mt-3 text-4xl leading-[1.35] sm:text-5xl lg:text-6xl">
+              كلما تعمّقت
               <br />
-              في مسارك
+              وجدت أكثر
             </h1>
-
-            <p className="mt-6 max-w-2xl text-base leading-8 text-white/75 sm:text-lg">
-              استكشف البرامج التدريبية في
-              التداول، وتطوير الذات، والتطوير
-              المهني، والتقنية والذكاء
-              الاصطناعي، والتعليم.
+            <p className="mt-6 max-w-xl text-base leading-8 text-[var(--mut)] sm:text-lg">
+              برامج تدريبية حضورية وعن بُعد في التعليم والتقنية والتطوير
+              المهني وتطوير الذات. انزل معنا خطوة بخطوة: من فكرة إلى مهارة،
+              ومن مهارة إلى أثر.
             </p>
-
-            <div className="mt-8 flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={() =>
-                  document
-                    .getElementById(
-                      "training-programs"
-                    )
-                    ?.scrollIntoView({
-                      behavior:
-                        "smooth",
-                    })
-                }
-                className="inline-flex items-center gap-2 rounded-xl bg-[#b88739] px-6 py-3.5 font-bold text-white transition hover:bg-[#a8752e]"
-              >
-                استعرض البرامج
-                <ArrowLeft
-                  size={18}
-                />
-              </button>
-
-              <button
-                type="button"
-                onClick={() =>
-                  document
-                    .getElementById(
-                      "fields"
-                    )
-                    ?.scrollIntoView({
-                      behavior:
-                        "smooth",
-                    })
-                }
-                className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-6 py-3.5 font-bold text-white transition hover:bg-white/10"
-              >
-                مجالاتنا التدريبية
-              </button>
-            </div>
           </div>
-
-          {/* صور من المجالات المرفوعة */}
-          <div className="hidden lg:block">
-            {categories.length > 0 ? (
-              <div className="grid grid-cols-2 gap-4">
-                {categories
-                  .slice(0, 4)
-                  .map(
-                    (
-                      category,
-                      index
-                    ) => (
-                      <button
-                        type="button"
-                        key={
-                          category.id
-                        }
-                        onClick={() =>
-                          chooseCategory(
-                            category.slug
-                          )
-                        }
-                        className={`group relative overflow-hidden rounded-3xl border border-white/10 bg-white/5 text-right shadow-xl ${
-                          index ===
-                          0
-                            ? "translate-y-7"
-                            : ""
-                        } ${
-                          index ===
-                          3
-                            ? "-translate-y-7"
-                            : ""
-                        }`}
-                      >
-                        {category.image_url ? (
-                          <img
-                            src={
-                              category.image_url
-                            }
-                            alt={
-                              category.title
-                            }
-                            className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-105"
-                          />
-                        ) : (
-                          <div className="flex aspect-[16/10] items-center justify-center text-[#e7c78f]">
-                            <GraduationCap
-                              size={
-                                34
-                              }
-                            />
-                          </div>
-                        )}
-
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#102f4c]/85 via-[#102f4c]/10 to-transparent" />
-
-                        <p className="absolute bottom-3 right-4 left-4 text-sm font-bold text-white">
-                          {
-                            category.title
-                          }
-                        </p>
-                      </button>
-                    )
-                  )}
-              </div>
-            ) : (
-              <div className="relative mx-auto h-[420px] max-w-[500px]">
-                <div className="absolute inset-12 rounded-[48px] border border-white/10 bg-white/5 backdrop-blur" />
-
-                <div className="absolute right-0 top-12 w-[260px] rounded-3xl border border-white/10 bg-white/10 p-6 shadow-2xl backdrop-blur">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#b88739]">
-                    <GraduationCap
-                      size={29}
-                    />
-                  </div>
-
-                  <p className="mt-5 text-xl font-bold">
-                    تعلم بمرونة
-                  </p>
-
-                  <p className="mt-2 text-sm leading-7 text-white/70">
-                    حضوري، عن بُعد مباشر، أو
-                    محتوى تدريبي غير متزامن.
-                  </p>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* المجالات */}
-      <section
-        id="fields"
-        className="scroll-mt-24 py-16 sm:py-20"
-      >
-        <div className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-10">
-          <div className="mb-10 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <p className="text-sm font-bold text-[#b88739]">
-                مجالاتنا التدريبية
-              </p>
-
-              <h2 className="mt-2 text-3xl font-bold sm:text-4xl">
-                اختر المجال الذي يناسبك
-              </h2>
-
-              <p className="mt-3 max-w-2xl leading-7 text-[#758397]">
-                استعرض البرامج حسب المجال، ثم
-                اطلع على تفاصيل البرنامج قبل
-                التسجيل.
-              </p>
-            </div>
-
+          <div className="flex flex-wrap gap-3">
             <button
               type="button"
-              onClick={() =>
-                chooseCategory(
-                  "all"
-                )
-              }
-              className="inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+              onClick={() => scrollTo("training-programs")}
+              className="inline-flex items-center gap-3 rounded-full bg-[var(--gold)] px-7 py-4 text-lg font-bold text-[var(--gold-ink)]"
+            >
+              ابدأ الغوص
+              <ArrowDown size={20} />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollTo("fields")}
+              className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--card)] px-6 py-4 font-bold"
+            >
+              مجالاتنا التدريبية
+            </button>
+          </div>
+        </div>
+        <svg aria-hidden="true" viewBox="0 0 1440 80" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-12 w-full">
+          <path d="M0 40 Q120 10 240 40 T480 40 T720 40 T960 40 T1200 40 T1440 40 V80 H0Z" fill="var(--s2)" />
+        </svg>
+      </section>
+
+      {/* ١٠ م: المجالات */}
+      <section id="fields" className="scroll-mt-24 bg-[var(--s2)] py-14 sm:py-16">
+        <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-10">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <span className="dive-depth">١٠ م — اختر مجالك</span>
+              <h2 className="dive-title mt-2 text-3xl sm:text-4xl">المجالات التدريبية</h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => chooseCategory("all")}
+              className="inline-flex items-center gap-2 text-sm font-bold text-[var(--accent)]"
             >
               عرض جميع البرامج
-              <ArrowLeft
-                size={17}
-              />
+              <ArrowLeft size={17} />
             </button>
           </div>
 
           {loading ? (
-            <div className="flex min-h-[250px] items-center justify-center">
-              <Loader2
-                size={34}
-                className="animate-spin text-[#b88739]"
-              />
+            <div className="flex min-h-[220px] items-center justify-center">
+              <Loader2 size={34} className="animate-spin text-[var(--accent)]" />
             </div>
-          ) : categories.length ===
-            0 ? (
-            <div className="rounded-3xl border border-dashed border-[#d8cbb9] bg-white px-6 py-14 text-center">
-              <GraduationCap
-                size={42}
-                className="mx-auto text-[#b88739]"
-              />
-
-              <h3 className="mt-4 text-xl font-bold">
-                تعذر تحميل المجالات
-                التدريبية
-              </h3>
-
-              <p className="mt-2 text-sm text-[#758397]">
-                تحققي من إعدادات المجالات في لوحة
-                المدربة.
-              </p>
+          ) : categories.length === 0 ? (
+            <div className="rounded-3xl border border-dashed border-[var(--line)] bg-[var(--card)] px-6 py-14 text-center">
+              <GraduationCap size={42} className="mx-auto text-[var(--accent)]" />
+              <h3 className="mt-4 text-xl font-bold">تعذر تحميل المجالات التدريبية</h3>
+              <p className="mt-2 text-sm text-[var(--mut)]">تحققي من إعدادات المجالات في لوحة المدربة.</p>
             </div>
           ) : (
-            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-5">
-              {categories.map(
-                (category) => (
-                  <button
-                    type="button"
-                    key={
-                      category.id
-                    }
-                    onClick={() =>
-                      chooseCategory(
-                        category.slug
-                      )
-                    }
-                    className="group overflow-hidden rounded-3xl border border-[#eee3d3] bg-white text-right shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
-                  >
-                    {/* الصورة الحقيقية للمجال */}
-                    <div className="relative aspect-[16/10] overflow-hidden bg-[#123552]">
-                      {category.image_url ? (
-                        <img
-                          src={
-                            category.image_url
-                          }
-                          alt={
-                            category.title
-                          }
-                          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                        />
-                      ) : (
-                        <div className="flex h-full items-center justify-center text-[#e7c78f]">
-                          <GraduationCap
-                            size={
-                              40
-                            }
-                          />
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="p-5">
-                      <p className="text-xs font-bold text-[#b88739]">
-                        مجال تدريبي
-                      </p>
-
-                      <h3 className="mt-2 min-h-[56px] text-lg font-bold leading-7">
-                        {
-                          category.title
-                        }
-                      </h3>
-
-                      {category.description && (
-                        <p className="mt-3 min-h-[72px] text-sm leading-6 text-[#758397]">
-                          {
-                            category.description
-                          }
-                        </p>
-                      )}
-
-                      <div className="mt-5 flex items-center gap-2 text-sm font-bold text-[#a8752e]">
-                        استعرض البرامج
-
-                        <ArrowLeft
-                          size={16}
-                          className="transition group-hover:-translate-x-1"
-                        />
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+              {categories.map((category) => (
+                <button
+                  type="button"
+                  key={category.id}
+                  onClick={() => chooseCategory(category.slug)}
+                  className="dive-card group overflow-hidden rounded-[22px] bg-[var(--card)] text-right"
+                >
+                  <div className="relative aspect-[16/10] overflow-hidden bg-[var(--s3)]">
+                    {category.image_url ? (
+                      <img
+                        src={category.image_url}
+                        alt={category.title}
+                        className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center text-[var(--gold)]">
+                        <GraduationCap size={40} />
                       </div>
+                    )}
+                  </div>
+                  <div className="p-5">
+                    <h3 className="min-h-[56px] text-lg font-bold leading-7">{category.title}</h3>
+                    {category.description && (
+                      <p className="mt-2 line-clamp-3 text-sm leading-6 text-[var(--mut)]">{category.description}</p>
+                    )}
+                    <div className="mt-4 flex items-center gap-2 text-sm font-bold text-[var(--accent)]">
+                      استعرض البرامج
+                      <ArrowLeft size={16} className="transition group-hover:-translate-x-1" />
                     </div>
-                  </button>
-                )
-              )}
+                  </div>
+                </button>
+              ))}
             </div>
           )}
         </div>
       </section>
 
-      {/* البرامج */}
-      <section
-        id="training-programs"
-        className="scroll-mt-24 border-y border-[#eee3d3] bg-white py-16 sm:py-20"
-      >
-        <div className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-10">
-          <div className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+      {/* ٣٠ م: البرامج */}
+      <section id="training-programs" className="scroll-mt-24 bg-[var(--s3)] py-14 text-[var(--s3-ink)] sm:py-16">
+        <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-10">
+          <div className="mb-7 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="text-sm font-bold text-[#b88739]">
-                البرامج التدريبية
-              </p>
-
-              <h2 className="mt-2 text-3xl font-bold sm:text-4xl">
-                البرامج والدورات القادمة
-              </h2>
-
-              <p className="mt-3 text-[#758397]">
-                اختر البرنامج ثم افتح التفاصيل
-                للاطلاع على الأهداف والمحاور
-                والرسوم ومعلومات التسجيل.
+              <span className="dive-depth text-[var(--s3-mut)]">٣٠ م — البرامج القادمة</span>
+              <h2 className="dive-title mt-2 text-3xl sm:text-4xl">البرامج والدورات</h2>
+              <p className="mt-3 text-[var(--s3-mut)]">
+                افتح البرنامج لتطّلع على الأهداف والمحاور والمواعيد والرسوم.
               </p>
             </div>
-
             <div className="relative w-full lg:max-w-sm">
-              <Search
-                size={18}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#a8752e]"
-              />
-
+              <Search size={18} className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--mut)]" />
               <input
-                value={
-                  searchText
-                }
-                onChange={(
-                  event
-                ) =>
-                  setSearchText(
-                    event.target
-                      .value
-                  )
-                }
+                value={searchText}
+                onChange={(event) => setSearchText(event.target.value)}
                 placeholder="ابحث عن برنامج تدريبي..."
-                className="w-full rounded-xl border border-[#e5dacb] bg-[#faf8f4] py-3 pr-11 pl-4 outline-none transition focus:border-[#b88739]"
+                aria-label="ابحث عن برنامج تدريبي"
+                className="w-full rounded-full border border-transparent bg-[var(--card)] py-3 pl-4 pr-11 text-[var(--ink)] outline-none placeholder:text-[var(--mut)] focus:border-[var(--gold)]"
               />
             </div>
           </div>
 
-          {/* فلاتر المجالات */}
           <div className="mb-8 flex gap-2 overflow-x-auto pb-2">
-            <button
-              type="button"
-              onClick={() =>
-                setSelectedCategory(
-                  "all"
-                )
-              }
-              className={`whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-bold transition ${
-                selectedCategory ===
-                "all"
-                  ? "bg-[#102f4c] text-white"
-                  : "border border-[#e6ddd0] bg-[#faf8f4] text-[#657487]"
-              }`}
-            >
-              جميع البرامج
-            </button>
-
-            {categories.map(
-              (category) => (
-                <button
-                  type="button"
-                  key={
-                    category.id
-                  }
-                  onClick={() =>
-                    setSelectedCategory(
-                      category.slug
-                    )
-                  }
-                  className={`whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-bold transition ${
-                    selectedCategory ===
-                    category.slug
-                      ? "bg-[#102f4c] text-white"
-                      : "border border-[#e6ddd0] bg-[#faf8f4] text-[#657487]"
-                  }`}
-                >
-                  {
-                    category.title
-                  }
-                </button>
-              )
-            )}
+            {[{ id: "all", slug: "all", title: "جميع البرامج" }, ...categories].map((category) => (
+              <button
+                type="button"
+                key={category.id}
+                onClick={() => setSelectedCategory(category.slug)}
+                className={`whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-bold transition ${
+                  selectedCategory === category.slug
+                    ? "bg-[var(--gold)] text-[var(--gold-ink)]"
+                    : "border border-[var(--s3-line)] text-[var(--s3-ink)]"
+                }`}
+              >
+                {category.title}
+              </button>
+            ))}
           </div>
 
           {loading ? (
-            <div className="flex min-h-[300px] items-center justify-center">
+            <div className="flex min-h-[260px] items-center justify-center">
               <div className="text-center">
-                <Loader2
-                  size={34}
-                  className="mx-auto animate-spin text-[#b88739]"
-                />
-
-                <p className="mt-4 font-bold">
-                  جاري تحميل البرامج...
-                </p>
+                <Loader2 size={34} className="mx-auto animate-spin text-[var(--gold)]" />
+                <p className="mt-4 font-bold">جاري تحميل البرامج...</p>
               </div>
             </div>
-          ) : featuredCourses.length ===
-            0 ? (
-            <div className="rounded-3xl border border-dashed border-[#d8cbb9] bg-[#faf8f4] px-6 py-16 text-center">
-              <BookOpen
-                size={44}
-                className="mx-auto text-[#b88739]"
-              />
-
-              <h3 className="mt-5 text-xl font-bold">
-                لا توجد برامج منشورة في هذا
-                المجال حاليًا
-              </h3>
-
-              <p className="mt-2 text-sm leading-7 text-[#758397]">
-                ستظهر هنا البرامج التي يتم نشرها
-                من لوحة المدربة.
-              </p>
+          ) : featuredCourses.length === 0 ? (
+            <div className="rounded-3xl border border-dashed border-[var(--s3-line)] px-6 py-16 text-center">
+              <BookOpen size={44} className="mx-auto text-[var(--gold)]" />
+              <h3 className="mt-5 text-xl font-bold">لا توجد برامج منشورة في هذا المجال حاليًا</h3>
+              <p className="mt-2 text-sm leading-7 text-[var(--s3-mut)]">ستظهر هنا البرامج التي يتم نشرها من لوحة المدربة.</p>
             </div>
           ) : (
             <div className="grid gap-6 lg:grid-cols-2">
-              {featuredCourses.map(
-                (course) => (
-                  <CourseCard
-                    key={
-                      course.id
-                    }
-                    course={
-                      course
-                    }
-                  />
-                )
-              )}
+              {featuredCourses.map((course) => (
+                <CourseCard key={course.id} course={course} />
+              ))}
             </div>
           )}
 
-          {filteredCourses.length >
-            6 && (
+          {filteredCourses.length > 6 && (
             <div className="mt-10 text-center">
               <Link
                 href="/courses"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#102f4c] px-6 py-3.5 font-bold text-white"
+                className="inline-flex items-center gap-2 rounded-full bg-[var(--gold)] px-6 py-3.5 font-bold text-[var(--gold-ink)]"
               >
                 عرض جميع الدورات
-                <ArrowLeft
-                  size={17}
-                />
+                <ArrowLeft size={17} />
               </Link>
             </div>
           )}
         </div>
       </section>
 
-      {/* كيف تبدأ */}
-      <section className="py-16 sm:py-20">
-        <div className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-10">
-          <div className="rounded-[32px] bg-[#123552] px-5 py-10 text-white sm:px-8 lg:px-12">
-            <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:items-center">
-              <div>
-                <span className="text-sm font-bold text-[#e7c78f]">
-                  التسجيل سهل
-                </span>
-
-                <h2 className="mt-3 text-3xl font-bold leading-[1.4]">
-                  استكشف أولًا،
-                  <br />
-                  وسجّل عندما تجد البرنامج
-                  المناسب
-                </h2>
-
-                <p className="mt-4 max-w-xl leading-8 text-white/70">
-                  لا تحتاج إلى إنشاء حساب لمشاهدة
-                  البرامج وتفاصيلها. التسجيل مطلوب
-                  فقط عندما ترغب في الالتحاق
-                  ببرنامج.
-                </p>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-3">
-                <StepCard
-                  number="1"
-                  title="استكشف"
-                  description="اختر المجال والبرنامج المناسب."
-                />
-
-                <StepCard
-                  number="2"
-                  title="اطلع على التفاصيل"
-                  description="راجع الأهداف والمحاور والتاريخ والرسوم."
-                />
-
-                <StepCard
-                  number="3"
-                  title="سجّل"
-                  description="أنشئ حسابك وأكمل تسجيلك في البرنامج."
-                />
-              </div>
+      {/* ٥٠ م: كيف تبدأ + التذييل */}
+      <section className="bg-[var(--s4)] text-[var(--s4-ink)]">
+        <div className="mx-auto max-w-[1240px] px-4 pb-10 pt-14 sm:px-6 sm:pt-16 lg:px-10">
+          <span className="dive-depth text-[var(--s4-mut)]">٥٠ م — اللؤلؤة</span>
+          <div className="mt-4 grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:items-center">
+            <div>
+              <h2 className="dive-title text-3xl leading-[1.4]">
+                استكشف أولًا،
+                <br />
+                وسجّل عندما تجد برنامجك
+              </h2>
+              <p className="mt-4 max-w-xl leading-8 text-[var(--s4-mut)]">
+                لا تحتاج إلى حساب لمشاهدة البرامج وتفاصيلها. التسجيل مطلوب فقط
+                عندما ترغب في الالتحاق ببرنامج.
+              </p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <StepCard number="1" title="استكشف" description="اختر المجال والبرنامج المناسب." />
+              <StepCard number="2" title="اطّلع على التفاصيل" description="الأهداف والمحاور والتاريخ والرسوم." />
+              <StepCard number="3" title="سجّل" description="أنشئ حسابك وأكمل تسجيلك في البرنامج." />
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* التذييل */}
-      <footer className="border-t border-[#e7ddcf] bg-white">
-        <div className="mx-auto max-w-[1500px] px-4 py-10 sm:px-6 lg:px-10">
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+          <footer className="mt-14 flex flex-col gap-6 border-t border-[var(--s4-line)] pt-8 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
               <BrandMark size={44} />
-
               <div>
-                <p className="font-bold">
-                  أعماق
-                </p>
-
-                <p className="text-xs text-[#8390a0]">
-                  للتدريب والتطوير
-                </p>
+                <p className="dive-title">أعماق</p>
+                <p className="text-xs text-[var(--s4-mut)]">للتدريب والتطوير</p>
               </div>
             </div>
-
-            <div className="flex flex-wrap gap-4 text-sm font-bold text-[#657487]">
-              <Link href="/courses">
-                الدورات
-              </Link>
-
-              <Link href="/login">
-                تسجيل الدخول
-              </Link>
-
-              <Link href="/register">
-                إنشاء حساب
-              </Link>
+            <div className="flex flex-wrap gap-5 text-sm font-bold text-[var(--s4-mut)]">
+              <Link href="/courses">الدورات</Link>
+              <Link href="/login">تسجيل الدخول</Link>
+              <Link href="/register">إنشاء حساب</Link>
             </div>
-          </div>
-
-          <p className="mt-8 border-t border-[#eee3d3] pt-6 text-center text-xs text-[#929ba7]">
-            أعماق للتدريب والتطوير
-          </p>
+          </footer>
         </div>
-      </footer>
+      </section>
     </main>
   );
 }
 
-function CourseCard({
-  course,
-}: {
-  course: Course;
-}) {
+function CourseCard({ course }: { course: Course }) {
+  const hijri = formatHijriRange(course.start_at, course.end_at);
   return (
-    <article className="group overflow-hidden rounded-3xl border border-[#eee3d3] bg-[#faf8f4] shadow-sm transition hover:shadow-md">
+    <article className="dive-card group overflow-hidden rounded-[26px] bg-[var(--card)] text-[var(--ink)]">
       <div className="grid min-h-[300px] sm:grid-cols-[1.25fr_.75fr]">
-        {/* المعلومات */}
         <div className="order-2 flex flex-col p-5 sm:order-1 sm:p-6">
           <div className="mb-3 flex flex-wrap gap-2">
             {course.category && (
-              <span className="rounded-full bg-[#f4eadb] px-3 py-1 text-xs font-bold text-[#a8752e]">
-                {
-                  course.category
-                }
+              <span className="rounded-full bg-[var(--chip)] px-3 py-1 text-xs font-bold text-[var(--chip-ink)]">
+                {course.category}
               </span>
             )}
-
-            <span className="rounded-full bg-[#eaf0f5] px-3 py-1 text-xs font-bold text-[#123552]">
-              {getTrainingTypeLabel(
-                course.training_type
-              )}
+            <span className="rounded-full bg-[var(--s2)] px-3 py-1 text-xs font-bold">
+              {getTrainingTypeLabel(course.training_type)}
             </span>
-
-
           </div>
 
-          <h3 className="text-xl font-bold leading-8 sm:text-2xl">
-            {
-              course.title
-            }
-          </h3>
+          <h3 className="dive-title text-xl leading-8 sm:text-2xl">{course.title}</h3>
 
           {course.short_description && (
-            <p className="mt-3 line-clamp-2 text-sm leading-7 text-[#758397]">
-              {
-                course.short_description
-              }
-            </p>
+            <p className="mt-3 line-clamp-2 text-sm leading-7 text-[var(--mut)]">{course.short_description}</p>
           )}
 
-          <div className="mt-5 grid gap-3 text-sm sm:grid-cols-2">
+          <div className="mt-5 grid grid-cols-2 gap-2">
+            <div className="rounded-2xl bg-[var(--date-h)] p-3">
+              <p className="text-xs text-[var(--mut)]">هجري</p>
+              <p className="mt-1 text-sm font-bold leading-6">{hijri || "يحدد لاحقًا"}</p>
+            </div>
+            <div className="rounded-2xl bg-[var(--date-g)] p-3">
+              <p className="text-xs text-[var(--mut)]">ميلادي</p>
+              <p className="mt-1 text-sm font-bold leading-6">{formatDateRange(course.start_at, course.end_at)}</p>
+            </div>
+          </div>
+
+          <div className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
+            {course.schedule_note && <CourseInfo icon={<CalendarDays size={16} />} text={course.schedule_note} />}
             <CourseInfo
-              icon={
-                <CalendarDays
-                  size={16}
-                />
-              }
-              text={formatDateRangeDual(
-                course.start_at,
-                course.end_at
-              )}
+              icon={<Clock3 size={16} />}
+              text={course.training_hours ? `${course.training_hours} ساعة تدريبية` : "الساعات تحدد لاحقًا"}
             />
-
-            {course.schedule_note && (
-              <CourseInfo
-                icon={
-                  <CalendarDays
-                    size={16}
-                  />
-                }
-                text={course.schedule_note}
-              />
-            )}
-
+            <CourseInfo icon={<MonitorPlay size={16} />} text={getTrainingTypeLabel(course.training_type)} />
             <CourseInfo
-              icon={
-                <Clock3
-                  size={16}
-                />
-              }
-              text={
-                course.training_hours
-                  ? `${course.training_hours} ساعة تدريبية`
-                  : "الساعات تحدد لاحقًا"
-              }
-            />
-
-            <CourseInfo
-              icon={
-                <MonitorPlay
-                  size={16}
-                />
-              }
-              text={getTrainingTypeLabel(
-                course.training_type
-              )}
-            />
-
-            <CourseInfo
-              icon={
-                <Users
-                  size={16}
-                />
-              }
-              text={
-                course.seats
-                  ? `${course.seats} مقعد`
-                  : "المقاعد مفتوحة"
-              }
+              icon={<Users size={16} />}
+              text={course.seats ? `${course.seats} مقعد` : "المقاعد مفتوحة"}
             />
           </div>
 
           <div className="mt-auto flex items-end justify-between gap-4 pt-6">
             <div>
-              <p className="text-xs text-[#8793a2]">
-                رسوم البرنامج
-              </p>
-
-              <p className="mt-1 text-xl font-bold text-[#a8752e]">
-                {course.price &&
-                course.price > 0
-                  ? `${course.price} ر.س`
-                  : "مجاني"}
+              <p className="text-xs text-[var(--mut)]">رسوم البرنامج</p>
+              <p className="mt-1 text-xl font-bold text-[var(--accent)]">
+                {course.price && course.price > 0 ? `${course.price} ر.س` : "مجاني"}
               </p>
             </div>
-
             <Link
               href={`/courses/${course.id}`}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#102f4c] px-4 py-3 text-sm font-bold text-white"
+              className="inline-flex items-center gap-2 rounded-full bg-[var(--btn)] px-5 py-3 text-sm font-bold text-[var(--btn-ink)]"
             >
               التفاصيل
-              <ArrowLeft
-                size={16}
-              />
+              <ArrowLeft size={16} />
             </Link>
           </div>
         </div>
 
-        {/* صورة الدورة */}
-        <div className="order-1 min-h-[220px] overflow-hidden bg-[#123552] sm:order-2 sm:min-h-full">
+        <div className="order-1 min-h-[220px] overflow-hidden bg-[var(--s4)] sm:order-2 sm:min-h-full">
           {course.image_url ? (
             <img
-              src={
-                course.image_url
-              }
-              alt={
-                course.title
-              }
+              src={course.image_url}
+              alt={course.title}
               className="h-full min-h-[220px] w-full object-cover transition duration-500 group-hover:scale-105"
             />
           ) : (
-            <div className="relative flex h-full min-h-[220px] items-center justify-center overflow-hidden bg-[#123552] text-white">
-              <div className="absolute -left-12 -top-12 h-40 w-40 rounded-full border-[30px] border-white/5" />
-
-              <div className="absolute -bottom-16 -right-12 h-44 w-44 rounded-full bg-[#b88739]/20 blur-xl" />
-
-              <div className="relative text-center">
-                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-white/10 text-[#e7c78f]">
-                  <GraduationCap
-                    size={32}
-                  />
-                </div>
-
-                <p className="mt-4 px-4 text-sm font-bold text-white/80">
-                  أعماق
-                </p>
-              </div>
+            <div className="flex h-full min-h-[220px] items-center justify-center text-[var(--gold)]">
+              <GraduationCap size={40} />
             </div>
           )}
         </div>
@@ -1128,48 +649,23 @@ function CourseCard({
   );
 }
 
-function CourseInfo({
-  icon,
-  text,
-}: {
-  icon: React.ReactNode;
-  text: string;
-}) {
+function CourseInfo({ icon, text }: { icon: React.ReactNode; text: string }) {
   return (
-    <div className="flex items-center gap-2 text-[#68778a]">
-      <span className="text-[#b88739]">
-        {icon}
-      </span>
-
-      <span>
-        {text}
-      </span>
+    <div className="flex items-start gap-2 text-[var(--mut)]">
+      <span className="mt-1 shrink-0 text-[var(--accent)]">{icon}</span>
+      <span className="leading-6">{text}</span>
     </div>
   );
 }
 
-function StepCard({
-  number,
-  title,
-  description,
-}: {
-  number: string;
-  title: string;
-  description: string;
-}) {
+function StepCard({ number, title, description }: { number: string; title: string; description: string }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
-      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#b88739] font-bold">
+    <div className="rounded-[22px] bg-[var(--s4-card)] p-5">
+      <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--gold)] font-bold text-[var(--gold-ink)]">
         {number}
       </div>
-
-      <h3 className="mt-4 font-bold">
-        {title}
-      </h3>
-
-      <p className="mt-2 text-sm leading-6 text-white/65">
-        {description}
-      </p>
+      <h3 className="mt-4 font-bold">{title}</h3>
+      <p className="mt-2 text-sm leading-6 text-[var(--s4-mut)]">{description}</p>
     </div>
   );
 }
