@@ -958,12 +958,12 @@ export default function CourseExportsPage() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f8f5ef]"
+        className="flex min-h-screen items-center justify-center bg-[#f2f7f6]"
       >
-        <div className="text-center text-[#102f4c]">
+        <div className="text-center text-[#1d3540]">
           <Loader2
             size={36}
-            className="mx-auto animate-spin text-[#b88739]"
+            className="mx-auto animate-spin text-[#2a6670]"
           />
 
           <p className="mt-4 font-bold">
@@ -977,14 +977,14 @@ export default function CourseExportsPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+      className="min-h-screen bg-[#f2f7f6] text-[#1d3540]"
     >
       <div className="mx-auto max-w-[1350px] px-4 py-7 sm:px-6 lg:px-10">
         <div className="mb-7 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <Link
               href="/trainer"
-              className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+              className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
             >
               <ArrowRight
                 size={16}
@@ -993,7 +993,7 @@ export default function CourseExportsPage() {
               العودة إلى لوحة المدربة
             </Link>
 
-            <p className="text-sm font-bold text-[#b88739]">
+            <p className="text-sm font-bold text-[#2a6670]">
               تصدير بيانات المسجلين
             </p>
 
@@ -1002,7 +1002,7 @@ export default function CourseExportsPage() {
                 "البرنامج"}
             </h1>
 
-            <p className="mt-3 max-w-3xl text-sm leading-7 text-[#758397]">
+            <p className="mt-3 max-w-3xl text-sm leading-7 text-[#4a6470]">
               اختاري المجموعة، ثم حمّلي ملف Excel مستقل لكل باقة. لن تختلط بيانات الباقات أو المجموعات مع بعضها.
             </p>
           </div>
@@ -1017,7 +1017,7 @@ export default function CourseExportsPage() {
             disabled={
               refreshing
             }
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#ded5c7] bg-white px-4 py-3 text-sm font-bold shadow-sm disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#cfe0dc] bg-white px-4 py-3 text-sm font-bold shadow-sm disabled:opacity-50"
           >
             <RefreshCw
               size={17}
@@ -1039,9 +1039,9 @@ export default function CourseExportsPage() {
         )}
 
         {/* اختيار المجموعة */}
-        <section className="mb-7 rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
+        <section className="mb-7 rounded-3xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#e3efec] text-[#2a6670]">
               <UsersRound
                 size={21}
               />
@@ -1052,7 +1052,7 @@ export default function CourseExportsPage() {
                 اختر المجموعة
               </h2>
 
-              <p className="mt-1 text-xs text-[#758397]">
+              <p className="mt-1 text-xs text-[#4a6470]">
                 كل مجموعة لها كشف مستقل.
               </p>
             </div>
@@ -1060,7 +1060,7 @@ export default function CourseExportsPage() {
 
           {groups.length ===
           0 ? (
-            <div className="mt-5 rounded-xl bg-[#fff8ed] p-4 text-sm font-bold text-[#9d6d2a]">
+            <div className="mt-5 rounded-xl bg-[#e3efec] p-4 text-sm font-bold text-[#2a6670]">
               لا توجد مجموعات لهذا البرنامج.
             </div>
           ) : (
@@ -1101,8 +1101,8 @@ export default function CourseExportsPage() {
                       }}
                       className={`rounded-2xl border p-4 text-right transition ${
                         selected
-                          ? "border-[#b88739] bg-[#fffaf2]"
-                          : "border-[#eee3d3] bg-white hover:border-[#d8c099]"
+                          ? "border-[#2a6670] bg-[#f2f7f6]"
+                          : "border-[#cfe0dc] bg-white hover:border-[#cfe0dc]"
                       }`}
                     >
                       <div className="flex items-start justify-between gap-3">
@@ -1113,7 +1113,7 @@ export default function CourseExportsPage() {
                             }
                           </p>
 
-                          <p className="mt-1 text-xs text-[#758397]">
+                          <p className="mt-1 text-xs text-[#4a6470]">
                             المجموعة رقم{" "}
                             {
                               group.group_number
@@ -1124,7 +1124,7 @@ export default function CourseExportsPage() {
                         {selected && (
                           <CheckCircle2
                             size={20}
-                            className="text-[#b88739]"
+                            className="text-[#2a6670]"
                           />
                         )}
                       </div>
@@ -1132,14 +1132,14 @@ export default function CourseExportsPage() {
                       <div className="mt-4 flex items-center gap-2 text-sm">
                         <UsersRound
                           size={16}
-                          className="text-[#b88739]"
+                          className="text-[#2a6670]"
                         />
 
                         <span className="font-bold">
                           {count}
                         </span>
 
-                        <span className="text-[#758397]">
+                        <span className="text-[#4a6470]">
                           مسجل
                         </span>
                       </div>
@@ -1182,7 +1182,7 @@ export default function CourseExportsPage() {
           <div className="mb-4 flex items-center gap-2">
             <PackageCheck
               size={21}
-              className="text-[#b88739]"
+              className="text-[#2a6670]"
             />
 
             <h2 className="text-xl font-bold">
@@ -1191,10 +1191,10 @@ export default function CourseExportsPage() {
           </div>
 
           {!selectedGroup ? (
-            <div className="rounded-3xl border border-dashed border-[#d9c7aa] bg-white p-9 text-center">
+            <div className="rounded-3xl border border-dashed border-[#cfe0dc] bg-white p-9 text-center">
               <UsersRound
                 size={42}
-                className="mx-auto text-[#b88739]"
+                className="mx-auto text-[#2a6670]"
               />
 
               <p className="mt-4 font-bold">
@@ -1203,10 +1203,10 @@ export default function CourseExportsPage() {
             </div>
           ) : packages.length ===
             0 ? (
-            <div className="rounded-3xl border border-dashed border-[#d9c7aa] bg-white p-9 text-center">
+            <div className="rounded-3xl border border-dashed border-[#cfe0dc] bg-white p-9 text-center">
               <PackageCheck
                 size={42}
-                className="mx-auto text-[#b88739]"
+                className="mx-auto text-[#2a6670]"
               />
 
               <p className="mt-4 font-bold">
@@ -1229,7 +1229,7 @@ export default function CourseExportsPage() {
                       key={
                         packageItem.id
                       }
-                      className="rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm"
+                      className="rounded-3xl border border-[#cfe0dc] bg-white p-5 shadow-sm"
                     >
                       <div className="flex items-start justify-between gap-4">
                         <div>
@@ -1239,7 +1239,7 @@ export default function CourseExportsPage() {
                             }
                           </p>
 
-                          <p className="mt-2 text-2xl font-bold text-[#a8752e]">
+                          <p className="mt-2 text-2xl font-bold text-[#2a6670]">
                             {Number(
                               packageItem.price
                             ) === 0
@@ -1252,15 +1252,15 @@ export default function CourseExportsPage() {
                           </p>
                         </div>
 
-                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#e3efec] text-[#2a6670]">
                           <FileSpreadsheet
                             size={21}
                           />
                         </div>
                       </div>
 
-                      <div className="mt-5 rounded-2xl bg-[#faf8f4] p-4">
-                        <p className="text-xs text-[#758397]">
+                      <div className="mt-5 rounded-2xl bg-[#f2f7f6] p-4">
+                        <p className="text-xs text-[#4a6470]">
                           عدد المسجلين
                         </p>
 
@@ -1271,7 +1271,7 @@ export default function CourseExportsPage() {
                             }
                           </p>
 
-                          <p className="pb-1 text-sm text-[#758397]">
+                          <p className="pb-1 text-sm text-[#4a6470]">
                             متدرب
                           </p>
                         </div>
@@ -1307,7 +1307,7 @@ export default function CourseExportsPage() {
                             packageItem
                           )
                         }
-                        className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-4 py-3.5 font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"
+                        className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#1d3540] px-4 py-3.5 font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         {exportingId ===
                         packageItem.id ? (
@@ -1331,11 +1331,11 @@ export default function CourseExportsPage() {
           )}
         </section>
 
-        <div className="mt-8 rounded-2xl border border-[#eadfce] bg-[#fffaf2] p-5">
+        <div className="mt-8 rounded-2xl border border-[#cfe0dc] bg-[#f2f7f6] p-5">
           <div className="flex items-start gap-3">
             <GraduationCap
               size={21}
-              className="mt-1 shrink-0 text-[#b88739]"
+              className="mt-1 shrink-0 text-[#2a6670]"
             />
 
             <div>
@@ -1343,7 +1343,7 @@ export default function CourseExportsPage() {
                 محتوى ملف Excel
               </p>
 
-              <p className="mt-2 text-sm leading-7 text-[#758397]">
+              <p className="mt-2 text-sm leading-7 text-[#4a6470]">
                 يحتوي الملف على الاسم، رقم الهوية، الجوال، البريد الإلكتروني، تاريخ الميلاد، النوع، المؤهل، جهة العمل، رقم السجل التدريبي، اسم البرنامج، نوع التدريب، المجموعة، الباقة، السعر، وما إذا كانت الباقة تشمل الحقيبة والتسجيلات، بالإضافة إلى تاريخ التسجيل.
               </p>
             </div>
@@ -1362,7 +1362,7 @@ function FeatureRow({
   enabled: boolean;
 }) {
   return (
-    <div className="flex items-center justify-between rounded-xl bg-[#faf8f4] px-3 py-2.5">
+    <div className="flex items-center justify-between rounded-xl bg-[#f2f7f6] px-3 py-2.5">
       <span>
         {label}
       </span>
@@ -1371,7 +1371,7 @@ function FeatureRow({
         className={`text-xs font-bold ${
           enabled
             ? "text-green-700"
-            : "text-[#9aa3af]"
+            : "text-[#5d7682]"
         }`}
       >
         {enabled
@@ -1390,8 +1390,8 @@ function StatCard({
   value: string;
 }) {
   return (
-    <div className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm">
-      <p className="text-xs text-[#758397]">
+    <div className="rounded-2xl border border-[#cfe0dc] bg-white p-5 shadow-sm">
+      <p className="text-xs text-[#4a6470]">
         {label}
       </p>
 

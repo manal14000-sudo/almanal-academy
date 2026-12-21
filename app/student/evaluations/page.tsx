@@ -45,7 +45,7 @@ function Stars({
           >
             <Star
               size={26}
-              className={n <= value ? "fill-[#b88739] text-[#b88739]" : "text-[#d8cdb9]"}
+              className={n <= value ? "fill-[#2a6670] text-[#2a6670]" : "text-[#d8cdb9]"}
             />
           </button>
         ))}
@@ -104,13 +104,13 @@ function EvalForm({ item, onDone }: { item: Item; onDone: () => void }) {
 
   return (
     <div className="mt-4 grid gap-3 border-t border-[#f0e8da] pt-4">
-      <p className="text-xs leading-6 text-[#8a96a5]">
+      <p className="text-xs leading-6 text-[#4a6470]">
         قيّمي كل بند من 1 إلى 5 نجوم. اتركي البند بدون تقييم إذا لا ينطبق عليك.
       </p>
 
       {sections.map((sec) => (
-        <div key={sec.id} className="rounded-xl bg-[#faf8f4] p-3">
-          <h3 className="mb-2 text-sm font-extrabold text-[#9d6d2a]">{sec.title}</h3>
+        <div key={sec.id} className="rounded-xl bg-[#f2f7f6] p-3">
+          <h3 className="mb-2 text-sm font-extrabold text-[#2a6670]">{sec.title}</h3>
           <div className="grid gap-2">
             {sec.questions.map((q) => (
               <Stars
@@ -126,7 +126,7 @@ function EvalForm({ item, onDone }: { item: Item; onDone: () => void }) {
         </div>
       ))}
 
-      <div className="rounded-xl border border-[#b88739]/40 p-3">
+      <div className="rounded-xl border border-[#2a6670]/40 p-3">
         <Stars value={overall} onChange={setOverall} label="التقييم العام للدورة *" />
       </div>
 
@@ -143,8 +143,8 @@ function EvalForm({ item, onDone }: { item: Item; onDone: () => void }) {
               onClick={() => setRecommend(v as boolean)}
               className={`rounded-full border px-4 py-1.5 text-sm font-bold ${
                 recommend === v
-                  ? "border-[#102f4c] bg-[#102f4c] text-white"
-                  : "border-[#eadfce] bg-[#faf8f4]"
+                  ? "border-[#1d3540] bg-[#1d3540] text-white"
+                  : "border-[#cfe0dc] bg-[#f2f7f6]"
               }`}
             >
               {l as string}
@@ -166,7 +166,7 @@ function EvalForm({ item, onDone }: { item: Item; onDone: () => void }) {
       <button
         onClick={submit}
         disabled={busy}
-        className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-5 py-3 text-sm font-bold text-white disabled:opacity-60"
+        className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1d3540] px-5 py-3 text-sm font-bold text-white disabled:opacity-60"
       >
         {busy && <Loader2 size={16} className="animate-spin" />}
         {item.evaluated ? "تحديث التقييم" : "إرسال التقييم"}
@@ -210,22 +210,22 @@ export default function StudentEvaluationsPage() {
   }, []);
 
   return (
-    <main dir="rtl" className="min-h-screen bg-[#f8f5ef] text-[#102f4c]">
+    <main dir="rtl" className="min-h-screen bg-[#f2f7f6] text-[#1d3540]">
       <div className="mx-auto max-w-2xl px-4 py-8">
         <Link
           href="/student"
-          className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-[#9d6d2a]"
+          className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
         >
           <ArrowRight size={16} /> العودة إلى حسابي
         </Link>
 
         <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f1e6d3] text-[#b88739]">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#e3efec] text-[#2a6670]">
             <Star size={24} />
           </div>
           <div>
             <h1 className="text-2xl font-extrabold">تقييم الدورات</h1>
-            <p className="text-sm text-[#657487]">رأيك يطوّر برامجنا القادمة، وهو يصل للمدربة.</p>
+            <p className="text-sm text-[#4a6470]">رأيك يطوّر برامجنا القادمة، وهو يصل للمدربة.</p>
           </div>
         </div>
 
@@ -236,11 +236,11 @@ export default function StudentEvaluationsPage() {
         )}
 
         {loading ? (
-          <div className="flex items-center gap-2 text-[#657487]">
+          <div className="flex items-center gap-2 text-[#4a6470]">
             <Loader2 className="animate-spin" size={18} /> جاري التحميل...
           </div>
         ) : items.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[#eadfce] bg-white p-8 text-center leading-8 text-[#657487]">
+          <div className="rounded-2xl border border-dashed border-[#cfe0dc] bg-white p-8 text-center leading-8 text-[#4a6470]">
             لا توجد دورات متاحة للتقييم الآن. يفتح التقييم بعد انتهاء الدورة التي سجّلتِ فيها.
           </div>
         ) : (
@@ -248,7 +248,7 @@ export default function StudentEvaluationsPage() {
             {items.map((it) => (
               <div
                 key={it.course_id}
-                className="rounded-2xl border border-[#eadfce] bg-white p-4 shadow-sm"
+                className="rounded-2xl border border-[#cfe0dc] bg-white p-4 shadow-sm"
               >
                 <div className="flex items-center justify-between gap-3">
                   <p className="font-bold">{it.title}</p>
@@ -259,7 +259,7 @@ export default function StudentEvaluationsPage() {
                   ) : null}
                   <button
                     onClick={() => setOpen(open === it.course_id ? null : it.course_id)}
-                    className="rounded-xl border border-[#b88739] px-4 py-2 text-sm font-bold text-[#9d6d2a]"
+                    className="rounded-xl border border-[#2a6670] px-4 py-2 text-sm font-bold text-[#2a6670]"
                   >
                     {open === it.course_id ? "إغلاق" : it.evaluated ? "تعديل تقييمي" : "قيّمي الدورة"}
                   </button>

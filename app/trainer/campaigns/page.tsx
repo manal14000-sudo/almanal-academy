@@ -223,22 +223,22 @@ export default function CampaignsPage() {
   const sentCount = audience.filter((p) => sent[p.id]).length;
 
   return (
-    <main dir="rtl" className="min-h-screen bg-[#f8f5ef] text-[#102f4c]">
+    <main dir="rtl" className="min-h-screen bg-[#f2f7f6] text-[#1d3540]">
       <div className="mx-auto max-w-5xl px-4 py-8">
         <Link
           href="/trainer"
-          className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-[#9d6d2a]"
+          className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
         >
           <ArrowRight size={16} /> العودة إلى لوحة المدربة
         </Link>
 
         <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f1e6d3] text-[#b88739]">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#e3efec] text-[#2a6670]">
             <Megaphone size={24} />
           </div>
           <div>
             <h1 className="text-2xl font-extrabold">الجمهور والحملات</h1>
-            <p className="text-sm text-[#657487]">
+            <p className="text-sm text-[#4a6470]">
               أرسلي أحدث البرامج للمتدربات اللاتي وافقن على استقبال العروض فقط.
             </p>
           </div>
@@ -251,7 +251,7 @@ export default function CampaignsPage() {
         )}
 
         {loading ? (
-          <div className="flex items-center gap-2 text-[#657487]">
+          <div className="flex items-center gap-2 text-[#4a6470]">
             <Loader2 className="animate-spin" size={18} /> جاري التحميل...
           </div>
         ) : (
@@ -264,27 +264,27 @@ export default function CampaignsPage() {
               ].map(([label, value]) => (
                 <div
                   key={label as string}
-                  className="rounded-2xl border border-[#eee5d8] bg-white p-4 shadow-sm"
+                  className="rounded-2xl border border-[#cfe0dc] bg-white p-4 shadow-sm"
                 >
-                  <p className="text-xs text-[#728196]">{label}</p>
+                  <p className="text-xs text-[#4a6470]">{label}</p>
                   <p className="mt-1 text-3xl font-extrabold">{value}</p>
                 </div>
               ))}
             </div>
 
             {profiles.length - consenting.length > 0 && (
-              <p className="mb-5 flex items-center gap-2 text-xs text-[#657487]">
+              <p className="mb-5 flex items-center gap-2 text-xs text-[#4a6470]">
                 <Users size={14} />
                 {profiles.length - consenting.length} متدربة لم توافق على استقبال العروض ولا
                 تظهر هنا.
               </p>
             )}
 
-            <div className="mb-5 grid gap-3 rounded-2xl border border-[#eadfce] bg-white p-4 shadow-sm sm:grid-cols-3">
+            <div className="mb-5 grid gap-3 rounded-2xl border border-[#cfe0dc] bg-white p-4 shadow-sm sm:grid-cols-3">
               <div className="relative">
                 <Search
                   size={16}
-                  className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#9aa5b3]"
+                  className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#5d7682]"
                 />
                 <input
                   value={search}
@@ -319,7 +319,7 @@ export default function CampaignsPage() {
               </select>
             </div>
 
-            <div className="mb-5 rounded-2xl border border-[#eadfce] bg-white p-4 shadow-sm">
+            <div className="mb-5 rounded-2xl border border-[#cfe0dc] bg-white p-4 shadow-sm">
               <label className="mb-3 flex items-start gap-2 text-sm">
                 <input
                   type="checkbox"
@@ -335,7 +335,7 @@ export default function CampaignsPage() {
               </label>
               <label className="mb-2 block text-sm font-bold">
                 نص الحملة{" "}
-                <span className="text-xs font-normal text-[#657487]">
+                <span className="text-xs font-normal text-[#4a6470]">
                   (استخدمي {"{الاسم}"} ليُستبدل باسم كل متدربة)
                 </span>
               </label>
@@ -349,7 +349,7 @@ export default function CampaignsPage() {
                 <button
                   onClick={exportExcel}
                   disabled={!audience.length}
-                  className="inline-flex items-center gap-2 rounded-xl border border-[#eadfce] px-4 py-2.5 text-sm font-bold disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#cfe0dc] px-4 py-2.5 text-sm font-bold disabled:opacity-50"
                 >
                   <Download size={16} /> تصدير Excel ({audience.length})
                 </button>
@@ -358,7 +358,7 @@ export default function CampaignsPage() {
                     copy("emails", withEmail.map((p) => p.email).join(", "))
                   }
                   disabled={!withEmail.length}
-                  className="inline-flex items-center gap-2 rounded-xl border border-[#eadfce] px-4 py-2.5 text-sm font-bold disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#cfe0dc] px-4 py-2.5 text-sm font-bold disabled:opacity-50"
                 >
                   {copied === "emails" ? <Check size={16} /> : <Mail size={16} />}
                   نسخ الإيميلات للإرسال المخفي ({withEmail.length})
@@ -371,14 +371,14 @@ export default function CampaignsPage() {
                     )
                   }
                   disabled={!withPhone.length}
-                  className="inline-flex items-center gap-2 rounded-xl border border-[#eadfce] px-4 py-2.5 text-sm font-bold disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#cfe0dc] px-4 py-2.5 text-sm font-bold disabled:opacity-50"
                 >
                   {copied === "phones" ? <Check size={16} /> : <Copy size={16} />}
                   نسخ الأرقام ({withPhone.length})
                 </button>
               </div>
-              <div className="mt-4 rounded-xl bg-[#faf8f4] p-3">
-                <label className="mb-1 block text-xs font-bold text-[#657487]">
+              <div className="mt-4 rounded-xl bg-[#f2f7f6] p-3">
+                <label className="mb-1 block text-xs font-bold text-[#4a6470]">
                   إرسال بالبريد الإلكتروني (يُضاف رابط إيقاف الاستقبال تلقائيًا)
                 </label>
                 <input
@@ -391,7 +391,7 @@ export default function CampaignsPage() {
                   <button
                     onClick={() => sendEmails(true)}
                     disabled={mailBusy}
-                    className="inline-flex items-center gap-2 rounded-xl border border-[#b88739] px-4 py-2.5 text-sm font-bold text-[#9d6d2a] disabled:opacity-50"
+                    className="inline-flex items-center gap-2 rounded-xl border border-[#2a6670] px-4 py-2.5 text-sm font-bold text-[#2a6670] disabled:opacity-50"
                   >
                     {mailBusy ? <Loader2 size={16} className="animate-spin" /> : <Mail size={16} />}
                     تجربة على بريدي
@@ -399,28 +399,28 @@ export default function CampaignsPage() {
                   <button
                     onClick={() => sendEmails(false)}
                     disabled={mailBusy || !withEmail.length}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#102f4c] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#1d3540] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
                   >
                     <Mail size={16} /> إرسال لـ {withEmail.length} متدربة
                   </button>
                 </div>
                 {mailResult && (
-                  <p className="mt-2 text-xs font-bold text-[#102f4c]">{mailResult}</p>
+                  <p className="mt-2 text-xs font-bold text-[#1d3540]">{mailResult}</p>
                 )}
               </div>
-              <p className="mt-3 text-xs leading-6 text-[#8a96a5]">
+              <p className="mt-3 text-xs leading-6 text-[#4a6470]">
                 عند إرسال البريد الجماعي ضعي الإيميلات في خانة «نسخة مخفية (Bcc)» حتى لا ترى
                 المتدربات عناوين بعضهن.
               </p>
             </div>
 
-            <div className="mb-3 flex flex-wrap items-center gap-3 rounded-2xl border border-[#eadfce] bg-white p-3 text-sm">
+            <div className="mb-3 flex flex-wrap items-center gap-3 rounded-2xl border border-[#cfe0dc] bg-white p-3 text-sm">
               <b>
                 المحدَّدات للإرسال: {audience.length} من {filtered.length}
               </b>
               <button
                 onClick={() => setExcluded({})}
-                className="rounded-lg border border-[#eadfce] px-3 py-1 font-bold"
+                className="rounded-lg border border-[#cfe0dc] px-3 py-1 font-bold"
               >
                 تحديد الكل
               </button>
@@ -428,7 +428,7 @@ export default function CampaignsPage() {
                 onClick={() =>
                   setExcluded(Object.fromEntries(filtered.map((p) => [p.id, true])))
                 }
-                className="rounded-lg border border-[#eadfce] px-3 py-1 font-bold"
+                className="rounded-lg border border-[#cfe0dc] px-3 py-1 font-bold"
               >
                 إلغاء تحديد الكل
               </button>
@@ -436,13 +436,13 @@ export default function CampaignsPage() {
 
             <div className="mb-2 flex items-center justify-between">
               <h2 className="text-lg font-extrabold">المتدربات وإرسال واتساب</h2>
-              <span className="text-xs text-[#657487]">
+              <span className="text-xs text-[#4a6470]">
                 أُرسل: {sentCount} / {withPhone.length}
               </span>
             </div>
 
             {filtered.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#eadfce] bg-white p-8 text-center text-[#657487]">
+              <div className="rounded-2xl border border-dashed border-[#cfe0dc] bg-white p-8 text-center text-[#4a6470]">
                 {consenting.length === 0
                   ? "لا توجد متدربات وافقن على العروض بعد. تظهر هنا من تفعّل الموافقة عند إكمال ملفها أو من حسابها."
                   : "لا توجد نتائج مطابقة للفلاتر."}
@@ -454,7 +454,7 @@ export default function CampaignsPage() {
                   return (
                     <div
                       key={p.id}
-                      className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#eadfce] bg-white p-3 shadow-sm"
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#cfe0dc] bg-white p-3 shadow-sm"
                     >
                       <label className="flex cursor-pointer items-center gap-3">
                         <input
@@ -466,7 +466,7 @@ export default function CampaignsPage() {
                         />
                       <div>
                         <p className="font-bold">{p.full_name || "—"}</p>
-                        <p className="text-xs text-[#657487]" dir="ltr" style={{ textAlign: "right" }}>
+                        <p className="text-xs text-[#4a6470]" dir="ltr" style={{ textAlign: "right" }}>
                           {p.phone || "بدون جوال"} {p.email ? ` · ${p.email}` : ""}
                         </p>
                       </div>
@@ -492,7 +492,7 @@ export default function CampaignsPage() {
                           {sent[p.id] ? "تم النسخ والفتح" : "نسخ الرسالة وفتح المحادثة"}
                         </a>
                       ) : (
-                        <span className="text-xs text-[#9aa5b3]">لا يوجد رقم صالح</span>
+                        <span className="text-xs text-[#5d7682]">لا يوجد رقم صالح</span>
                       )}
                     </div>
                   );

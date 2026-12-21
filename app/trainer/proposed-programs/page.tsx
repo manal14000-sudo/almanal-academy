@@ -1153,12 +1153,12 @@ export default function ProposedProgramsPage() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f8f5ef]"
+        className="flex min-h-screen items-center justify-center bg-[#f2f7f6]"
       >
-        <div className="text-center text-[#102f4c]">
+        <div className="text-center text-[#1d3540]">
           <Loader2
             size={36}
-            className="mx-auto animate-spin text-[#b88739]"
+            className="mx-auto animate-spin text-[#2a6670]"
           />
 
           <p className="mt-4 font-bold">
@@ -1172,12 +1172,12 @@ export default function ProposedProgramsPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+      className="min-h-screen bg-[#f2f7f6] text-[#1d3540]"
     >
       <div className="mx-auto max-w-[1500px] px-4 py-6 sm:px-6 lg:px-10">
         <Link
           href="/trainer"
-          className="mb-5 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+          className="mb-5 inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
         >
           <ArrowRight
             size={16}
@@ -1186,12 +1186,12 @@ export default function ProposedProgramsPage() {
           العودة إلى لوحة المدربة
         </Link>
 
-        <section className="relative mb-7 overflow-hidden rounded-3xl bg-[#123552] p-6 text-white shadow-sm sm:p-8">
+        <section className="relative mb-7 overflow-hidden rounded-3xl bg-[#22404c] p-6 text-white shadow-sm sm:p-8">
           <div className="absolute -left-20 -top-28 h-72 w-72 rounded-full border-[48px] border-white/5" />
 
           <div className="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <div className="flex items-center gap-2 text-[#e8c98e]">
+              <div className="flex items-center gap-2 text-[#e3c27e]">
                 <Sparkles
                   size={18}
                 />
@@ -1210,7 +1210,7 @@ export default function ProposedProgramsPage() {
               </p>
             </div>
 
-            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl border border-white/10 bg-white/10 text-[#e8c98e]">
+            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl border border-white/10 bg-white/10 text-[#e3c27e]">
               <Vote
                 size={38}
               />
@@ -1288,10 +1288,10 @@ export default function ProposedProgramsPage() {
           />
         </section>
 
-        <section className="mb-8 rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-7">
+        <section className="mb-8 rounded-3xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-7">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#e3efec] text-[#2a6670]">
                 <FilePlus2
                   size={22}
                 />
@@ -1302,7 +1302,7 @@ export default function ProposedProgramsPage() {
                   إدارة البرامج المقترحة
                 </h2>
 
-                <p className="mt-1 text-sm text-[#7c8898]">
+                <p className="mt-1 text-sm text-[#4a6470]">
                   أضيفي برنامجًا يدويًا أو اربطيه باحتياج تدريبي سابق.
                 </p>
               </div>
@@ -1320,7 +1320,7 @@ export default function ProposedProgramsPage() {
                     }
                   : openNewForm
               }
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-5 py-3 font-bold text-white"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1d3540] px-5 py-3 font-bold text-white"
             >
               {showForm ? (
                 <>
@@ -1343,7 +1343,7 @@ export default function ProposedProgramsPage() {
           </div>
 
           {showForm && (
-            <div className="mt-7 rounded-3xl border border-[#eadfce] bg-[#fcfaf6] p-5 sm:p-6">
+            <div className="mt-7 rounded-3xl border border-[#cfe0dc] bg-[#f2f7f6] p-5 sm:p-6">
               <h3 className="text-lg font-bold">
                 {editingId
                   ? "تعديل البرنامج المقترح"
@@ -1640,14 +1640,14 @@ export default function ProposedProgramsPage() {
                     !isVisible
                   )
                 }
-                className="mt-5 flex w-full items-center justify-between rounded-2xl border border-[#eadfce] bg-white p-4 text-right"
+                className="mt-5 flex w-full items-center justify-between rounded-2xl border border-[#cfe0dc] bg-white p-4 text-right"
               >
                 <div>
                   <p className="font-bold">
                     إظهار البرنامج للمتدربين
                   </p>
 
-                  <p className="mt-1 text-xs text-[#7c8898]">
+                  <p className="mt-1 text-xs text-[#4a6470]">
                     عند التفعيل يظهر البرنامج في صفحة التصويت لدى المتدرب.
                   </p>
                 </div>
@@ -1655,7 +1655,7 @@ export default function ProposedProgramsPage() {
                 <span
                   className={`relative inline-flex h-7 w-12 shrink-0 rounded-full transition ${
                     isVisible
-                      ? "bg-[#102f4c]"
+                      ? "bg-[#1d3540]"
                       : "bg-[#d4d8dc]"
                   }`}
                 >
@@ -1677,7 +1677,7 @@ export default function ProposedProgramsPage() {
                 disabled={
                   saving
                 }
-                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#b88739] px-5 py-3 font-bold text-white disabled:opacity-60 sm:w-auto"
+                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#2a6670] px-5 py-3 font-bold text-white disabled:opacity-60 sm:w-auto"
               >
                 {saving ? (
                   <>
@@ -1705,17 +1705,17 @@ export default function ProposedProgramsPage() {
         </section>
 
         {programs.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-[#d9ccb9] bg-white px-6 py-16 text-center">
+          <div className="rounded-3xl border border-dashed border-[#cfe0dc] bg-white px-6 py-16 text-center">
             <Target
               size={44}
-              className="mx-auto text-[#b88739]"
+              className="mx-auto text-[#2a6670]"
             />
 
             <h3 className="mt-5 text-xl font-bold">
               لا توجد برامج مقترحة حتى الآن
             </h3>
 
-            <p className="mt-2 text-sm text-[#7c8898]">
+            <p className="mt-2 text-sm text-[#4a6470]">
               أضيفي أول برنامج مقترح ثم افتحي التصويت للمتدربين.
             </p>
           </div>
@@ -1787,13 +1787,13 @@ export default function ProposedProgramsPage() {
                     key={
                       program.id
                     }
-                    className="rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6"
+                    className="rounded-3xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-6"
                   >
                     <div className="flex flex-col gap-6 xl:flex-row xl:items-start xl:justify-between">
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           {program.program_code && (
-                            <span className="rounded-full border border-[#e2c999] bg-[#fff8eb] px-3 py-1 text-xs font-bold text-[#9a6b27]">
+                            <span className="rounded-full border border-[#e2c999] bg-[#e3efec] px-3 py-1 text-xs font-bold text-[#2a6670]">
                               رقم البرنامج:{" "}
                               {
                                 program.program_code
@@ -1820,7 +1820,7 @@ export default function ProposedProgramsPage() {
                           </span>
 
                           {program.category && (
-                            <span className="rounded-full bg-[#f7eddf] px-3 py-1 text-xs font-bold text-[#a8752e]">
+                            <span className="rounded-full bg-[#e3efec] px-3 py-1 text-xs font-bold text-[#2a6670]">
                               {
                                 program.category
                               }
@@ -1865,8 +1865,8 @@ export default function ProposedProgramsPage() {
                         </div>
 
                         <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                          <div className="rounded-2xl bg-[#faf8f4] p-4">
-                            <p className="text-xs text-[#7c8898]">
+                          <div className="rounded-2xl bg-[#f2f7f6] p-4">
+                            <p className="text-xs text-[#4a6470]">
                               بداية التصويت
                             </p>
 
@@ -1877,8 +1877,8 @@ export default function ProposedProgramsPage() {
                             </p>
                           </div>
 
-                          <div className="rounded-2xl bg-[#faf8f4] p-4">
-                            <p className="text-xs text-[#7c8898]">
+                          <div className="rounded-2xl bg-[#f2f7f6] p-4">
+                            <p className="text-xs text-[#4a6470]">
                               نهاية التصويت
                             </p>
 
@@ -1890,14 +1890,14 @@ export default function ProposedProgramsPage() {
                           </div>
                         </div>
 
-                        <div className="mt-6 rounded-3xl border border-[#eee3d3] bg-[#fcfaf6] p-5">
+                        <div className="mt-6 rounded-3xl border border-[#cfe0dc] bg-[#f2f7f6] p-5">
                           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                             <div>
                               <h3 className="font-bold">
                                 نتائج التصويت
                               </h3>
 
-                              <p className="mt-1 text-xs text-[#7c8898]">
+                              <p className="mt-1 text-xs text-[#4a6470]">
                                 إجمالي الأصوات:{" "}
                                 <strong>
                                   {
@@ -1909,7 +1909,7 @@ export default function ProposedProgramsPage() {
 
                             <Vote
                               size={22}
-                              className="text-[#b88739]"
+                              className="text-[#2a6670]"
                             />
                           </div>
 
@@ -2025,7 +2025,7 @@ export default function ProposedProgramsPage() {
                               savingId ===
                               program.id
                             }
-                            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-4 py-3 font-bold text-white disabled:opacity-60"
+                            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1d3540] px-4 py-3 font-bold text-white disabled:opacity-60"
                           >
                             <Vote
                               size={17}
@@ -2053,7 +2053,7 @@ export default function ProposedProgramsPage() {
                               savingId ===
                               program.id
                             }
-                            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#b88739] px-4 py-3 font-bold text-white disabled:opacity-60"
+                            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#2a6670] px-4 py-3 font-bold text-white disabled:opacity-60"
                           >
                             <Clock3
                               size={17}
@@ -2100,7 +2100,7 @@ export default function ProposedProgramsPage() {
                               href={`/trainer/courses/new?proposal=${encodeURIComponent(
                                 program.id
                               )}`}
-                              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#b88739] px-4 py-3 font-bold text-white"
+                              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#2a6670] px-4 py-3 font-bold text-white"
                             >
                               <FilePlus2
                                 size={17}
@@ -2217,13 +2217,13 @@ function StatCard({
   icon: React.ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-[#eee5d8] bg-white p-6 shadow-sm">
+    <div className="rounded-2xl border border-[#cfe0dc] bg-white p-6 shadow-sm">
       <div className="mb-5 flex items-center justify-between gap-4">
-        <span className="text-sm text-[#728196]">
+        <span className="text-sm text-[#4a6470]">
           {title}
         </span>
 
-        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#e3efec] text-[#2a6670]">
           {icon}
         </span>
       </div>
@@ -2232,7 +2232,7 @@ function StatCard({
         {value}
       </div>
 
-      <p className="mt-2 text-xs text-[#8a96a5]">
+      <p className="mt-2 text-xs text-[#4a6470]">
         {subtitle}
       </p>
     </div>
@@ -2245,7 +2245,7 @@ function InfoPill({
   text: string;
 }) {
   return (
-    <span className="rounded-full bg-[#f3f5f7] px-3 py-1.5 text-xs font-bold text-[#657487]">
+    <span className="rounded-full bg-[#e6efed] px-3 py-1.5 text-xs font-bold text-[#4a6470]">
       {text}
     </span>
   );
@@ -2267,14 +2267,14 @@ function VoteProgress({
           {label}
         </span>
 
-        <span className="text-[#758397]">
+        <span className="text-[#4a6470]">
           {count} — {percent}%
         </span>
       </div>
 
       <div className="h-2.5 overflow-hidden rounded-full bg-[#e9e5de]">
         <div
-          className="h-full rounded-full bg-[#b88739]"
+          className="h-full rounded-full bg-[#2a6670]"
           style={{
             width:
               `${percent}%`,

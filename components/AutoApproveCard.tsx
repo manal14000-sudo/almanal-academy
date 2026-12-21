@@ -107,18 +107,18 @@ export function AutoApproveCard({ onChanged }: { onChanged?: () => void }) {
   }
 
   const btn =
-    "rounded-xl border border-[#ded5c7] bg-white px-4 py-2.5 text-sm font-bold transition hover:bg-[#faf7f1] disabled:opacity-60";
+    "rounded-xl border border-[#cfe0dc] bg-white px-4 py-2.5 text-sm font-bold transition hover:bg-[#f2f7f6] disabled:opacity-60";
 
   return (
     <div
       className={`mb-6 rounded-2xl border p-5 ${
-        active ? "border-[#bfe0cc] bg-[#edf6f1]" : "border-[#eee3d3] bg-white"
+        active ? "border-[#bfe0cc] bg-[#edf6f1]" : "border-[#cfe0dc] bg-white"
       }`}
     >
       <p className="text-lg font-bold">
         {permanent ? "القبول التلقائي مفعّل دائمًا" : active ? "القبول التلقائي مفعّل" : "القبول التلقائي متوقف"}
       </p>
-      <p className="mt-1 text-sm leading-7 text-[#758397]">
+      <p className="mt-1 text-sm leading-7 text-[#4a6470]">
         {permanent
           ? "أي عضو جديد يدخل المنصة مباشرة، ويبقى ذلك حتى تضغطي «إيقاف الآن». التسجيل في البرامج وتأكيد الدفع يبقى بموافقتك."
           : active && until
@@ -153,7 +153,7 @@ export function AutoApproveCard({ onChanged }: { onChanged?: () => void }) {
         </button>
       </div>
 
-      {msg && <p className="mt-3 text-sm font-bold text-[#a8752e]">{msg}</p>}
+      {msg && <p className="mt-3 text-sm font-bold text-[#2a6670]">{msg}</p>}
     </div>
   );
 }

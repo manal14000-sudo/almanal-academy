@@ -365,15 +365,15 @@ export default function MembershipRequestPage() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f8f5ef] px-4 text-[#102f4c]"
+        className="flex min-h-screen items-center justify-center bg-[#f2f7f6] px-4 text-[#1d3540]"
       >
         <div className="text-center">
           <Loader2
             size={36}
-            className="mx-auto animate-spin text-[#b88739]"
+            className="mx-auto animate-spin text-[#2a6670]"
           />
 
-          <p className="mt-4 font-bold text-[#758397]">
+          <p className="mt-4 font-bold text-[#4a6470]">
             جاري تحميل تفاصيل الطلب...
           </p>
         </div>
@@ -385,9 +385,9 @@ export default function MembershipRequestPage() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f8f5ef] px-4 text-[#102f4c]"
+        className="flex min-h-screen items-center justify-center bg-[#f2f7f6] px-4 text-[#1d3540]"
       >
-        <div className="w-full max-w-xl rounded-3xl border border-[#eee3d3] bg-white p-6 text-center shadow-sm sm:p-8">
+        <div className="w-full max-w-xl rounded-3xl border border-[#cfe0dc] bg-white p-6 text-center shadow-sm sm:p-8">
           <XCircle
             size={38}
             className="mx-auto text-[#b94a4a]"
@@ -397,14 +397,14 @@ export default function MembershipRequestPage() {
             تعذر فتح الطلب
           </h1>
 
-          <p className="mt-3 leading-7 text-[#758397]">
+          <p className="mt-3 leading-7 text-[#4a6470]">
             {error ||
               "لم يتم العثور على طلب العضوية."}
           </p>
 
           <Link
             href="/trainer/memberships"
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#102f4c] px-5 py-3 font-bold text-white"
+            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#1d3540] px-5 py-3 font-bold text-white"
           >
             <ArrowRight size={16} />
             العودة إلى طلبات العضوية
@@ -423,7 +423,7 @@ export default function MembershipRequestPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+      className="min-h-screen bg-[#f2f7f6] text-[#1d3540]"
     >
       <div className="mx-auto max-w-[1450px] px-4 py-6 sm:px-5 sm:py-8 lg:px-10">
         {/* رأس الصفحة */}
@@ -431,7 +431,7 @@ export default function MembershipRequestPage() {
           <div>
             <Link
               href="/trainer/memberships"
-              className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+              className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
             >
               <ArrowRight size={16} />
               العودة إلى طلبات العضوية
@@ -441,7 +441,7 @@ export default function MembershipRequestPage() {
               تفاصيل طلب العضوية
             </h1>
 
-            <p className="mt-2 text-sm leading-7 text-[#758397] sm:text-base">
+            <p className="mt-2 text-sm leading-7 text-[#4a6470] sm:text-base">
               مراجعة بيانات الطلب واتخاذ الإجراء المناسب.
             </p>
           </div>
@@ -465,10 +465,10 @@ export default function MembershipRequestPage() {
         )}
 
         {/* بطاقة العضو */}
-        <section className="mb-6 rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6 lg:p-8">
+        <section className="mb-6 rounded-3xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-6 lg:p-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-center gap-4 sm:gap-5">
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#f4eadb] text-[#b88739] sm:h-20 sm:w-20 sm:rounded-3xl">
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#e3efec] text-[#2a6670] sm:h-20 sm:w-20 sm:rounded-3xl">
                 <UserRound
                   size={32}
                   className="sm:hidden"
@@ -485,7 +485,7 @@ export default function MembershipRequestPage() {
                   {request.full_name}
                 </h2>
 
-                <p className="mt-2 break-all text-xs text-[#758397] sm:text-sm">
+                <p className="mt-2 break-all text-xs text-[#4a6470] sm:text-sm">
                   رقم الطلب: {request.id}
                 </p>
               </div>
@@ -518,7 +518,7 @@ export default function MembershipRequestPage() {
           {/* المحتوى */}
           <section className="space-y-6">
             {/* البيانات */}
-            <div className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
+            <div className="rounded-2xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-6">
               <SectionHeader
                 icon={
                   <BadgeCheck size={20} />
@@ -563,7 +563,7 @@ export default function MembershipRequestPage() {
             </div>
 
             {/* سجل الحالة */}
-            <div className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
+            <div className="rounded-2xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-6">
               <SectionHeader
                 icon={<Clock3 size={20} />}
                 title="سجل حالة الطلب"
@@ -586,7 +586,7 @@ export default function MembershipRequestPage() {
                         className={`relative z-10 mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
                           item.completed
                             ? "bg-[#eaf6ef] text-[#3d875f]"
-                            : "bg-[#fff4df] text-[#ad772c]"
+                            : "bg-[#e3efec] text-[#2a6670]"
                         }`}
                       >
                         {item.completed ? (
@@ -600,18 +600,18 @@ export default function MembershipRequestPage() {
                         )}
                       </div>
 
-                      <div className="min-w-0 flex-1 rounded-xl bg-[#faf8f4] p-4">
+                      <div className="min-w-0 flex-1 rounded-xl bg-[#f2f7f6] p-4">
                         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                           <h3 className="font-bold">
                             {item.title}
                           </h3>
 
-                          <span className="text-xs text-[#8a96a5]">
+                          <span className="text-xs text-[#4a6470]">
                             {item.date}
                           </span>
                         </div>
 
-                        <p className="mt-2 text-sm leading-6 text-[#758397]">
+                        <p className="mt-2 text-sm leading-6 text-[#4a6470]">
                           {
                             item.description
                           }
@@ -624,7 +624,7 @@ export default function MembershipRequestPage() {
             </div>
 
             {/* ملاحظات الإدارة */}
-            <div className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
+            <div className="rounded-2xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-6">
               <SectionHeader
                 icon={
                   <MessageSquareText
@@ -651,7 +651,7 @@ export default function MembershipRequestPage() {
                   type="button"
                   onClick={saveNotes}
                   disabled={savingNotes}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-5 py-3 text-sm font-bold text-white disabled:opacity-60 sm:w-auto"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1d3540] px-5 py-3 text-sm font-bold text-white disabled:opacity-60 sm:w-auto"
                 >
                   {savingNotes && (
                     <Loader2
@@ -670,17 +670,17 @@ export default function MembershipRequestPage() {
 
           {/* الإجراءات */}
           <aside className="space-y-6">
-            <div className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
+            <div className="rounded-2xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-6">
               <h3 className="text-lg font-bold">
                 حالة الطلب
               </h3>
 
-              <div className="mt-5 rounded-xl bg-[#faf8f4] p-5 text-center">
+              <div className="mt-5 rounded-xl bg-[#f2f7f6] p-5 text-center">
                 <MembershipStatus
                   value={arabicStatus}
                 />
 
-                <p className="mt-3 text-sm leading-6 text-[#758397]">
+                <p className="mt-3 text-sm leading-6 text-[#4a6470]">
                   {getStatusDescription(
                     request.status
                   )}
@@ -688,7 +688,7 @@ export default function MembershipRequestPage() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
+            <div className="rounded-2xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-6">
               <h3 className="mb-5 text-lg font-bold">
                 إجراءات الطلب
               </h3>
@@ -773,7 +773,7 @@ export default function MembershipRequestPage() {
                       "approved"
                     )
                   }
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#b88739] px-4 py-3 font-bold text-[#9d6d2a] disabled:opacity-50"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#2a6670] px-4 py-3 font-bold text-[#2a6670] disabled:opacity-50"
                 >
                   <RotateCcw
                     size={17}
@@ -794,7 +794,7 @@ export default function MembershipRequestPage() {
                       "approved"
                     )
                   }
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#b88739] px-4 py-3 font-bold text-[#9d6d2a] disabled:opacity-50"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#2a6670] px-4 py-3 font-bold text-[#2a6670] disabled:opacity-50"
                 >
                   <UserCheck
                     size={18}
@@ -804,19 +804,19 @@ export default function MembershipRequestPage() {
               )}
             </div>
 
-            <div className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
+            <div className="rounded-2xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-6">
               <h3 className="mb-3 text-lg font-bold">
                 بعد قبول العضوية
               </h3>
 
-              <p className="text-sm leading-7 text-[#758397]">
+              <p className="text-sm leading-7 text-[#4a6470]">
                 بعد الموافقة سيُطلب من المتدرب استكمال بياناته الشخصية:
                 الهوية، تاريخ الميلاد، النوع، المؤهل وجهة العمل.
               </p>
 
               <Link
                 href="/profile/complete"
-                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-[#b88739] px-4 py-3 font-bold text-[#9d6d2a]"
+                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-[#2a6670] px-4 py-3 font-bold text-[#2a6670]"
               >
                 معاينة صفحة استكمال البيانات
                 <ArrowRight size={16} />
@@ -838,7 +838,7 @@ function SectionHeader({
 }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#e3efec] text-[#2a6670]">
         {icon}
       </span>
 
@@ -859,14 +859,14 @@ function InfoItem({
   icon?: ReactNode;
 }) {
   return (
-    <div className="min-w-0 rounded-xl bg-[#faf8f4] p-4">
-      <p className="mb-2 text-xs text-[#7c8898]">
+    <div className="min-w-0 rounded-xl bg-[#f2f7f6] p-4">
+      <p className="mb-2 text-xs text-[#4a6470]">
         {label}
       </p>
 
       <div className="flex min-w-0 items-center gap-2 font-bold">
         {icon && (
-          <span className="shrink-0 text-[#b88739]">
+          <span className="shrink-0 text-[#2a6670]">
             {icon}
           </span>
         )}
@@ -887,8 +887,8 @@ function InfoPill({
   text: string;
 }) {
   return (
-    <span className="inline-flex max-w-full items-center gap-2 rounded-full bg-[#faf8f4] px-4 py-2 text-sm font-bold">
-      <span className="shrink-0 text-[#b88739]">
+    <span className="inline-flex max-w-full items-center gap-2 rounded-full bg-[#f2f7f6] px-4 py-2 text-sm font-bold">
+      <span className="shrink-0 text-[#2a6670]">
         {icon}
       </span>
 
@@ -905,13 +905,13 @@ function MembershipStatus({
   value: ArabicStatus;
 }) {
   let className =
-    "bg-[#f1f1f1] text-[#666]";
+    "bg-[#e6efed] text-[#666]";
 
   if (
     value === "بانتظار القبول"
   ) {
     className =
-      "bg-[#fff4df] text-[#ad772c]";
+      "bg-[#e3efec] text-[#2a6670]";
   }
 
   if (value === "مقبول") {

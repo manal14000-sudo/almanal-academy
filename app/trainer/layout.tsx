@@ -173,12 +173,12 @@ export default function TrainerLayout({
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f8f5ef]"
+        className="flex min-h-screen items-center justify-center bg-[#f2f7f6]"
       >
-        <div className="text-center text-[#102f4c]">
+        <div className="text-center text-[#1d3540]">
           <Loader2
             size={38}
-            className="mx-auto animate-spin text-[#b88739]"
+            className="mx-auto animate-spin text-[#2a6670]"
           />
 
           <p className="mt-4 font-bold">
@@ -197,11 +197,11 @@ export default function TrainerLayout({
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f8f5ef]"
+        className="flex min-h-screen items-center justify-center bg-[#f2f7f6]"
       >
         <Loader2
           size={34}
-          className="animate-spin text-[#b88739]"
+          className="animate-spin text-[#2a6670]"
         />
       </main>
     );

@@ -186,22 +186,22 @@ export default function DiscountsPage() {
     id ? courses.find((c) => c.id === id)?.title || "دورة" : "كل الدورات";
 
   return (
-    <main dir="rtl" className="min-h-screen bg-[#f8f5ef] text-[#102f4c]">
+    <main dir="rtl" className="min-h-screen bg-[#f2f7f6] text-[#1d3540]">
       <div className="mx-auto max-w-5xl px-4 py-8">
         <Link
           href="/trainer"
-          className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-[#9d6d2a]"
+          className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
         >
           <ArrowRight size={16} /> العودة إلى لوحة المدربة
         </Link>
 
         <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f1e6d3] text-[#b88739]">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#e3efec] text-[#2a6670]">
             <Tag size={24} />
           </div>
           <div>
             <h1 className="text-2xl font-extrabold">أكواد الخصم</h1>
-            <p className="text-sm text-[#657487]">
+            <p className="text-sm text-[#4a6470]">
               حددي مبلغ الخصم وعدد المتدربات المستفيدات (مثل أول 30 متدربة) لتحفيز التسجيل المبكر.
             </p>
           </div>
@@ -220,7 +220,7 @@ export default function DiscountsPage() {
 
         <form
           onSubmit={create}
-          className="mb-8 grid gap-4 rounded-2xl border border-[#eadfce] bg-white p-5 shadow-sm sm:grid-cols-2"
+          className="mb-8 grid gap-4 rounded-2xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:grid-cols-2"
         >
           <div>
             <label className="mb-2 block text-sm font-bold">الكود</label>
@@ -234,7 +234,7 @@ export default function DiscountsPage() {
               <button
                 type="button"
                 onClick={() => setCode(randomCode())}
-                className="rounded-xl border border-[#eadfce] px-3"
+                className="rounded-xl border border-[#cfe0dc] px-3"
                 title="كود عشوائي"
               >
                 <RefreshCw size={16} />
@@ -308,7 +308,7 @@ export default function DiscountsPage() {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#102f4c] px-6 py-3 font-bold text-white disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#1d3540] px-6 py-3 font-bold text-white disabled:opacity-60"
             >
               {saving ? <Loader2 size={18} className="animate-spin" /> : <Plus size={18} />}
               إنشاء الكود
@@ -319,11 +319,11 @@ export default function DiscountsPage() {
         <h2 className="mb-3 text-lg font-extrabold">الأكواد الحالية</h2>
 
         {loading ? (
-          <div className="flex items-center gap-2 text-[#657487]">
+          <div className="flex items-center gap-2 text-[#4a6470]">
             <Loader2 className="animate-spin" size={18} /> جاري التحميل...
           </div>
         ) : codes.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[#eadfce] bg-white p-8 text-center text-[#657487]">
+          <div className="rounded-2xl border border-dashed border-[#cfe0dc] bg-white p-8 text-center text-[#4a6470]">
             لا توجد أكواد بعد.
           </div>
         ) : (
@@ -342,16 +342,16 @@ export default function DiscountsPage() {
               return (
                 <div
                   key={item.id}
-                  className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#eadfce] bg-white p-4 shadow-sm"
+                  className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#cfe0dc] bg-white p-4 shadow-sm"
                 >
                   <div>
                     <p className="font-mono text-xl font-extrabold tracking-wider" dir="ltr">
                       {item.code}
                     </p>
-                    <p className="mt-1 text-sm text-[#657487]">
+                    <p className="mt-1 text-sm text-[#4a6470]">
                       خصم {Number(item.amount).toLocaleString()} ر.س — {courseName(item.course_id)}
                     </p>
-                    {item.note && <p className="mt-1 text-xs text-[#9aa5b3]">{item.note}</p>}
+                    {item.note && <p className="mt-1 text-xs text-[#5d7682]">{item.note}</p>}
                   </div>
 
                   <div className="text-sm">
@@ -360,7 +360,7 @@ export default function DiscountsPage() {
                       {item.max_uses !== null ? ` / ${item.max_uses}` : " (غير محدود)"}
                     </p>
                     {item.expires_at && (
-                      <p className="text-xs text-[#657487]">
+                      <p className="text-xs text-[#4a6470]">
                         ينتهي {new Date(item.expires_at).toLocaleDateString("ar-SA")}
                       </p>
                     )}
@@ -378,7 +378,7 @@ export default function DiscountsPage() {
                     </span>
                     <button
                       onClick={() => toggle(item)}
-                      className="rounded-xl border border-[#eadfce] px-3 py-2 text-xs font-bold"
+                      className="rounded-xl border border-[#cfe0dc] px-3 py-2 text-xs font-bold"
                     >
                       {item.is_active ? "إيقاف" : "تفعيل"}
                     </button>

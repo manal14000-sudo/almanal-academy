@@ -95,14 +95,14 @@ export default function NotificationSettingsCard() {
   ];
 
   return (
-    <section className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
+    <section className="rounded-2xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-6">
       <div className="mb-4 flex items-center gap-3">
-        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#e3efec] text-[#2a6670]">
           <BellRing size={21} />
         </span>
         <div>
           <h2 className="text-lg font-bold">تنبيهات المدربة</h2>
-          <p className="text-sm text-[#758397]">يصلك إيميل فوري عند حدوث أي من الأحداث التالية.</p>
+          <p className="text-sm text-[#4a6470]">يصلك إيميل فوري عند حدوث أي من الأحداث التالية.</p>
         </div>
       </div>
 
@@ -117,16 +117,16 @@ export default function NotificationSettingsCard() {
               value={row.email || ""}
               onChange={(e) => setRow({ ...row, email: e.target.value })}
               placeholder="name@example.com"
-              className="mt-1 w-full rounded-xl border border-[#e6dccb] px-3 py-2.5 text-sm outline-none focus:border-[#b88739]"
+              className="mt-1 w-full rounded-xl border border-[#cfe0dc] px-3 py-2.5 text-sm outline-none focus:border-[#2a6670]"
             />
-            <span className="mt-1 block text-xs font-normal text-[#8a96a5]">
+            <span className="mt-1 block text-xs font-normal text-[#4a6470]">
               تقدرين تغيّرينه في أي وقت. اتركيه فارغًا لإيقاف كل التنبيهات.
             </span>
           </label>
 
           <div className="space-y-2">
             {toggles.map(([k, label]) => (
-              <label key={k} className="flex items-center gap-3 rounded-xl bg-[#faf8f4] px-4 py-3 text-sm font-bold">
+              <label key={k} className="flex items-center gap-3 rounded-xl bg-[#f2f7f6] px-4 py-3 text-sm font-bold">
                 <input
                   type="checkbox"
                   className="h-4 w-4"
@@ -148,7 +148,7 @@ export default function NotificationSettingsCard() {
           <button
             onClick={save}
             disabled={saving}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#b88739] px-5 py-3 text-sm font-bold text-white disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#2a6670] px-5 py-3 text-sm font-bold text-white disabled:opacity-60"
           >
             {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
             حفظ التنبيهات

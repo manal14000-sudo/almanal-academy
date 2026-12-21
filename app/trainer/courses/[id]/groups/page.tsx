@@ -694,12 +694,12 @@ export default function CourseGroupsPage() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f8f5ef]"
+        className="flex min-h-screen items-center justify-center bg-[#f2f7f6]"
       >
-        <div className="text-center text-[#102f4c]">
+        <div className="text-center text-[#1d3540]">
           <Loader2
             size={36}
-            className="mx-auto animate-spin text-[#b88739]"
+            className="mx-auto animate-spin text-[#2a6670]"
           />
 
           <p className="mt-4 font-bold">
@@ -713,14 +713,14 @@ export default function CourseGroupsPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+      className="min-h-screen bg-[#f2f7f6] text-[#1d3540]"
     >
       <div className="mx-auto max-w-[1350px] px-4 py-7 sm:px-6 lg:px-10">
         <div className="mb-7 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <Link
               href="/trainer"
-              className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+              className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
             >
               <ArrowRight
                 size={16}
@@ -729,7 +729,7 @@ export default function CourseGroupsPage() {
               العودة إلى لوحة المدربة
             </Link>
 
-            <p className="text-sm font-bold text-[#b88739]">
+            <p className="text-sm font-bold text-[#2a6670]">
               إدارة مجموعات البرنامج
             </p>
 
@@ -738,7 +738,7 @@ export default function CourseGroupsPage() {
                 "المجموعات"}
             </h1>
 
-            <p className="mt-3 max-w-2xl text-sm leading-7 text-[#758397]">
+            <p className="mt-3 max-w-2xl text-sm leading-7 text-[#4a6470]">
               أغلقي التسجيل في المجموعة الحالية، وافتحي مجموعة جديدة لنفس البرنامج عند الحاجة، مع الاحتفاظ بكل تسجيلات المجموعات السابقة.
             </p>
           </div>
@@ -753,7 +753,7 @@ export default function CourseGroupsPage() {
             disabled={
               refreshing
             }
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#ded5c7] bg-white px-4 py-3 text-sm font-bold shadow-sm disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#cfe0dc] bg-white px-4 py-3 text-sm font-bold shadow-sm disabled:opacity-50"
           >
             <RefreshCw
               size={17}
@@ -790,7 +790,7 @@ export default function CourseGroupsPage() {
           <div className="mb-4 flex items-center gap-2">
             <DoorOpen
               size={20}
-              className="text-[#b88739]"
+              className="text-[#2a6670]"
             />
 
             <h2 className="text-xl font-bold">
@@ -817,17 +817,17 @@ export default function CourseGroupsPage() {
               }
             />
           ) : (
-            <div className="rounded-3xl border border-dashed border-[#d9c7aa] bg-white p-8 text-center shadow-sm">
+            <div className="rounded-3xl border border-dashed border-[#cfe0dc] bg-white p-8 text-center shadow-sm">
               <Lock
                 size={42}
-                className="mx-auto text-[#b88739]"
+                className="mx-auto text-[#2a6670]"
               />
 
               <h3 className="mt-4 text-xl font-bold">
                 لا توجد مجموعة مفتوحة للتسجيل
               </h3>
 
-              <p className="mt-2 text-sm leading-7 text-[#758397]">
+              <p className="mt-2 text-sm leading-7 text-[#4a6470]">
                 يمكنك فتح مجموعة جديدة لنفس البرنامج دون إنشاء برنامج جديد.
               </p>
             </div>
@@ -844,7 +844,7 @@ export default function CourseGroupsPage() {
                   true
                 )
               }
-              className="flex w-full items-center justify-center gap-3 rounded-2xl bg-[#102f4c] px-5 py-4 font-bold text-white shadow-sm sm:w-auto"
+              className="flex w-full items-center justify-center gap-3 rounded-2xl bg-[#1d3540] px-5 py-4 font-bold text-white shadow-sm sm:w-auto"
             >
               <Plus
                 size={19}
@@ -853,14 +853,14 @@ export default function CourseGroupsPage() {
               فتح مجموعة جديدة
             </button>
           ) : (
-            <div className="rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
+            <div className="rounded-3xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-6">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                   <h2 className="text-xl font-bold">
                     فتح مجموعة جديدة
                   </h2>
 
-                  <p className="mt-2 text-sm leading-7 text-[#758397]">
+                  <p className="mt-2 text-sm leading-7 text-[#4a6470]">
                     عند إنشاء المجموعة الجديدة سيُغلق التسجيل تلقائيًا في أي مجموعة مفتوحة سابقة لهذا البرنامج.
                   </p>
                 </div>
@@ -872,7 +872,7 @@ export default function CourseGroupsPage() {
                       false
                     )
                   }
-                  className="rounded-xl border border-[#ded5c7] px-4 py-2 text-sm font-bold"
+                  className="rounded-xl border border-[#cfe0dc] px-4 py-2 text-sm font-bold"
                 >
                   إلغاء
                 </button>
@@ -904,7 +904,7 @@ export default function CourseGroupsPage() {
                     className="input-style"
                   />
 
-                  <p className="mt-2 text-xs leading-6 text-[#7c8898]">
+                  <p className="mt-2 text-xs leading-6 text-[#4a6470]">
                     إذا تركته فارغًا سيضع النظام اسمًا تلقائيًا مثل: المجموعة 2.
                   </p>
                 </Field>
@@ -998,7 +998,7 @@ export default function CourseGroupsPage() {
                 disabled={
                   creating
                 }
-                className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-5 py-4 font-bold text-white disabled:opacity-50 sm:w-auto"
+                className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#1d3540] px-5 py-4 font-bold text-white disabled:opacity-50 sm:w-auto"
               >
                 {creating ? (
                   <>
@@ -1028,7 +1028,7 @@ export default function CourseGroupsPage() {
           <div className="mb-4 flex items-center gap-2">
             <History
               size={20}
-              className="text-[#b88739]"
+              className="text-[#2a6670]"
             />
 
             <h2 className="text-xl font-bold">
@@ -1038,7 +1038,7 @@ export default function CourseGroupsPage() {
 
           {previousGroups.length ===
           0 ? (
-            <div className="rounded-2xl border border-[#eee3d3] bg-white p-6 text-center text-sm text-[#758397] shadow-sm">
+            <div className="rounded-2xl border border-[#cfe0dc] bg-white p-6 text-center text-sm text-[#4a6470] shadow-sm">
               لا توجد مجموعات سابقة حتى الآن.
             </div>
           ) : (
@@ -1088,7 +1088,7 @@ function CurrentGroupCard({
               التسجيل مفتوح
             </span>
 
-            <span className="rounded-full bg-[#f4efe7] px-3 py-1 text-xs font-bold text-[#8b6b36]">
+            <span className="rounded-full bg-[#e6efed] px-3 py-1 text-xs font-bold text-[#2a6670]">
               المجموعة رقم{" "}
               {group.group_number}
             </span>
@@ -1189,7 +1189,7 @@ function PreviousGroupCard({
   registrationsCount: number;
 }) {
   return (
-    <article className="rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm">
+    <article className="rounded-3xl border border-[#cfe0dc] bg-white p-5 shadow-sm">
       <div className="flex items-start justify-between gap-4">
         <div>
           <span
@@ -1209,14 +1209,14 @@ function PreviousGroupCard({
             {group.name}
           </h3>
 
-          <p className="mt-1 text-xs text-[#8a96a5]">
+          <p className="mt-1 text-xs text-[#4a6470]">
             المجموعة رقم{" "}
             {group.group_number}
           </p>
         </div>
 
-        <div className="rounded-xl bg-[#faf8f4] px-4 py-3 text-center">
-          <p className="text-xs text-[#7c8898]">
+        <div className="rounded-xl bg-[#f2f7f6] px-4 py-3 text-center">
+          <p className="text-xs text-[#4a6470]">
             المسجلون
           </p>
 
@@ -1285,8 +1285,8 @@ function InfoBox({
   value: string;
 }) {
   return (
-    <div className="rounded-xl bg-[#faf8f4] p-4">
-      <div className="flex items-center gap-2 text-xs text-[#7c8898]">
+    <div className="rounded-xl bg-[#f2f7f6] p-4">
+      <div className="flex items-center gap-2 text-xs text-[#4a6470]">
         {icon}
 
         {label}

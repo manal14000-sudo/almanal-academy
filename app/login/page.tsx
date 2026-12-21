@@ -559,14 +559,14 @@ export default function LoginPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+      className="aamaq-home min-h-screen bg-[var(--s1)] text-[var(--ink)]"
     >
-      <div className="grid min-h-screen lg:grid-cols-2">
+      <div className="aamaq-home grid min-h-screen lg:grid-cols-2">
         {/* الجانب التعريفي */}
-        <section className="relative hidden overflow-hidden bg-[#123552] p-10 text-white lg:flex lg:flex-col lg:justify-between xl:p-12">
+        <section className="relative hidden overflow-hidden bg-[var(--s3)] p-10 text-white lg:flex lg:flex-col lg:justify-between xl:p-12">
           <div className="absolute -left-24 -top-24 h-80 w-80 rounded-full border-[50px] border-white/5" />
 
-          <div className="absolute -bottom-24 right-20 h-72 w-72 rounded-full bg-[#b88739]/10 blur-2xl" />
+          <div className="absolute -bottom-24 right-20 h-72 w-72 rounded-full bg-white/5 blur-2xl" />
 
           <div className="relative z-10">
             <div className="mb-12">
@@ -576,7 +576,7 @@ export default function LoginPage() {
                 أعماق
               </h1>
 
-              <p className="mt-2 text-[#e6c791]">
+              <p className="mt-2 text-[var(--s3-mut)]">
                 للتدريب والتطوير
               </p>
             </div>
@@ -592,8 +592,8 @@ export default function LoginPage() {
             </p>
 
             {nextPath && (
-              <div className="mt-7 max-w-xl rounded-2xl border border-[#e6c791]/20 bg-[#e6c791]/10 p-5">
-                <p className="font-bold text-[#f0d6a5]">
+              <div className="mt-7 max-w-xl rounded-2xl border border-white/20 bg-white/10 p-5">
+                <p className="font-bold text-[var(--s3-ink)]">
                   اختيارك محفوظ
                 </p>
 
@@ -620,7 +620,7 @@ export default function LoginPage() {
           <div className="w-full max-w-xl">
             <Link
               href="/"
-              className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e] sm:mb-8"
+              className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-[var(--accent)] sm:mb-8"
             >
               <ArrowRight
                 size={16}
@@ -630,7 +630,7 @@ export default function LoginPage() {
             </Link>
 
             <div className="mb-7 sm:mb-8">
-              <p className="mb-2 text-sm font-bold text-[#a8752e]">
+              <p className="mb-2 text-sm font-bold text-[var(--accent)]">
                 تسجيل الدخول
               </p>
 
@@ -638,13 +638,13 @@ export default function LoginPage() {
                 الدخول إلى الحساب
               </h1>
 
-              <p className="mt-3 leading-7 text-[#758397]">
+              <p className="mt-3 leading-7 text-[var(--mut)]">
                 أدخل البريد الإلكتروني وكلمة
                 المرور للدخول إلى الأكاديمية.
               </p>
 
               {nextPath && (
-                <div className="mt-4 rounded-xl border border-[#ead8b9] bg-[#fff8eb] px-4 py-3 text-sm font-bold leading-6 text-[#9a6b27]">
+                <div className="mt-4 rounded-xl border border-[var(--line)] bg-[var(--chip)] px-4 py-3 text-sm font-bold leading-6 text-[var(--chip-ink)]">
                   بعد تسجيل الدخول ستعود مباشرة
                   إلى البرنامج الذي اخترته.
                 </div>
@@ -677,7 +677,7 @@ export default function LoginPage() {
                 <div className="relative">
                   <Mail
                     size={18}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8a96a5]"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--mut)]"
                   />
 
                   <input
@@ -719,7 +719,7 @@ export default function LoginPage() {
                 <div className="relative">
                   <LockKeyhole
                     size={18}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8a96a5]"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--mut)]"
                   />
 
                   <input
@@ -760,7 +760,7 @@ export default function LoginPage() {
                           !current
                       )
                     }
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-[#7c8898]"
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--mut)]"
                     aria-label={
                       showPassword
                         ? "إخفاء كلمة المرور"
@@ -782,7 +782,7 @@ export default function LoginPage() {
 
               {/* تذكرني + نسيت كلمة المرور */}
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <label className="inline-flex cursor-pointer items-center gap-3 text-sm font-bold text-[#3d4a5c]">
+                <label className="inline-flex cursor-pointer items-center gap-3 text-sm font-bold text-[var(--ink)]">
                   <input
                     type="checkbox"
                     checked={
@@ -796,7 +796,7 @@ export default function LoginPage() {
                           .checked
                       )
                     }
-                    className="h-5 w-5 cursor-pointer accent-[#b88739]"
+                    className="h-5 w-5 cursor-pointer accent-[#2a6670]"
                   />
 
                   تذكرني على هذا الجهاز
@@ -804,7 +804,7 @@ export default function LoginPage() {
 
                 <Link
                   href="/forgot-password"
-                  className="text-sm font-bold text-[#a8752e]"
+                  className="text-sm font-bold text-[var(--accent)]"
                 >
                   نسيت كلمة المرور؟
                 </Link>
@@ -816,7 +816,7 @@ export default function LoginPage() {
                 disabled={
                   loading
                 }
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-5 py-3.5 font-bold text-white transition hover:bg-[#173e61] disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--btn)] px-5 py-3.5 font-bold text-[var(--btn-ink)] transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <LogIn
                   size={18}
@@ -827,14 +827,14 @@ export default function LoginPage() {
                   : "تسجيل الدخول"}
               </button>
 
-              <p className="text-center text-sm text-[#758397]">
+              <p className="text-center text-sm text-[var(--mut)]">
                 ليس لديك عضوية؟
 
                 <Link
                   href={
                     registerHref
                   }
-                  className="mr-1 font-bold text-[#a8752e]"
+                  className="mr-1 font-bold text-[var(--accent)]"
                 >
                   إرسال طلب عضوية
                 </Link>

@@ -338,7 +338,7 @@ export default function CourseAccessPage() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f8f5ef] text-[#102f4c]"
+        className="flex min-h-screen items-center justify-center bg-[#f2f7f6] text-[#1d3540]"
       >
         <div className="flex items-center gap-3 font-bold">
           <Loader2 className="animate-spin" size={22} />
@@ -349,18 +349,18 @@ export default function CourseAccessPage() {
   }
 
   return (
-    <main dir="rtl" className="min-h-screen bg-[#f8f5ef] text-[#102f4c]">
+    <main dir="rtl" className="min-h-screen bg-[#f2f7f6] text-[#1d3540]">
       <div className="mx-auto max-w-[1100px] px-4 py-7 sm:px-6">
         <Link
           href={`/trainer/courses/${courseId}/manage`}
-          className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+          className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
         >
           <ArrowRight size={16} />
           العودة إلى إدارة البرنامج
         </Link>
 
         <h1 className="text-3xl font-bold">فتح المحتوى للمتدربات</h1>
-        <p className="mt-2 text-sm leading-7 text-[#697789]">
+        <p className="mt-2 text-sm leading-7 text-[#4a6470]">
           {course?.title ? `برنامج «${course.title}» فقط. ` : ""}
           أي فتح أو إغلاق هنا يخص متدربات هذا البرنامج وحده، ولا يمس بقية البرامج.
         </p>
@@ -379,27 +379,27 @@ export default function CourseAccessPage() {
         )}
 
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-3xl border border-[#eee3d3] bg-white p-5">
-            <div className="flex items-center gap-2 text-sm text-[#697789]">
+          <div className="rounded-3xl border border-[#cfe0dc] bg-white p-5">
+            <div className="flex items-center gap-2 text-sm text-[#4a6470]">
               <UsersRound size={17} /> إجمالي المسجلات
             </div>
             <p className="mt-2 text-3xl font-bold">{rows.length}</p>
           </div>
-          <div className="rounded-3xl border border-[#eee3d3] bg-white p-5">
-            <div className="flex items-center gap-2 text-sm text-[#697789]">
+          <div className="rounded-3xl border border-[#cfe0dc] bg-white p-5">
+            <div className="flex items-center gap-2 text-sm text-[#4a6470]">
               <PlayCircle size={17} /> فُتحت لهن التسجيلات
             </div>
             <p className="mt-2 text-3xl font-bold">{unlockedRecordings}</p>
           </div>
-          <div className="rounded-3xl border border-[#eee3d3] bg-white p-5">
-            <div className="flex items-center gap-2 text-sm text-[#697789]">
+          <div className="rounded-3xl border border-[#cfe0dc] bg-white p-5">
+            <div className="flex items-center gap-2 text-sm text-[#4a6470]">
               <BookOpen size={17} /> فُتحت لهن الحقيبة
             </div>
             <p className="mt-2 text-3xl font-bold">{unlockedMaterials}</p>
           </div>
         </div>
 
-        <section className="mt-6 rounded-3xl border border-[#eee3d3] bg-white p-5 sm:p-6">
+        <section className="mt-6 rounded-3xl border border-[#cfe0dc] bg-white p-5 sm:p-6">
           <h2 className="text-lg font-bold">فتح أو إغلاق دفعة واحدة</h2>
 
           <div className="mt-5 grid gap-6 lg:grid-cols-2">
@@ -416,8 +416,8 @@ export default function CourseAccessPage() {
                     }}
                     className={`flex-1 rounded-xl border px-4 py-3 text-sm font-bold ${
                       action === a
-                        ? "border-[#102f4c] bg-[#102f4c] text-white"
-                        : "border-[#d8c099] bg-white text-[#a8752e]"
+                        ? "border-[#1d3540] bg-[#1d3540] text-white"
+                        : "border-[#cfe0dc] bg-white text-[#2a6670]"
                     }`}
                   >
                     {a === "open" ? "فتح" : "إغلاق"}
@@ -434,7 +434,7 @@ export default function CourseAccessPage() {
                     setOpenRecordings(e.target.checked);
                     setConfirming(false);
                   }}
-                  className="h-4 w-4 accent-[#b88739]"
+                  className="h-4 w-4 accent-[#2a6670]"
                 />
                 تسجيلات اللقاءات
               </label>
@@ -446,7 +446,7 @@ export default function CourseAccessPage() {
                     setOpenMaterials(e.target.checked);
                     setConfirming(false);
                   }}
-                  className="h-4 w-4 accent-[#b88739]"
+                  className="h-4 w-4 accent-[#2a6670]"
                 />
                 الحقيبة التدريبية (الملفات المخصصة لباقات معينة)
               </label>
@@ -474,7 +474,7 @@ export default function CourseAccessPage() {
                         setAudience(key);
                         setConfirming(false);
                       }}
-                      className="h-4 w-4 accent-[#b88739]"
+                      className="h-4 w-4 accent-[#2a6670]"
                     />
                     {label}
                   </label>
@@ -483,7 +483,7 @@ export default function CourseAccessPage() {
 
               {audience === "first" && (
                 <div className="mt-4">
-                  <label className="mb-1 block text-xs font-bold text-[#697789]">
+                  <label className="mb-1 block text-xs font-bold text-[#4a6470]">
                     العدد
                   </label>
                   <input
@@ -501,7 +501,7 @@ export default function CourseAccessPage() {
 
               {(audience === "first" || audience === "package") && (
                 <div className="mt-4">
-                  <label className="mb-1 block text-xs font-bold text-[#697789]">
+                  <label className="mb-1 block text-xs font-bold text-[#4a6470]">
                     {audience === "first"
                       ? "من أي باقة؟ (اختياري)"
                       : "اختاري الباقة"}
@@ -534,14 +534,14 @@ export default function CourseAccessPage() {
                     setPaidOnly(e.target.checked);
                     setConfirming(false);
                   }}
-                  className="h-4 w-4 accent-[#b88739]"
+                  className="h-4 w-4 accent-[#2a6670]"
                 />
                 احتساب المعتمدات والمسددات فقط (حسب ترتيب وقت التسجيل)
               </label>
             </div>
           </div>
 
-          <div className="mt-6 rounded-2xl bg-[#faf8f4] p-4 text-sm leading-7">
+          <div className="mt-6 rounded-2xl bg-[#f2f7f6] p-4 text-sm leading-7">
             {nothingChosen ? (
               "اختاري التسجيلات أو الحقيبة أولًا."
             ) : audience === "package" && !packageId ? (
@@ -566,13 +566,13 @@ export default function CourseAccessPage() {
               type="button"
               disabled={busy || !targets.length || nothingChosen}
               onClick={() => setConfirming(true)}
-              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#102f4c] px-5 py-3 text-sm font-bold text-white disabled:opacity-40"
+              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#1d3540] px-5 py-3 text-sm font-bold text-white disabled:opacity-40"
             >
               {action === "open" ? <Unlock size={17} /> : <LockKeyhole size={17} />}
               تنفيذ
             </button>
           ) : (
-            <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-[#d8c099] bg-[#fbf3e4] p-4 text-sm">
+            <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-[#cfe0dc] bg-[#fbf3e4] p-4 text-sm">
               <span className="font-bold">
                 تأكيد: {action === "open" ? "فتح" : "إغلاق"} لعدد{" "}
                 {targets.length} متدربة؟
@@ -581,7 +581,7 @@ export default function CourseAccessPage() {
                 type="button"
                 disabled={busy}
                 onClick={applyBulk}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#102f4c] px-4 py-2 font-bold text-white disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#1d3540] px-4 py-2 font-bold text-white disabled:opacity-50"
               >
                 {busy && <Loader2 className="animate-spin" size={15} />}
                 نعم، نفّذي
@@ -589,7 +589,7 @@ export default function CourseAccessPage() {
               <button
                 type="button"
                 onClick={() => setConfirming(false)}
-                className="rounded-xl border border-[#d8c099] bg-white px-4 py-2 font-bold text-[#a8752e]"
+                className="rounded-xl border border-[#cfe0dc] bg-white px-4 py-2 font-bold text-[#2a6670]"
               >
                 إلغاء
               </button>
@@ -597,13 +597,13 @@ export default function CourseAccessPage() {
           )}
         </section>
 
-        <section className="mt-6 rounded-3xl border border-[#eee3d3] bg-white p-5 sm:p-6">
+        <section className="mt-6 rounded-3xl border border-[#cfe0dc] bg-white p-5 sm:p-6">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold">المسجلات ({rows.length})</h2>
             <button
               type="button"
               onClick={load}
-              className="inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+              className="inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
             >
               <RefreshCw size={15} />
               تحديث
@@ -613,7 +613,7 @@ export default function CourseAccessPage() {
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[640px] text-right text-sm">
               <thead>
-                <tr className="border-b border-[#eee3d3] text-xs text-[#697789]">
+                <tr className="border-b border-[#cfe0dc] text-xs text-[#4a6470]">
                   <th className="py-3">الترتيب</th>
                   <th>المتدربة</th>
                   <th>الباقة</th>
@@ -625,7 +625,7 @@ export default function CourseAccessPage() {
               <tbody>
                 {rows.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="py-8 text-center text-[#697789]">
+                    <td colSpan={6} className="py-8 text-center text-[#4a6470]">
                       لا توجد مسجلات في هذا البرنامج بعد.
                     </td>
                   </tr>
@@ -641,12 +641,12 @@ export default function CourseAccessPage() {
                         <div className="font-bold">
                           {person?.full_name || "—"}
                         </div>
-                        <div className="text-xs text-[#697789]">
+                        <div className="text-xs text-[#4a6470]">
                           {person?.email || ""}
                         </div>
                       </td>
                       <td>{packageName(r.package_id)}</td>
-                      <td className="text-xs text-[#697789]">
+                      <td className="text-xs text-[#4a6470]">
                         {formatDate(r.created_at)}
                       </td>
                       {(
@@ -660,7 +660,7 @@ export default function CourseAccessPage() {
                             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold ${
                               r[field]
                                 ? "bg-green-50 text-green-700"
-                                : "bg-[#f5f6f7] text-[#697789]"
+                                : "bg-[#f5f6f7] text-[#4a6470]"
                             }`}
                           >
                             {r[field] ? (
@@ -679,7 +679,7 @@ export default function CourseAccessPage() {
             </table>
           </div>
 
-          <p className="mt-4 text-xs leading-6 text-[#697789]">
+          <p className="mt-4 text-xs leading-6 text-[#4a6470]">
             ملاحظة: المتدربة تشاهد التسجيلات إذا كانت باقتها تشمل التسجيلات، أو إذا فتحتِها لها هنا. والترتيب يُحسب حسب وقت التسجيل ضمن المسجلات المؤهلة.
           </p>
         </section>

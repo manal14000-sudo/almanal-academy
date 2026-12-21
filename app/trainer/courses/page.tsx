@@ -300,12 +300,12 @@ export default function CoursesPage() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f8f5ef]"
+        className="flex min-h-screen items-center justify-center bg-[#f2f7f6]"
       >
-        <div className="text-center text-[#102f4c]">
+        <div className="text-center text-[#1d3540]">
           <Loader2
             size={34}
-            className="mx-auto animate-spin text-[#b88739]"
+            className="mx-auto animate-spin text-[#2a6670]"
           />
 
           <p className="mt-4 font-bold">
@@ -319,14 +319,14 @@ export default function CoursesPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+      className="min-h-screen bg-[#f2f7f6] text-[#1d3540]"
     >
       <div className="mx-auto max-w-[1500px] px-5 py-8 lg:px-10">
         <div className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <Link
               href="/trainer"
-              className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+              className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
             >
               <ArrowRight
                 size={16}
@@ -339,7 +339,7 @@ export default function CoursesPage() {
               الدورات التدريبية
             </h1>
 
-            <p className="mt-2 text-[#758397]">
+            <p className="mt-2 text-[#4a6470]">
               إدارة جميع الدورات
               المتزامنة وغير المتزامنة
               من مكان واحد.
@@ -348,7 +348,7 @@ export default function CoursesPage() {
 
           <Link
             href="/trainer/courses/new"
-            className="flex items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-6 py-3 font-bold text-white"
+            className="flex items-center justify-center gap-2 rounded-xl bg-[#1d3540] px-6 py-3 font-bold text-white"
           >
             <Plus
               size={19}
@@ -414,12 +414,12 @@ export default function CoursesPage() {
           />
         </section>
 
-        <section className="mb-7 rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm">
+        <section className="mb-7 rounded-2xl border border-[#cfe0dc] bg-white p-5 shadow-sm">
           <div className="flex flex-col gap-4 xl:flex-row">
             <div className="relative flex-1">
               <Search
                 size={18}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8a96a5]"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#4a6470]"
               />
 
               <input
@@ -431,7 +431,7 @@ export default function CoursesPage() {
                   )
                 }
                 placeholder="البحث باسم الدورة..."
-                className="w-full rounded-xl border border-[#e7ded0] bg-[#fcfbf8] py-3 pl-4 pr-12 outline-none focus:border-[#b88739]"
+                className="w-full rounded-xl border border-[#cfe0dc] bg-[#f2f7f6] py-3 pl-4 pr-12 outline-none focus:border-[#2a6670]"
               />
             </div>
 
@@ -442,7 +442,7 @@ export default function CoursesPage() {
                   event.target.value
                 )
               }
-              className="rounded-xl border border-[#e7ded0] bg-white px-5 py-3 outline-none"
+              className="rounded-xl border border-[#cfe0dc] bg-white px-5 py-3 outline-none"
             >
               <option value="all">
                 جميع أنواع التدريب
@@ -468,7 +468,7 @@ export default function CoursesPage() {
                   event.target.value
                 )
               }
-              className="rounded-xl border border-[#e7ded0] bg-white px-5 py-3 outline-none"
+              className="rounded-xl border border-[#cfe0dc] bg-white px-5 py-3 outline-none"
             >
               <option value="all">
                 جميع الحالات
@@ -498,7 +498,7 @@ export default function CoursesPage() {
                   "all"
                 );
               }}
-              className="flex items-center justify-center gap-2 rounded-xl border border-[#b88739] px-5 py-3 font-bold text-[#9d6d2a]"
+              className="flex items-center justify-center gap-2 rounded-xl border border-[#2a6670] px-5 py-3 font-bold text-[#2a6670]"
             >
               <Filter
                 size={17}
@@ -514,24 +514,24 @@ export default function CoursesPage() {
             جميع الدورات
           </h2>
 
-          <p className="mt-1 text-sm text-[#7c8898]">
+          <p className="mt-1 text-sm text-[#4a6470]">
             {filteredCourses.length} دورة تدريبية
           </p>
         </div>
 
         {filteredCourses.length ===
         0 ? (
-          <div className="rounded-3xl border border-dashed border-[#d9ccb9] bg-white px-6 py-16 text-center">
+          <div className="rounded-3xl border border-dashed border-[#cfe0dc] bg-white px-6 py-16 text-center">
             <BookOpen
               size={44}
-              className="mx-auto text-[#b88739]"
+              className="mx-auto text-[#2a6670]"
             />
 
             <h2 className="mt-5 text-xl font-bold">
               لا توجد دورات مطابقة
             </h2>
 
-            <p className="mt-2 text-sm text-[#7c8898]">
+            <p className="mt-2 text-sm text-[#4a6470]">
               جرّبي تغيير البحث أو
               التصفية.
             </p>
@@ -550,9 +550,9 @@ export default function CoursesPage() {
                     key={
                       course.id
                     }
-                    className="overflow-hidden rounded-2xl border border-[#eee3d3] bg-white shadow-sm"
+                    className="overflow-hidden rounded-2xl border border-[#cfe0dc] bg-white shadow-sm"
                   >
-                    <div className="aspect-[16/9] w-full bg-[#f0ebe3]">
+                    <div className="aspect-[16/9] w-full bg-[#e6efed]">
                       <CourseCover
                         src={course.image_url}
                         title={course.title}
@@ -569,7 +569,7 @@ export default function CoursesPage() {
                               : course.displayStatus ===
                                 "قادمة"
                               ? "bg-[#eef4ff] text-[#37689d]"
-                              : "bg-[#f1f1f1] text-[#666]"
+                              : "bg-[#e6efed] text-[#666]"
                           }`}
                         >
                           {
@@ -645,25 +645,25 @@ export default function CoursesPage() {
                         </div>
                       </div>
 
-                      <div className="mb-5 rounded-xl bg-[#faf7f1] px-4 py-3">
-                        <div className="flex justify-between gap-4 text-xs text-[#758397]">
+                      <div className="mb-5 rounded-xl bg-[#f2f7f6] px-4 py-3">
+                        <div className="flex justify-between gap-4 text-xs text-[#4a6470]">
                           <span>
                             تاريخ البداية
                           </span>
 
-                          <span className="text-left font-bold text-[#102f4c]">
+                          <span className="text-left font-bold text-[#1d3540]">
                             {formatDate(
                               course.start_at
                             )}
                           </span>
                         </div>
 
-                        <div className="mt-2 flex justify-between gap-4 text-xs text-[#758397]">
+                        <div className="mt-2 flex justify-between gap-4 text-xs text-[#4a6470]">
                           <span>
                             تاريخ النهاية
                           </span>
 
-                          <span className="text-left font-bold text-[#102f4c]">
+                          <span className="text-left font-bold text-[#1d3540]">
                             {course.training_type ===
                               "asynchronous" &&
                             !course.end_at
@@ -678,14 +678,14 @@ export default function CoursesPage() {
                       <div className="grid grid-cols-2 gap-3">
                         <Link
                           href={`/trainer/courses/${course.id}`}
-                          className="rounded-xl bg-[#102f4c] px-4 py-3 text-center text-sm font-bold text-white"
+                          className="rounded-xl bg-[#1d3540] px-4 py-3 text-center text-sm font-bold text-white"
                         >
                           إدارة الدورة
                         </Link>
 
                         <Link
                           href={`/courses/${course.id}`}
-                          className="flex items-center justify-center gap-2 rounded-xl border border-[#ded5c7] px-4 py-3 text-sm font-bold"
+                          className="flex items-center justify-center gap-2 rounded-xl border border-[#cfe0dc] px-4 py-3 text-sm font-bold"
                         >
                           <Eye
                             size={16}
@@ -716,13 +716,13 @@ function StatCard({
   icon: React.ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-[#eee5d8] bg-white p-6 shadow-sm">
+    <div className="rounded-2xl border border-[#cfe0dc] bg-white p-6 shadow-sm">
       <div className="mb-4 flex items-center justify-between">
-        <span className="text-sm text-[#728196]">
+        <span className="text-sm text-[#4a6470]">
           {title}
         </span>
 
-        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#e3efec] text-[#2a6670]">
           {icon}
         </span>
       </div>

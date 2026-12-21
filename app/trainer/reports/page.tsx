@@ -187,11 +187,11 @@ export default function ReportsPage() {
   ];
 
   return (
-    <main dir="rtl" className="min-h-screen bg-[#f8f5ef] text-[#102f4c]">
+    <main dir="rtl" className="min-h-screen bg-[#f2f7f6] text-[#1d3540]">
       <div className="mx-auto max-w-[1300px] px-4 py-6 sm:px-5 sm:py-8 lg:px-10">
         <Link
           href="/trainer"
-          className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+          className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
         >
           <ArrowRight size={16} /> العودة إلى لوحة المدربة
         </Link>
@@ -199,27 +199,27 @@ export default function ReportsPage() {
         <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <h1 className="text-2xl font-bold sm:text-3xl">التقارير</h1>
-            <p className="mt-2 text-sm text-[#758397]">
+            <p className="mt-2 text-sm text-[#4a6470]">
               أرقام حقيقية من التسجيلات والمدفوعات والتقييمات. الفترة تُحسب بتاريخ التسجيل.
             </p>
           </div>
           <button
             onClick={exportExcel}
             disabled={loading || rows.length === 0}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#b88739] px-5 py-3 text-sm font-bold text-white disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2a6670] px-5 py-3 text-sm font-bold text-white disabled:opacity-50"
           >
             <Download size={16} /> تصدير Excel
           </button>
         </div>
 
-        <div className="mb-5 flex flex-wrap gap-3 rounded-2xl border border-[#eee3d3] bg-white p-4">
+        <div className="mb-5 flex flex-wrap gap-3 rounded-2xl border border-[#cfe0dc] bg-white p-4">
           <div className="relative min-w-[200px] flex-1">
-            <Search size={16} className="absolute right-3 top-3 text-[#9a8f7e]" />
+            <Search size={16} className="absolute right-3 top-3 text-[#5d7682]" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="ابحثي باسم الدورة"
-              className="w-full rounded-xl border border-[#e6dccb] py-2.5 pr-9 pl-3 text-sm outline-none"
+              className="w-full rounded-xl border border-[#cfe0dc] py-2.5 pr-9 pl-3 text-sm outline-none"
             />
           </div>
           <div className="flex flex-wrap gap-2">
@@ -229,8 +229,8 @@ export default function ReportsPage() {
                 onClick={() => setPeriod(p.key)}
                 className={`rounded-xl px-4 py-2.5 text-sm font-bold ${
                   period === p.key
-                    ? "bg-[#102f4c] text-white"
-                    : "border border-[#e6dccb] text-[#637286]"
+                    ? "bg-[#1d3540] text-white"
+                    : "border border-[#cfe0dc] text-[#4a6470]"
                 }`}
               >
                 {p.label}
@@ -249,10 +249,10 @@ export default function ReportsPage() {
           <>
             <section className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-6">
               {stats.map((s) => (
-                <div key={s.t} className="rounded-2xl border border-[#eee5d8] bg-white p-4 shadow-sm">
+                <div key={s.t} className="rounded-2xl border border-[#cfe0dc] bg-white p-4 shadow-sm">
                   <div className="mb-3 flex items-center justify-between gap-2">
-                    <span className="text-xs text-[#728196]">{s.t}</span>
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+                    <span className="text-xs text-[#4a6470]">{s.t}</span>
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#e3efec] text-[#2a6670]">
                       {s.i}
                     </span>
                   </div>
@@ -261,19 +261,19 @@ export default function ReportsPage() {
               ))}
             </section>
 
-            <section className="overflow-hidden rounded-2xl border border-[#eee3d3] bg-white shadow-sm">
-              <div className="border-b border-[#eee8df] px-5 py-4">
+            <section className="overflow-hidden rounded-2xl border border-[#cfe0dc] bg-white shadow-sm">
+              <div className="border-b border-[#e6efed] px-5 py-4">
                 <h2 className="flex items-center gap-2 text-lg font-bold">
                   <BarChart3 size={18} /> تقرير الدورات
                 </h2>
-                <p className="mt-1 text-sm text-[#7c8898]">عدد الدورات: {rows.length}</p>
+                <p className="mt-1 text-sm text-[#4a6470]">عدد الدورات: {rows.length}</p>
               </div>
               {rows.length === 0 ? (
-                <p className="p-10 text-center text-[#7c8898]">لا توجد بيانات في هذه الفترة.</p>
+                <p className="p-10 text-center text-[#4a6470]">لا توجد بيانات في هذه الفترة.</p>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[820px] text-sm">
-                    <thead className="bg-[#faf8f4] text-[#637286]">
+                    <thead className="bg-[#f2f7f6] text-[#4a6470]">
                       <tr className="text-right">
                         <th className="p-3">الدورة</th>
                         <th className="p-3">التسجيلات</th>
@@ -285,10 +285,10 @@ export default function ReportsPage() {
                     </thead>
                     <tbody>
                       {rows.map((r) => (
-                        <tr key={r.id} className="border-t border-[#f0ebe3]">
+                        <tr key={r.id} className="border-t border-[#e6efed]">
                           <td className="p-3 font-bold">
                             <span className="inline-flex items-center gap-2">
-                              <GraduationCap size={16} className="text-[#b88739]" />
+                              <GraduationCap size={16} className="text-[#2a6670]" />
                               {r.title}
                             </span>
                           </td>
@@ -311,7 +311,7 @@ export default function ReportsPage() {
               )}
             </section>
 
-            <p className="mt-4 text-xs leading-6 text-[#8a96a5]">
+            <p className="mt-4 text-xs leading-6 text-[#4a6470]">
               ملاحظة:
               نسب الحضور غير معروضة لأن الحضور لم يُربط بقاعدة البيانات بعد.
             </p>

@@ -248,7 +248,7 @@ export default function SecureVideoPlayer({
                   href={source.src}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#b88739] px-4 py-2.5 text-sm font-bold text-white"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#2a6670] px-4 py-2.5 text-sm font-bold text-white"
                 >
                   <ExternalLink size={16} /> فتح الرابط
                 </a>
@@ -322,7 +322,7 @@ export default function SecureVideoPlayer({
                     onClick={() => onSelect(p.id)}
                     className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-sm ${
                       p.id === currentId
-                        ? "bg-[#b88739] font-bold text-white"
+                        ? "bg-[#2a6670] font-bold text-white"
                         : "bg-white/5 text-white/85 hover:bg-white/10"
                     }`}
                   >

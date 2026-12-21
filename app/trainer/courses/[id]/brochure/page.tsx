@@ -823,12 +823,12 @@ export default function CourseBrochurePage() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f8f5ef]"
+        className="flex min-h-screen items-center justify-center bg-[#f2f7f6]"
       >
-        <div className="text-center text-[#102f4c]">
+        <div className="text-center text-[#1d3540]">
           <Loader2
             size={34}
-            className="mx-auto animate-spin text-[#b88739]"
+            className="mx-auto animate-spin text-[#2a6670]"
           />
 
           <p className="mt-4 font-bold">
@@ -842,13 +842,13 @@ export default function CourseBrochurePage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+      className="min-h-screen bg-[#f2f7f6] text-[#1d3540]"
     >
       <div className="mx-auto max-w-[1300px] px-4 py-6 sm:px-6 lg:px-10">
         <div className="mb-7">
           <Link
             href={`/trainer/courses/${courseId}`}
-            className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+            className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
           >
             <ArrowRight
               size={16}
@@ -857,7 +857,7 @@ export default function CourseBrochurePage() {
             العودة إلى إدارة الدورة
           </Link>
 
-          <p className="text-sm font-bold text-[#b88739]">
+          <p className="text-sm font-bold text-[#2a6670]">
             بروشور البرنامج
           </p>
 
@@ -866,7 +866,7 @@ export default function CourseBrochurePage() {
               "الدورة"}
           </h1>
 
-          <p className="mt-2 max-w-3xl text-sm leading-7 text-[#758397]">
+          <p className="mt-2 max-w-3xl text-sm leading-7 text-[#4a6470]">
             ارفعي صورة عالية الجودة أو ملف PDF ليظهر للزوار
             والمتدربين ضمن تفاصيل الدورة.
           </p>
@@ -890,9 +890,9 @@ export default function CourseBrochurePage() {
 
         <div className="grid gap-6 xl:grid-cols-[430px_1fr]">
           {/* التحكم */}
-          <section className="rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
+          <section className="rounded-3xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-6">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#e3efec] text-[#2a6670]">
                 <Upload
                   size={21}
                 />
@@ -903,23 +903,23 @@ export default function CourseBrochurePage() {
                   رفع البروشور
                 </h2>
 
-                <p className="mt-1 text-xs text-[#7c8898]">
+                <p className="mt-1 text-xs text-[#4a6470]">
                   صورة أو PDF حتى 50 MB
                 </p>
               </div>
             </div>
 
-            <label className="mt-6 flex min-h-52 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#ddccb5] bg-[#fcfaf6] p-5 text-center">
+            <label className="mt-6 flex min-h-52 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#cfe0dc] bg-[#f2f7f6] p-5 text-center">
               <Upload
                 size={36}
-                className="text-[#b88739]"
+                className="text-[#2a6670]"
               />
 
               <p className="mt-4 font-bold">
                 اختيار البروشور من الجهاز
               </p>
 
-              <p className="mt-2 text-xs leading-6 text-[#8a96a5]">
+              <p className="mt-2 text-xs leading-6 text-[#4a6470]">
                 JPG / PNG / WebP / PDF
               </p>
 
@@ -929,7 +929,7 @@ export default function CourseBrochurePage() {
                     {selectedFile.name}
                   </p>
 
-                  <p className="mt-1 text-xs text-[#7c8898]">
+                  <p className="mt-1 text-xs text-[#4a6470]">
                     {formatFileSize(
                       selectedFile.size
                     )}
@@ -954,12 +954,12 @@ export default function CourseBrochurePage() {
                   "pdf" ? (
                     <FileText
                       size={18}
-                      className="text-[#b88739]"
+                      className="text-[#2a6670]"
                     />
                   ) : (
                     <ImageIcon
                       size={18}
-                      className="text-[#b88739]"
+                      className="text-[#2a6670]"
                     />
                   )}
 
@@ -969,7 +969,7 @@ export default function CourseBrochurePage() {
                 </div>
               )}
 
-            <div className="mt-6 rounded-2xl bg-[#faf8f4] p-4">
+            <div className="mt-6 rounded-2xl bg-[#f2f7f6] p-4">
               <Toggle
                 checked={
                   downloadAllowed
@@ -980,7 +980,7 @@ export default function CourseBrochurePage() {
                 label="إظهار زر تحميل البروشور"
               />
 
-              <p className="mt-3 text-xs leading-6 text-[#7c8898]">
+              <p className="mt-3 text-xs leading-6 text-[#4a6470]">
                 إذا كان مغلقًا سيظهر للزائر زر العرض فقط.
               </p>
             </div>
@@ -989,7 +989,7 @@ export default function CourseBrochurePage() {
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-5 py-4 font-bold text-white disabled:opacity-60"
+              className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#1d3540] px-5 py-4 font-bold text-white disabled:opacity-60"
             >
               {saving ? (
                 <>
@@ -1039,14 +1039,14 @@ export default function CourseBrochurePage() {
           </section>
 
           {/* المعاينة */}
-          <section className="rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
+          <section className="rounded-3xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-6">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-lg font-bold">
                   معاينة البروشور
                 </h2>
 
-                <p className="mt-1 text-sm text-[#7c8898]">
+                <p className="mt-1 text-sm text-[#4a6470]">
                   هكذا سيظهر عند فتحه.
                 </p>
               </div>
@@ -1059,7 +1059,7 @@ export default function CourseBrochurePage() {
                       true
                     )
                   }
-                  className="inline-flex items-center gap-2 rounded-xl border border-[#b88739] px-4 py-2.5 text-sm font-bold text-[#9d6d2a]"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#2a6670] px-4 py-2.5 text-sm font-bold text-[#2a6670]"
                 >
                   <Maximize2
                     size={16}
@@ -1071,7 +1071,7 @@ export default function CourseBrochurePage() {
             </div>
 
             {!previewUrl ? (
-              <div className="flex min-h-[520px] flex-col items-center justify-center rounded-2xl bg-[#faf8f4] text-center">
+              <div className="flex min-h-[520px] flex-col items-center justify-center rounded-2xl bg-[#f2f7f6] text-center">
                 <ImageIcon
                   size={50}
                   className="text-[#d2b98f]"
@@ -1081,13 +1081,13 @@ export default function CourseBrochurePage() {
                   لم يتم إضافة بروشور بعد
                 </h3>
 
-                <p className="mt-2 text-sm text-[#7c8898]">
+                <p className="mt-2 text-sm text-[#4a6470]">
                   ارفعي صورة أو PDF لمعاينته هنا.
                 </p>
               </div>
             ) : previewType ===
               "pdf" ? (
-              <div className="overflow-hidden rounded-2xl border border-[#eee3d3]">
+              <div className="overflow-hidden rounded-2xl border border-[#cfe0dc]">
                 <iframe
                   src={
                     previewUrl
@@ -1125,7 +1125,7 @@ export default function CourseBrochurePage() {
                     }
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#f7eddf] px-4 py-3 text-sm font-bold text-[#9d6d2a]"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#e3efec] px-4 py-3 text-sm font-bold text-[#2a6670]"
                   >
                     <Eye
                       size={17}
@@ -1142,7 +1142,7 @@ export default function CourseBrochurePage() {
                       target="_blank"
                       rel="noreferrer"
                       download
-                      className="inline-flex items-center gap-2 rounded-xl border border-[#ddd5c8] px-4 py-3 text-sm font-bold"
+                      className="inline-flex items-center gap-2 rounded-xl border border-[#cfe0dc] px-4 py-3 text-sm font-bold"
                     >
                       <Download
                         size={17}
@@ -1156,8 +1156,8 @@ export default function CourseBrochurePage() {
           </section>
         </div>
 
-        <div className="mt-6 rounded-2xl border border-[#eadfce] bg-[#fffaf2] p-5 text-sm leading-7 text-[#657487]">
-          <strong className="text-[#102f4c]">
+        <div className="mt-6 rounded-2xl border border-[#cfe0dc] bg-[#f2f7f6] p-5 text-sm leading-7 text-[#4a6470]">
+          <strong className="text-[#1d3540]">
             ملاحظة:
           </strong>{" "}
           نحفظ البروشور بجودته الأصلية العالية. في بطاقة الدورة
@@ -1240,7 +1240,7 @@ function Toggle({
       <span
         className={`relative inline-flex h-7 w-12 shrink-0 rounded-full transition ${
           checked
-            ? "bg-[#102f4c]"
+            ? "bg-[#1d3540]"
             : "bg-[#d4d8dc]"
         }`}
       >

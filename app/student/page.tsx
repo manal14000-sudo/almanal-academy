@@ -3,6 +3,7 @@
 import { MarketingConsentCard } from "@/components/MarketingConsent";
 
 import Link from "next/link";
+import { BrandMark } from "@/components/brand-mark";
 import { formatDateRangeDual } from "@/lib/dates";
 import CourseCountdown from "@/components/CourseCountdown";
 import PushSetup from "@/components/PushSetup";
@@ -860,12 +861,12 @@ export default function StudentDashboardPage() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f8f5ef]"
+        className="flex min-h-screen items-center justify-center bg-[#f2f7f6]"
       >
-        <div className="text-center text-[#102f4c]">
+        <div className="text-center text-[#1d3540]">
           <Loader2
             size={38}
-            className="mx-auto animate-spin text-[#b88739]"
+            className="mx-auto animate-spin text-[#2a6670]"
           />
 
           <p className="mt-4 font-bold">
@@ -879,27 +880,23 @@ export default function StudentDashboardPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+      className="min-h-screen bg-[#f2f7f6] text-[#1d3540]"
     >
       {/* رأس الصفحة */}
-      <header className="border-b border-[#eadfce] bg-white">
+      <header className="border-b border-[#cfe0dc] bg-white">
         <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-10">
           <Link
             href="/student"
             className="flex items-center gap-3"
           >
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#b88739] text-white">
-              <BookOpen
-                size={25}
-              />
-            </span>
+            <BrandMark size={48} />
 
             <span>
               <span className="block text-lg font-bold">
                 أعماق
               </span>
 
-              <span className="text-xs text-[#a77936]">
+              <span className="text-xs text-[#2a6670]">
                 للتدريب والتطوير
               </span>
             </span>
@@ -927,7 +924,7 @@ export default function StudentDashboardPage() {
               onClick={
                 handleLogout
               }
-              className="flex h-11 items-center gap-2 rounded-xl border border-[#e7ddd0] px-3 text-sm font-bold text-[#657487]"
+              className="flex h-11 items-center gap-2 rounded-xl border border-[#e7ddd0] px-3 text-sm font-bold text-[#4a6470]"
             >
               <LogOut
                 size={17}
@@ -942,12 +939,12 @@ export default function StudentDashboardPage() {
       </header>
 
       {/* شريط التبويبات */}
-      <nav className="border-b border-[#eadfce] bg-white">
+      <nav className="border-b border-[#cfe0dc] bg-white">
         <div className="mx-auto max-w-[1500px] overflow-x-auto px-4 sm:px-6 lg:px-10">
           <div className="flex min-w-max items-center gap-1 py-3">
             <Link
               href="/student"
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#102f4c] px-4 py-2.5 text-sm font-bold text-white"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#1d3540] px-4 py-2.5 text-sm font-bold text-white"
             >
               <Home size={17} />
               الرئيسية
@@ -955,7 +952,7 @@ export default function StudentDashboardPage() {
 
             <Link
               href="/student#my-courses"
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-[#53677b] transition hover:bg-[#faf6ef] hover:text-[#a8752e]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-[#4a6470] transition hover:bg-[#f2f7f6] hover:text-[#2a6670]"
             >
               <BookOpen size={17} />
               دوراتي
@@ -963,7 +960,7 @@ export default function StudentDashboardPage() {
 
             <Link
               href="/student/training-needs"
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-[#53677b] transition hover:bg-[#faf6ef] hover:text-[#a8752e]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-[#4a6470] transition hover:bg-[#f2f7f6] hover:text-[#2a6670]"
             >
               <Target size={17} />
               الاحتياج التدريبي
@@ -971,7 +968,7 @@ export default function StudentDashboardPage() {
 
             <Link
               href="/student/proposed-programs"
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-[#53677b] transition hover:bg-[#faf6ef] hover:text-[#a8752e]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-[#4a6470] transition hover:bg-[#f2f7f6] hover:text-[#2a6670]"
             >
               <Vote size={17} />
               البرامج المقترحة والتصويت
@@ -979,7 +976,7 @@ export default function StudentDashboardPage() {
 
             <Link
               href="/student/rewards"
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-[#53677b] transition hover:bg-[#faf6ef] hover:text-[#a8752e]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-[#4a6470] transition hover:bg-[#f2f7f6] hover:text-[#2a6670]"
             >
               <Gift size={17} />
               نقاطي ومكافآتي
@@ -987,7 +984,7 @@ export default function StudentDashboardPage() {
 
             <Link
               href="/student#training-record"
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-[#53677b] transition hover:bg-[#faf6ef] hover:text-[#a8752e]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-[#4a6470] transition hover:bg-[#f2f7f6] hover:text-[#2a6670]"
             >
               <FileText size={17} />
               السجل التدريبي
@@ -995,7 +992,7 @@ export default function StudentDashboardPage() {
 
             <Link
               href="/student/evaluations"
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-[#53677b] transition hover:bg-[#faf6ef] hover:text-[#a8752e]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-[#4a6470] transition hover:bg-[#f2f7f6] hover:text-[#2a6670]"
             >
               <Star size={17} />
               تقييم الدورات
@@ -1003,7 +1000,7 @@ export default function StudentDashboardPage() {
 
             <Link
               href="/student/account"
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-[#53677b] transition hover:bg-[#faf6ef] hover:text-[#a8752e]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-[#4a6470] transition hover:bg-[#f2f7f6] hover:text-[#2a6670]"
             >
               <UserRound size={17} />
               بياناتي
@@ -1020,12 +1017,12 @@ export default function StudentDashboardPage() {
         )}
 
         {/* الترحيب */}
-        <section className="relative overflow-hidden rounded-3xl bg-[#123552] p-6 text-white shadow-sm sm:p-8 lg:p-10">
+        <section className="relative overflow-hidden rounded-3xl bg-[#22404c] p-6 text-white shadow-sm sm:p-8 lg:p-10">
           <div className="absolute -left-16 -top-20 h-72 w-72 rounded-full border-[45px] border-white/5" />
 
           <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <p className="text-sm font-bold text-[#e6c791]">
+              <p className="text-sm font-bold text-[#e3c27e]">
                 مرحبًا بك
               </p>
 
@@ -1120,16 +1117,16 @@ export default function StudentDashboardPage() {
           id="training-record"
           className="mt-6 grid scroll-mt-28 gap-4 lg:grid-cols-2"
         >
-          <div className="rounded-3xl border border-[#eee3d3] bg-white p-6 shadow-sm">
+          <div className="rounded-3xl border border-[#cfe0dc] bg-white p-6 shadow-sm">
             <div className="flex items-start gap-4">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#f7eddf] text-[#b88739]">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#e3efec] text-[#2a6670]">
                 <UserRound
                   size={24}
                 />
               </span>
 
               <div className="min-w-0 flex-1">
-                <p className="text-sm text-[#758397]">
+                <p className="text-sm text-[#4a6470]">
                   السجل التدريبي
                 </p>
 
@@ -1137,7 +1134,7 @@ export default function StudentDashboardPage() {
                   سيتم تفعيل رقم السجل قريبًا
                 </h2>
 
-                <p className="mt-2 text-sm leading-7 text-[#758397]">
+                <p className="mt-2 text-sm leading-7 text-[#4a6470]">
                   سيكون لك رقم سجل تدريبي ثابت مرتبط بحسابك
                   ويحفظ جميع دوراتك عبر السنوات.
                 </p>
@@ -1147,16 +1144,16 @@ export default function StudentDashboardPage() {
 
           
 
-          <div className="rounded-3xl border border-[#eee3d3] bg-white p-6 shadow-sm">
+          <div className="rounded-3xl border border-[#cfe0dc] bg-white p-6 shadow-sm">
             <div className="flex items-start gap-4">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#f7eddf] text-[#b88739]">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#e3efec] text-[#2a6670]">
                 <Medal
                   size={24}
                 />
               </span>
 
               <div className="min-w-0 flex-1">
-                <p className="text-sm text-[#758397]">
+                <p className="text-sm text-[#4a6470]">
                   النجوم والمكافآت
                 </p>
 
@@ -1174,7 +1171,7 @@ export default function StudentDashboardPage() {
                           index <
                           (loyaltySummary?.stars ??
                             0)
-                            ? "fill-[#e5bb76] text-[#b88739]"
+                            ? "fill-[#e3c27e] text-[#2a6670]"
                             : "text-[#d8d1c5]"
                         }
                       />
@@ -1182,9 +1179,9 @@ export default function StudentDashboardPage() {
                   )}
                 </div>
 
-                <p className="mt-2 text-sm leading-7 text-[#758397]">
+                <p className="mt-2 text-sm leading-7 text-[#4a6470]">
                   رصيدك الحالي{" "}
-                  <strong className="text-[#102f4c]">
+                  <strong className="text-[#1d3540]">
                     {loyaltySummary?.total_points ??
                       0}{" "}
                     نقطة
@@ -1194,7 +1191,7 @@ export default function StudentDashboardPage() {
 
                 <Link
                   href="/student/rewards"
-                  className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#102f4c] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#173e61]"
+                  className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#1d3540] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#2a4d5a]"
                 >
                   <Gift size={16} />
                   نقاطي ومكافآتي
@@ -1216,14 +1213,14 @@ export default function StudentDashboardPage() {
                 دوراتي
               </h2>
 
-              <p className="mt-1 text-sm text-[#758397]">
+              <p className="mt-1 text-sm text-[#4a6470]">
                 الدورات التي تم اعتماد تسجيلك فيها.
               </p>
             </div>
 
             <Link
               href="/courses"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#173e61]"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#1d3540] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#2a4d5a]"
             >
               <BookOpen size={17} />
               استعراض الدورات المتاحة
@@ -1231,7 +1228,7 @@ export default function StudentDashboardPage() {
           </div>
 
           {!activeCourses.length ? (
-            <div className="rounded-3xl border border-[#eee3d3] bg-white p-10 text-center shadow-sm">
+            <div className="rounded-3xl border border-[#cfe0dc] bg-white p-10 text-center shadow-sm">
               <BookOpen
                 size={52}
                 className="mx-auto text-[#c5a56f]"
@@ -1241,13 +1238,13 @@ export default function StudentDashboardPage() {
                 لا توجد دورات مفعلة حتى الآن
               </h3>
 
-              <p className="mt-2 text-sm leading-7 text-[#758397]">
+              <p className="mt-2 text-sm leading-7 text-[#4a6470]">
                 عند اعتماد تسجيلك وسداد الدورة ستظهر هنا تلقائيًا.
               </p>
 
               <Link
                 href="/courses"
-                className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#173e61]"
+                className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#1d3540] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#2a4d5a]"
               >
                 <BookOpen size={17} />
                 استعراض الدورات المتاحة
@@ -1290,7 +1287,7 @@ export default function StudentDashboardPage() {
                 تسجيلات بانتظار الإجراء
               </h2>
 
-              <p className="mt-1 text-sm text-[#758397]">
+              <p className="mt-1 text-sm text-[#4a6470]">
                 طلبات التسجيل التي لم يتم تفعيلها بعد.
               </p>
             </div>
@@ -1305,9 +1302,9 @@ export default function StudentDashboardPage() {
                     key={
                       registration.id
                     }
-                    className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm"
+                    className="rounded-2xl border border-[#cfe0dc] bg-white p-5 shadow-sm"
                   >
-                    <p className="text-xs font-bold text-[#b88739]">
+                    <p className="text-xs font-bold text-[#2a6670]">
                       {getTrainingTypeLabel(
                         course.training_type
                       )}
@@ -1327,7 +1324,7 @@ export default function StudentDashboardPage() {
 
                     <Link
                       href={`/courses/${course.id}`}
-                      className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-[#a8752e]"
+                      className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-[#2a6670]"
                     >
                       عرض تفاصيل الدورة
 
@@ -1343,26 +1340,26 @@ export default function StudentDashboardPage() {
         )}
 
         {/* الإشعارات */}
-        <section className="mt-9 rounded-3xl border border-[#eee3d3] bg-white shadow-sm">
-          <div className="flex items-center justify-between border-b border-[#eee8df] px-5 py-5 sm:px-6">
+        <section className="mt-9 rounded-3xl border border-[#cfe0dc] bg-white shadow-sm">
+          <div className="flex items-center justify-between border-b border-[#e6efed] px-5 py-5 sm:px-6">
             <div>
               <h2 className="text-xl font-bold">
                 آخر الإشعارات
               </h2>
 
-              <p className="mt-1 text-sm text-[#758397]">
+              <p className="mt-1 text-sm text-[#4a6470]">
                 تنبيهات الدورات واللقاءات والتسجيل.
               </p>
             </div>
 
             <Bell
               size={22}
-              className="text-[#b88739]"
+              className="text-[#2a6670]"
             />
           </div>
 
           {!notifications.length ? (
-            <div className="p-8 text-center text-sm text-[#758397]">
+            <div className="p-8 text-center text-sm text-[#4a6470]">
               لا توجد إشعارات حاليًا.
             </div>
           ) : (
@@ -1382,7 +1379,7 @@ export default function StudentDashboardPage() {
                         className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${
                           notification.is_read
                             ? "bg-[#d3d7db]"
-                            : "bg-[#b88739]"
+                            : "bg-[#2a6670]"
                         }`}
                       />
 
@@ -1393,7 +1390,7 @@ export default function StudentDashboardPage() {
                           }
                         </h3>
 
-                        <p className="mt-1 text-sm leading-7 text-[#657487]">
+                        <p className="mt-1 text-sm leading-7 text-[#4a6470]">
                           {
                             notification.message
                           }
@@ -1414,7 +1411,7 @@ export default function StudentDashboardPage() {
                             href={
                               notification.action_url
                             }
-                            className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-[#a8752e]"
+                            className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-[#2a6670]"
                           >
                             فتح
 
@@ -1450,10 +1447,10 @@ function StatCard({
   subtitle: string;
 }) {
   return (
-    <div className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm">
+    <div className="rounded-2xl border border-[#cfe0dc] bg-white p-5 shadow-sm">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-sm text-[#758397]">
+          <p className="text-sm text-[#4a6470]">
             {title}
           </p>
 
@@ -1461,12 +1458,12 @@ function StatCard({
             {value}
           </p>
 
-          <p className="mt-2 text-xs text-[#8a96a5]">
+          <p className="mt-2 text-xs text-[#4a6470]">
             {subtitle}
           </p>
         </div>
 
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#e3efec] text-[#2a6670]">
           {icon}
         </span>
       </div>
@@ -1484,8 +1481,8 @@ function StudentCourseCard({
   progress: number;
 }) {
   return (
-    <article className="overflow-hidden rounded-3xl border border-[#eee3d3] bg-white shadow-sm">
-      <div className="relative aspect-[16/9] bg-[#f0ebe3]">
+    <article className="overflow-hidden rounded-3xl border border-[#cfe0dc] bg-white shadow-sm">
+      <div className="relative aspect-[16/9] bg-[#e6efed]">
         {course.image_url ? (
           <img
             src={
@@ -1505,7 +1502,7 @@ function StudentCourseCard({
           </div>
         )}
 
-        <span className="absolute right-3 top-3 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-[#102f4c] shadow-sm">
+        <span className="absolute right-3 top-3 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-[#1d3540] shadow-sm">
           {getTrainingTypeLabel(
             course.training_type
           )}
@@ -1518,18 +1515,18 @@ function StudentCourseCard({
         </h3>
 
         {course.short_description && (
-          <p className="mt-2 line-clamp-2 text-sm leading-7 text-[#758397]">
+          <p className="mt-2 line-clamp-2 text-sm leading-7 text-[#4a6470]">
             {
               course.short_description
             }
           </p>
         )}
 
-        <div className="mt-5 grid grid-cols-1 gap-3 text-xs text-[#657487] sm:grid-cols-2">
+        <div className="mt-5 grid grid-cols-1 gap-3 text-xs text-[#4a6470] sm:grid-cols-2">
           <div className="flex items-center gap-2 sm:col-span-2">
             <CalendarDays
               size={15}
-              className="text-[#b88739]"
+              className="text-[#2a6670]"
             />
 
             {formatDateRangeDual(
@@ -1542,7 +1539,7 @@ function StudentCourseCard({
           <div className="flex items-center gap-2">
             <Clock3
               size={15}
-              className="text-[#b88739]"
+              className="text-[#2a6670]"
             />
 
             {course.training_hours
@@ -1559,14 +1556,14 @@ function StudentCourseCard({
               نسبة الإنجاز
             </span>
 
-            <span className="font-bold text-[#a8752e]">
+            <span className="font-bold text-[#2a6670]">
               {progress}%
             </span>
           </div>
 
-          <div className="h-2 overflow-hidden rounded-full bg-[#eee8df]">
+          <div className="h-2 overflow-hidden rounded-full bg-[#e6efed]">
             <div
-              className="h-full rounded-full bg-[#b88739]"
+              className="h-full rounded-full bg-[#2a6670]"
               style={{
                 width: `${Math.min(
                   100,
@@ -1583,7 +1580,7 @@ function StudentCourseCard({
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
           <Link
             href={`/courses/${course.id}/content`}
-            className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-4 py-3 text-sm font-bold text-white"
+            className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#1d3540] px-4 py-3 text-sm font-bold text-white"
           >
             <PlayCircle
               size={17}
@@ -1594,7 +1591,7 @@ function StudentCourseCard({
 
           <Link
             href={`/courses/${course.id}`}
-            className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#ded5c7] px-4 py-3 text-sm font-bold"
+            className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#cfe0dc] px-4 py-3 text-sm font-bold"
           >
             التفاصيل
           </Link>
@@ -1695,23 +1692,23 @@ function LiveFloatingBadge({ courses }: { courses: Course[] }) {
                 {isLive ? "بثّ مباشر الآن" : `يبدأ بعد ${mm}:${ss}`}
               </b>
             </div>
-            <p className="mt-2 text-sm font-bold text-[#102f4c]">
+            <p className="mt-2 text-sm font-bold text-[#1d3540]">
               {course?.title || "الدورة"}
             </p>
-            <p className="text-xs text-[#657487]">{s.title}</p>
+            <p className="text-xs text-[#4a6470]">{s.title}</p>
             {s.meeting_url && isLive ? (
               <a
                 href={s.meeting_url}
                 target="_blank"
                 rel="noreferrer"
                 className={`mt-3 inline-flex min-h-10 w-full items-center justify-center rounded-xl px-4 text-sm font-bold text-white ${
-                  isLive ? "bg-red-600" : "bg-[#b88739]"
+                  isLive ? "bg-red-600" : "bg-[#2a6670]"
                 }`}
               >
                 🔴 انضمي للقاعة الآن
               </a>
             ) : (
-              <p className="mt-3 text-xs text-[#8a96a5]">
+              <p className="mt-3 text-xs text-[#4a6470]">
                 🔒 رابط الدخول يظهر عند بدء اللقاء.
               </p>
             )}

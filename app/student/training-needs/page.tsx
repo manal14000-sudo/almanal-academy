@@ -846,12 +846,12 @@ export default function TrainingNeedsPage() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f8f5ef]"
+        className="flex min-h-screen items-center justify-center bg-[#f2f7f6]"
       >
-        <div className="text-center text-[#102f4c]">
+        <div className="text-center text-[#1d3540]">
           <Loader2
             size={34}
-            className="mx-auto animate-spin text-[#b88739]"
+            className="mx-auto animate-spin text-[#2a6670]"
           />
 
           <p className="mt-4 font-bold">
@@ -865,12 +865,12 @@ export default function TrainingNeedsPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+      className="min-h-screen bg-[#f2f7f6] text-[#1d3540]"
     >
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-10">
         <Link
           href="/student"
-          className="mb-5 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+          className="mb-5 inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
         >
           <ArrowRight
             size={16}
@@ -879,10 +879,10 @@ export default function TrainingNeedsPage() {
           العودة إلى حسابي
         </Link>
 
-        <section className="mb-7 overflow-hidden rounded-3xl bg-[#102f4c] p-6 text-white shadow-sm sm:p-8">
+        <section className="mb-7 overflow-hidden rounded-3xl bg-[#1d3540] p-6 text-white shadow-sm sm:p-8">
           <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
             <div>
-              <div className="flex items-center gap-2 text-[#e7c990]">
+              <div className="flex items-center gap-2 text-[#e3c27e]">
                 <Sparkles
                   size={19}
                 />
@@ -901,7 +901,7 @@ export default function TrainingNeedsPage() {
               </p>
             </div>
 
-            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl bg-white/10 text-[#e7c990]">
+            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl bg-white/10 text-[#e3c27e]">
               <ClipboardList
                 size={36}
               />
@@ -926,10 +926,10 @@ export default function TrainingNeedsPage() {
           </div>
         )}
 
-        <section className="rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-7">
+        <section className="rounded-3xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-7">
           <div className="mb-7">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#e3efec] text-[#2a6670]">
                 <Target
                   size={22}
                 />
@@ -940,7 +940,7 @@ export default function TrainingNeedsPage() {
                   ما احتياجاتك التدريبية؟
                 </h2>
 
-                <p className="mt-1 text-sm leading-7 text-[#758397]">
+                <p className="mt-1 text-sm leading-7 text-[#4a6470]">
                   يمكنك اختيار أكثر من برنامج أو مهارة أو معرفة.
                 </p>
               </div>
@@ -949,17 +949,17 @@ export default function TrainingNeedsPage() {
 
           {catalog.length ===
           0 ? (
-            <div className="rounded-3xl border border-dashed border-[#d9ccb9] bg-[#fcfaf6] px-6 py-12 text-center">
+            <div className="rounded-3xl border border-dashed border-[#cfe0dc] bg-[#f2f7f6] px-6 py-12 text-center">
               <BookOpen
                 size={42}
-                className="mx-auto text-[#b88739]"
+                className="mx-auto text-[#2a6670]"
               />
 
               <h3 className="mt-4 text-lg font-bold">
                 لا توجد بنود متاحة حاليًا
               </h3>
 
-              <p className="mt-2 text-sm text-[#758397]">
+              <p className="mt-2 text-sm text-[#4a6470]">
                 يمكنك إضافة احتياج مقترح من القسم الموجود بالأسفل.
               </p>
             </div>
@@ -995,8 +995,8 @@ export default function TrainingNeedsPage() {
                         alreadySubmitted
                           ? "cursor-not-allowed border-[#e1e4e7] bg-[#f7f7f7] opacity-70"
                           : selected
-                            ? "border-[#b88739] bg-[#fffaf2] shadow-sm"
-                            : "border-[#eee3d3] bg-white hover:border-[#d8bd91] hover:bg-[#fffdf9]"
+                            ? "border-[#2a6670] bg-[#f2f7f6] shadow-sm"
+                            : "border-[#cfe0dc] bg-white hover:border-[#e3c27e] hover:bg-[#fffdf9]"
                       }`}
                     >
                       <div className="flex items-start gap-4">
@@ -1005,8 +1005,8 @@ export default function TrainingNeedsPage() {
                             alreadySubmitted
                               ? "border-green-200 bg-green-50 text-green-700"
                               : selected
-                                ? "border-[#b88739] bg-[#b88739] text-white"
-                                : "border-[#cfc5b7] bg-white"
+                                ? "border-[#2a6670] bg-[#2a6670] text-white"
+                                : "border-[#cfe0dc] bg-white"
                           }`}
                         >
                           {alreadySubmitted ? (
@@ -1022,14 +1022,14 @@ export default function TrainingNeedsPage() {
 
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="rounded-full bg-[#f7eddf] px-3 py-1 text-xs font-bold text-[#a8752e]">
+                            <span className="rounded-full bg-[#e3efec] px-3 py-1 text-xs font-bold text-[#2a6670]">
                               {getItemTypeLabel(
                                 item.item_type
                               )}
                             </span>
 
                             {item.category && (
-                              <span className="rounded-full bg-[#f3f5f7] px-3 py-1 text-xs font-bold text-[#657487]">
+                              <span className="rounded-full bg-[#e6efed] px-3 py-1 text-xs font-bold text-[#4a6470]">
                                 {
                                   item.category
                                 }
@@ -1050,7 +1050,7 @@ export default function TrainingNeedsPage() {
                           </h3>
 
                           {item.description && (
-                            <p className="mt-2 text-sm leading-7 text-[#758397]">
+                            <p className="mt-2 text-sm leading-7 text-[#4a6470]">
                               {
                                 item.description
                               }
@@ -1073,7 +1073,7 @@ export default function TrainingNeedsPage() {
                   تفاصيل الاحتياجات المختارة
                 </h3>
 
-                <p className="mt-1 text-sm text-[#758397]">
+                <p className="mt-1 text-sm text-[#4a6470]">
                   حدّد مستوى حاجتك لكل بند بشكل مستقل.
                 </p>
               </div>
@@ -1103,11 +1103,11 @@ export default function TrainingNeedsPage() {
                         key={
                           selected.catalogItemId
                         }
-                        className="rounded-3xl border border-[#eadfce] bg-[#fcfaf6] p-5"
+                        className="rounded-3xl border border-[#cfe0dc] bg-[#f2f7f6] p-5"
                       >
                         <div className="mb-5 flex items-start justify-between gap-4">
                           <div>
-                            <span className="text-xs font-bold text-[#b88739]">
+                            <span className="text-xs font-bold text-[#2a6670]">
                               {getItemTypeLabel(
                                 item.item_type
                               )}
@@ -1127,7 +1127,7 @@ export default function TrainingNeedsPage() {
                                 item
                               )
                             }
-                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#ded5c7] bg-white text-[#647487]"
+                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#cfe0dc] bg-white text-[#4a6470]"
                           >
                             <X
                               size={17}
@@ -1309,13 +1309,13 @@ export default function TrainingNeedsPage() {
                               }
                             )
                           }
-                          className="mt-5 flex w-full items-start gap-3 rounded-2xl border border-[#eadfce] bg-white p-4 text-right"
+                          className="mt-5 flex w-full items-start gap-3 rounded-2xl border border-[#cfe0dc] bg-white p-4 text-right"
                         >
                           <span
                             className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border ${
                               selected.notifyWhenAvailable
-                                ? "border-[#b88739] bg-[#b88739] text-white"
-                                : "border-[#cfc5b7] bg-white"
+                                ? "border-[#2a6670] bg-[#2a6670] text-white"
+                                : "border-[#cfe0dc] bg-white"
                             }`}
                           >
                             {selected.notifyWhenAvailable && (
@@ -1334,7 +1334,7 @@ export default function TrainingNeedsPage() {
                               إشعاري عند توفر برنامج مناسب
                             </span>
 
-                            <span className="mt-1 block text-xs leading-6 text-[#758397]">
+                            <span className="mt-1 block text-xs leading-6 text-[#4a6470]">
                               سيتم استخدام هذا الخيار لإبلاغك عند طرح برنامج يناسب هذا الاحتياج.
                             </span>
                           </span>
@@ -1347,12 +1347,12 @@ export default function TrainingNeedsPage() {
             </div>
           )}
 
-          <div className="my-8 border-t border-[#eee3d3]" />
+          <div className="my-8 border-t border-[#cfe0dc]" />
 
-          <section className="rounded-3xl border border-[#eadfce] bg-[#fcfaf6] p-5 sm:p-6">
+          <section className="rounded-3xl border border-[#cfe0dc] bg-[#f2f7f6] p-5 sm:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#e3efec] text-[#2a6670]">
                   <Lightbulb
                     size={22}
                   />
@@ -1363,7 +1363,7 @@ export default function TrainingNeedsPage() {
                     لم تجد احتياجك؟
                   </h3>
 
-                  <p className="mt-1 text-sm leading-7 text-[#758397]">
+                  <p className="mt-1 text-sm leading-7 text-[#4a6470]">
                     اقترح برنامجًا أو مهارة أو معرفة ترغب في تعلمها.
                   </p>
                 </div>
@@ -1382,7 +1382,7 @@ export default function TrainingNeedsPage() {
                     !showSuggestion
                   );
                 }}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#b88739] bg-white px-5 py-3 font-bold text-[#a8752e]"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#2a6670] bg-white px-5 py-3 font-bold text-[#2a6670]"
               >
                 {showSuggestion ? (
                   <>
@@ -1405,7 +1405,7 @@ export default function TrainingNeedsPage() {
             </div>
 
             {showSuggestion && (
-              <div className="mt-6 border-t border-[#eadfce] pt-6">
+              <div className="mt-6 border-t border-[#cfe0dc] pt-6">
                 <div className="grid gap-5 md:grid-cols-2">
                   <Field
                     label="اسم البرنامج أو المهارة أو المعرفة *"
@@ -1596,13 +1596,13 @@ export default function TrainingNeedsPage() {
                       !suggestionNotify
                     )
                   }
-                  className="mt-5 flex w-full items-start gap-3 rounded-2xl border border-[#eadfce] bg-white p-4 text-right"
+                  className="mt-5 flex w-full items-start gap-3 rounded-2xl border border-[#cfe0dc] bg-white p-4 text-right"
                 >
                   <span
                     className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border ${
                       suggestionNotify
-                        ? "border-[#b88739] bg-[#b88739] text-white"
-                        : "border-[#cfc5b7] bg-white"
+                        ? "border-[#2a6670] bg-[#2a6670] text-white"
+                        : "border-[#cfe0dc] bg-white"
                     }`}
                   >
                     {suggestionNotify && (
@@ -1621,7 +1621,7 @@ export default function TrainingNeedsPage() {
                       إشعاري عند توفر برنامج مناسب
                     </span>
 
-                    <span className="mt-1 block text-xs leading-6 text-[#758397]">
+                    <span className="mt-1 block text-xs leading-6 text-[#4a6470]">
                       سيتم إشعارك إذا تم طرح برنامج يناسب هذا الاقتراح.
                     </span>
                   </span>
@@ -1630,7 +1630,7 @@ export default function TrainingNeedsPage() {
             )}
           </section>
 
-          <div className="mt-7 rounded-2xl bg-[#f8f5ef] p-4 text-sm leading-7 text-[#647487]">
+          <div className="mt-7 rounded-2xl bg-[#f2f7f6] p-4 text-sm leading-7 text-[#4a6470]">
             اختر ما تحتاجه فقط. يمكنك العودة لاحقًا وإضافة احتياجات أخرى إذا ظهرت برامج أو مهارات جديدة.
           </div>
 
@@ -1642,7 +1642,7 @@ export default function TrainingNeedsPage() {
             disabled={
               saving
             }
-            className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#b88739] px-6 py-4 font-bold text-white transition hover:bg-[#a8752e] disabled:opacity-60 sm:w-auto"
+            className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#2a6670] px-6 py-4 font-bold text-white transition hover:bg-[#2a6670] disabled:opacity-60 sm:w-auto"
           >
             {saving ? (
               <>
@@ -1673,7 +1673,7 @@ export default function TrainingNeedsPage() {
                 احتياجاتي التدريبية
               </h2>
 
-              <p className="mt-1 text-sm text-[#758397]">
+              <p className="mt-1 text-sm text-[#4a6470]">
                 البرامج والمهارات والمعارف التي سبق أن اخترتها أو اقترحتها.
               </p>
             </div>
@@ -1685,12 +1685,12 @@ export default function TrainingNeedsPage() {
                     key={
                       response.id
                     }
-                    className="rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6"
+                    className="rounded-3xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-6"
                   >
                     <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                       <div>
                         <div className="flex flex-wrap gap-2">
-                          <span className="rounded-full bg-[#f7eddf] px-3 py-1 text-xs font-bold text-[#a8752e]">
+                          <span className="rounded-full bg-[#e3efec] px-3 py-1 text-xs font-bold text-[#2a6670]">
                             {getResponseTypeLabel(
                               response
                             )}
@@ -1711,7 +1711,7 @@ export default function TrainingNeedsPage() {
                         </h3>
 
                         {response.notes && (
-                          <p className="mt-2 text-sm leading-7 text-[#758397]">
+                          <p className="mt-2 text-sm leading-7 text-[#4a6470]">
                             {
                               response.notes
                             }
@@ -1719,7 +1719,7 @@ export default function TrainingNeedsPage() {
                         )}
                       </div>
 
-                      <div className="text-xs text-[#8792a0]">
+                      <div className="text-xs text-[#4a6470]">
                         {formatDate(
                           response.created_at
                         )}
@@ -1812,7 +1812,7 @@ function Badge({
   text: string;
 }) {
   return (
-    <span className="rounded-full bg-[#f3f5f7] px-3 py-1.5 text-xs font-bold text-[#657487]">
+    <span className="rounded-full bg-[#e6efed] px-3 py-1.5 text-xs font-bold text-[#4a6470]">
       {text}
     </span>
   );

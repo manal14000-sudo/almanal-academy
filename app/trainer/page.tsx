@@ -2,6 +2,7 @@
 
 import PushSetup from "@/components/PushSetup";
 import Link from "next/link";
+import { BrandMark } from "@/components/brand-mark";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import CourseCover from "@/components/CourseCover";
@@ -461,28 +462,23 @@ export default function TrainerPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+      className="min-h-screen bg-[#f2f7f6] text-[#1d3540]"
     >
       <div className="flex min-h-screen">
         {/* القائمة الجانبية */}
-        <aside className="hidden w-72 shrink-0 border-l border-[#eadfce] bg-white lg:block">
+        <aside className="hidden w-72 shrink-0 border-l border-[#cfe0dc] bg-white lg:block">
           <div className="flex min-h-screen flex-col">
             {/* شعار الأكاديمية */}
             <div className="border-b border-[#eee5d7] px-7 py-7">
               <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#b88739] text-white shadow-sm">
-                  <BookOpen
-                    size={25}
-                    strokeWidth={1.7}
-                  />
-                </div>
+                <BrandMark size={48} />
 
                 <div>
                   <h1 className="text-xl font-bold">
                     أعماق
                   </h1>
 
-                  <p className="text-xs text-[#a77936]">
+                  <p className="text-xs text-[#2a6670]">
                     للتدريب والتطوير
                   </p>
                 </div>
@@ -506,8 +502,8 @@ export default function TrainerPage() {
                       }
                       className={`flex w-full items-center gap-4 rounded-xl px-4 py-3 text-right transition ${
                         item.active
-                          ? "bg-[#f4eadb] font-bold text-[#a46f26]"
-                          : "text-[#40556b] hover:bg-[#faf6ef]"
+                          ? "bg-[#e3efec] font-bold text-[#a46f26]"
+                          : "text-[#40556b] hover:bg-[#f2f7f6]"
                       }`}
                     >
                       <Icon
@@ -549,7 +545,7 @@ export default function TrainerPage() {
             </div>
 
             {/* المساعدة */}
-            <div className="m-5 rounded-2xl bg-[#102f4c] p-5 text-white">
+            <div className="m-5 rounded-2xl bg-[#1d3540] p-5 text-white">
               <div className="mb-2 text-lg font-bold">
                 تحتاجين إلى مساعدة؟
               </div>
@@ -558,7 +554,7 @@ export default function TrainerPage() {
                 فريق الدعم متاح لمساعدتك في إدارة الدورات والمتدربين.
               </p>
 
-              <button className="w-full rounded-xl bg-[#b88739] px-4 py-2.5 font-semibold transition hover:bg-[#a9782f]">
+              <button className="w-full rounded-xl bg-[#2a6670] px-4 py-2.5 font-semibold transition hover:bg-[#a9782f]">
                 تواصلي معنا
               </button>
             </div>
@@ -568,7 +564,7 @@ export default function TrainerPage() {
         {/* محتوى الصفحة */}
         <section className="min-w-0 flex-1">
           {/* الشريط العلوي */}
-          <header className="flex min-h-24 items-center justify-between border-b border-[#eadfce] bg-white px-6 py-3 lg:px-10">
+          <header className="flex min-h-24 items-center justify-between border-b border-[#cfe0dc] bg-white px-6 py-3 lg:px-10">
             <div>
               <p className="mb-1 text-sm text-[#718096]">
                 لوحة المدرب
@@ -576,7 +572,7 @@ export default function TrainerPage() {
 
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-bold text-[#b88739]">
+                  <span className="text-xs font-bold text-[#2a6670]">
                     الميلادي
                   </span>
 
@@ -587,11 +583,11 @@ export default function TrainerPage() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-bold text-[#b88739]">
+                  <span className="text-xs font-bold text-[#2a6670]">
                     الهجري
                   </span>
 
-                  <span className="text-sm font-bold text-[#53677b]">
+                  <span className="text-sm font-bold text-[#4a6470]">
                     {hijriDate ||
                       "جاري تحميل التاريخ..."}
                   </span>
@@ -618,16 +614,16 @@ export default function TrainerPage() {
                 </button>
 
                 {bellOpen && (
-                  <div className="absolute left-0 top-14 z-40 w-72 rounded-2xl border border-[#eadfce] bg-white p-3 shadow-xl">
+                  <div className="absolute left-0 top-14 z-40 w-72 rounded-2xl border border-[#cfe0dc] bg-white p-3 shadow-xl">
                     <p className="mb-2 px-2 text-sm font-extrabold">التنبيهات</p>
                     {alertItems.length === 0 ? (
-                      <p className="px-2 py-4 text-center text-sm text-[#758397]">لا توجد تنبيهات جديدة 🌸</p>
+                      <p className="px-2 py-4 text-center text-sm text-[#4a6470]">لا توجد تنبيهات جديدة 🌸</p>
                     ) : (
                       alertItems.map((a) => (
                         <Link
                           key={a.label}
                           href={a.href}
-                          className="flex items-center justify-between gap-3 rounded-xl px-3 py-3 text-sm font-bold hover:bg-[#faf7f1]"
+                          className="flex items-center justify-between gap-3 rounded-xl px-3 py-3 text-sm font-bold hover:bg-[#f2f7f6]"
                         >
                           <span>{a.label}</span>
                           <span className="rounded-full bg-red-50 px-2.5 py-0.5 text-red-600">{a.n}</span>
@@ -638,8 +634,8 @@ export default function TrainerPage() {
                 )}
               </div>
 
-              <div className="flex items-center gap-3 rounded-full bg-[#faf7f1] py-1.5 pl-4 pr-1.5">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#b88739] font-bold text-white">
+              <div className="flex items-center gap-3 rounded-full bg-[#f2f7f6] py-1.5 pl-4 pr-1.5">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#2a6670] font-bold text-white">
                   م
                 </div>
 
@@ -648,7 +644,7 @@ export default function TrainerPage() {
                     أ. منال النمري
                   </div>
 
-                  <div className="text-xs text-[#758397]">
+                  <div className="text-xs text-[#4a6470]">
                     مدربة
                   </div>
                 </div>
@@ -659,21 +655,21 @@ export default function TrainerPage() {
           <div className="p-6 lg:p-10">
             {/* الترحيب */}
             {liveToast && (
-              <div className="fixed left-4 top-4 z-50 rounded-2xl bg-[#123552] px-5 py-3 text-sm font-bold text-white shadow-xl">
+              <div className="fixed left-4 top-4 z-50 rounded-2xl bg-[#22404c] px-5 py-3 text-sm font-bold text-white shadow-xl">
                 {liveToast}
               </div>
             )}
 
             <PushSetup />
 
-            <section className="relative mb-8 overflow-hidden rounded-3xl bg-[#123552] p-8 text-white shadow-sm lg:p-10">
+            <section className="relative mb-8 overflow-hidden rounded-3xl bg-[#22404c] p-8 text-white shadow-sm lg:p-10">
               <div className="absolute -left-12 -top-24 h-72 w-72 rounded-full border-[48px] border-white/5" />
 
-              <div className="absolute -bottom-24 right-32 h-52 w-52 rounded-full bg-[#b88739]/10 blur-2xl" />
+              <div className="absolute -bottom-24 right-32 h-52 w-52 rounded-full bg-[#2a6670]/10 blur-2xl" />
 
               <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
                 <div>
-                  <p className="mb-2 text-sm font-medium text-[#e6c791]">
+                  <p className="mb-2 text-sm font-medium text-[#e3c27e]">
                     مرحبًا بعودتك
                   </p>
 
@@ -709,16 +705,16 @@ export default function TrainerPage() {
                       key={
                         stat.title
                       }
-                      className="rounded-2xl border border-[#eee5d8] bg-white p-6 shadow-sm"
+                      className="rounded-2xl border border-[#cfe0dc] bg-white p-6 shadow-sm"
                     >
                       <div className="mb-5 flex items-center justify-between">
-                        <span className="text-sm text-[#728196]">
+                        <span className="text-sm text-[#4a6470]">
                           {
                             stat.title
                           }
                         </span>
 
-                        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+                        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#e3efec] text-[#2a6670]">
                           <Icon
                             size={
                               22
@@ -736,7 +732,7 @@ export default function TrainerPage() {
                         }
                       </div>
 
-                      <p className="mt-2 text-xs text-[#8a96a5]">
+                      <p className="mt-2 text-xs text-[#4a6470]">
                         {
                           stat.subtitle
                         }
@@ -754,14 +750,14 @@ export default function TrainerPage() {
                   الدورات الحالية
                 </h2>
 
-                <p className="mt-1 text-sm text-[#7c8898]">
+                <p className="mt-1 text-sm text-[#4a6470]">
                   متابعة الدورات التدريبية النشطة
                 </p>
               </div>
 
               <Link
                 href="/trainer/courses"
-                className="flex items-center gap-2 rounded-xl border border-[#b88739] px-4 py-2 text-sm font-bold text-[#9c6a28] transition hover:bg-[#fffaf2]"
+                className="flex items-center gap-2 rounded-xl border border-[#2a6670] px-4 py-2 text-sm font-bold text-[#9c6a28] transition hover:bg-[#f2f7f6]"
               >
                 عرض جميع الدورات
 
@@ -773,11 +769,11 @@ export default function TrainerPage() {
 
             {/* بطاقات الدورات */}
             {dashLoading ? (
-              <div className="mb-10 rounded-2xl border border-[#eee3d3] bg-white p-10 text-center text-sm text-[#7c8898]">
+              <div className="mb-10 rounded-2xl border border-[#cfe0dc] bg-white p-10 text-center text-sm text-[#4a6470]">
                 جاري تحميل الدورات...
               </div>
             ) : featuredCourses.length === 0 ? (
-              <div className="mb-10 rounded-2xl border border-dashed border-[#e4dacb] bg-white p-10 text-center text-sm text-[#7c8898]">
+              <div className="mb-10 rounded-2xl border border-dashed border-[#e4dacb] bg-white p-10 text-center text-sm text-[#4a6470]">
                 لا توجد دورات حالية أو قادمة منشورة الآن.
               </div>
             ) : (
@@ -792,15 +788,15 @@ export default function TrainerPage() {
                   return (
                     <article
                       key={course.id}
-                      className="overflow-hidden rounded-2xl border border-[#eee3d3] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+                      className="overflow-hidden rounded-2xl border border-[#cfe0dc] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md"
                     >
-                      <div className="relative aspect-[16/9] bg-[#f0ebe3]">
+                      <div className="relative aspect-[16/9] bg-[#e6efed]">
                         <CourseCover
                           src={course.image_url}
                           title={course.title}
                         />
 
-                        <span className="absolute right-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-[#102f4c] shadow-sm">
+                        <span className="absolute right-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-[#1d3540] shadow-sm">
                           {type}
                         </span>
 
@@ -839,9 +835,9 @@ export default function TrainerPage() {
                               <span className="font-bold">{progress}%</span>
                             </div>
 
-                            <div className="mb-6 h-2 overflow-hidden rounded-full bg-[#eee8df]">
+                            <div className="mb-6 h-2 overflow-hidden rounded-full bg-[#e6efed]">
                               <div
-                                className="h-full rounded-full bg-[#b88739]"
+                                className="h-full rounded-full bg-[#2a6670]"
                                 style={{ width: `${progress}%` }}
                               />
                             </div>
@@ -855,14 +851,14 @@ export default function TrainerPage() {
                         >
                           <Link
                             href={`/trainer/courses/${course.id}/manage`}
-                            className="flex items-center justify-center rounded-xl bg-[#102f4c] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#173e61]"
+                            className="flex items-center justify-center rounded-xl bg-[#1d3540] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#2a4d5a]"
                           >
                             إدارة الدورة
                           </Link>
 
                           <Link
                             href="/trainer/trainees"
-                            className="flex items-center justify-center rounded-xl border border-[#ded5c7] px-4 py-3 text-sm font-bold transition hover:bg-[#faf7f1]"
+                            className="flex items-center justify-center rounded-xl border border-[#cfe0dc] px-4 py-3 text-sm font-bold transition hover:bg-[#f2f7f6]"
                           >
                             المتدربون
                           </Link>
@@ -875,21 +871,21 @@ export default function TrainerPage() {
             )}
 
             {/* آخر التسجيلات */}
-            <section className="overflow-hidden rounded-2xl border border-[#eee3d3] bg-white shadow-sm">
-              <div className="flex items-center justify-between border-b border-[#eee8df] px-6 py-5">
+            <section className="overflow-hidden rounded-2xl border border-[#cfe0dc] bg-white shadow-sm">
+              <div className="flex items-center justify-between border-b border-[#e6efed] px-6 py-5">
                 <div>
                   <h2 className="text-xl font-bold">
                     آخر التسجيلات
                   </h2>
 
-                  <p className="mt-1 text-sm text-[#7c8898]">
+                  <p className="mt-1 text-sm text-[#4a6470]">
                     أحدث المتدربين المسجلين في الدورات
                   </p>
                 </div>
 
                 <Link
                   href="/trainer/registrations"
-                  className="flex items-center gap-1 text-sm font-bold text-[#a8752e]"
+                  className="flex items-center gap-1 text-sm font-bold text-[#2a6670]"
                 >
                   عرض الكل
 
@@ -903,7 +899,7 @@ export default function TrainerPage() {
 
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[700px]">
-                  <thead className="bg-[#faf8f4] text-sm text-[#637286]">
+                  <thead className="bg-[#f2f7f6] text-sm text-[#4a6470]">
                     <tr>
                       <th className="px-6 py-4 text-right">
                         المتدرب
@@ -937,7 +933,7 @@ export default function TrainerPage() {
                       return (
                         <tr
                           key={item.id}
-                          className="border-t border-[#f0ebe3]"
+                          className="border-t border-[#e6efed]"
                         >
                           <td className="px-6 py-4 font-bold">
                             {dashNames[item.trainee_id] || "—"}
@@ -964,7 +960,7 @@ export default function TrainerPage() {
                               className={`rounded-full px-3 py-1 text-xs font-bold ${
                                 paid
                                   ? "bg-[#eaf6ef] text-[#3d875f]"
-                                  : "bg-[#fff4df] text-[#ad772c]"
+                                  : "bg-[#e3efec] text-[#2a6670]"
                               }`}
                             >
                               {paid ? "مسدد" : "بانتظار المراجعة"}
@@ -978,7 +974,7 @@ export default function TrainerPage() {
                       <tr>
                         <td
                           colSpan={5}
-                          className="px-6 py-8 text-center text-sm text-[#7c8898]"
+                          className="px-6 py-8 text-center text-sm text-[#4a6470]"
                         >
                           لا توجد تسجيلات بعد.
                         </td>

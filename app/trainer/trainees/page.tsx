@@ -227,12 +227,12 @@ export default function TraineesPage() {
   const completeCount = rows.filter((r) => r.complete).length;
 
   return (
-    <main dir="rtl" className="min-h-screen bg-[#f8f5ef] text-[#102f4c]">
+    <main dir="rtl" className="min-h-screen bg-[#f2f7f6] text-[#1d3540]">
       <div className="mx-auto max-w-[1600px] px-5 py-8 lg:px-10">
         <div className="mb-8">
           <Link
             href="/trainer"
-            className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+            className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
           >
             <ArrowRight size={16} />
             العودة إلى لوحة المدربة
@@ -242,7 +242,7 @@ export default function TraineesPage() {
             المتدربون والمتدربات
           </h1>
 
-          <p className="mt-2 text-[#758397]">
+          <p className="mt-2 text-[#4a6470]">
             بيانات المتدربات المسجلات، وتواصل مباشر عبر الواتساب.
           </p>
         </div>
@@ -273,12 +273,12 @@ export default function TraineesPage() {
           />
         </section>
 
-        <section className="mb-7 rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm">
+        <section className="mb-7 rounded-2xl border border-[#cfe0dc] bg-white p-5 shadow-sm">
           <div className="grid gap-4 xl:grid-cols-[2fr_1fr]">
             <div className="relative">
               <Search
                 size={18}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8a96a5]"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#4a6470]"
               />
 
               <input
@@ -305,28 +305,28 @@ export default function TraineesPage() {
           </div>
         </section>
 
-        <section className="overflow-hidden rounded-2xl border border-[#eee3d3] bg-white shadow-sm">
-          <div className="border-b border-[#eee8df] px-6 py-5">
+        <section className="overflow-hidden rounded-2xl border border-[#cfe0dc] bg-white shadow-sm">
+          <div className="border-b border-[#e6efed] px-6 py-5">
             <h2 className="text-xl font-bold">سجل المتدربين</h2>
 
-            <p className="mt-1 text-sm text-[#7c8898]">
+            <p className="mt-1 text-sm text-[#4a6470]">
               عدد النتائج: {filtered.length}
             </p>
           </div>
 
           {loading ? (
-            <div className="flex items-center justify-center gap-3 p-14 text-[#7c8898]">
+            <div className="flex items-center justify-center gap-3 p-14 text-[#4a6470]">
               <Loader2 className="animate-spin" size={20} />
               جاري التحميل...
             </div>
           ) : filtered.length === 0 ? (
-            <div className="p-14 text-center text-sm text-[#7c8898]">
+            <div className="p-14 text-center text-sm text-[#4a6470]">
               لا يوجد متدربون مطابقون.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[1200px]">
-                <thead className="bg-[#faf8f4] text-sm text-[#637286]">
+                <thead className="bg-[#f2f7f6] text-sm text-[#4a6470]">
                   <tr>
                     <th className="px-5 py-4 text-right">الاسم</th>
                     <th className="px-5 py-4 text-right">رقم السجل</th>
@@ -351,7 +351,7 @@ export default function TraineesPage() {
                     return (
                       <tr
                         key={p.id}
-                        className="border-t border-[#f0ebe3] text-sm"
+                        className="border-t border-[#e6efed] text-sm"
                       >
                         <td className="px-5 py-4 font-bold">
                           {p.full_name || "—"}
@@ -429,7 +429,7 @@ export default function TraineesPage() {
                             <span
                               className={`rounded-full px-3 py-1 text-xs font-bold ${
                                 row.hasUnpaid
-                                  ? "bg-[#fff4df] text-[#ad772c]"
+                                  ? "bg-[#e3efec] text-[#2a6670]"
                                   : "bg-[#eaf6ef] text-[#3d875f]"
                               }`}
                             >
@@ -443,7 +443,7 @@ export default function TraineesPage() {
                             className={`rounded-full px-3 py-1 text-xs font-bold ${
                               row.complete
                                 ? "bg-[#eaf6ef] text-[#3d875f]"
-                                : "bg-[#fff4df] text-[#ad772c]"
+                                : "bg-[#e3efec] text-[#2a6670]"
                             }`}
                           >
                             {row.complete ? "مكتمل" : "ناقص"}
@@ -454,7 +454,7 @@ export default function TraineesPage() {
                           <button
                             type="button"
                             onClick={() => setEditTarget(p.id)}
-                            className="mb-2 inline-flex items-center gap-2 rounded-lg border border-[#ded5c7] px-3 py-2 font-bold"
+                            className="mb-2 inline-flex items-center gap-2 rounded-lg border border-[#cfe0dc] px-3 py-2 font-bold"
                           >
                             <Pencil size={15} />
                             تعديل
@@ -463,7 +463,7 @@ export default function TraineesPage() {
                           {row.latest ? (
                             <Link
                               href={`/trainer/registrations/${row.latest.id}`}
-                              className="inline-flex items-center gap-2 rounded-lg border border-[#ded5c7] px-3 py-2 font-bold"
+                              className="inline-flex items-center gap-2 rounded-lg border border-[#cfe0dc] px-3 py-2 font-bold"
                             >
                               <Eye size={15} />
                               فتح التسجيل
@@ -560,11 +560,11 @@ function StatCard({
   icon: React.ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-[#eee5d8] bg-white p-6 shadow-sm">
+    <div className="rounded-2xl border border-[#cfe0dc] bg-white p-6 shadow-sm">
       <div className="mb-4 flex items-center justify-between">
-        <span className="text-sm text-[#728196]">{title}</span>
+        <span className="text-sm text-[#4a6470]">{title}</span>
 
-        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#e3efec] text-[#2a6670]">
           {icon}
         </span>
       </div>

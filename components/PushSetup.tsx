@@ -162,14 +162,14 @@ export default function PushSetup() {
   }
 
   return (
-    <div className="mb-4 rounded-2xl border border-[#eadfce] bg-white p-4 shadow-sm">
+    <div className="mb-4 rounded-2xl border border-[#cfe0dc] bg-white p-4 shadow-sm">
       <div className="flex flex-wrap items-center gap-3">
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f1e6d3] text-[#b88739]">
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#e3efec] text-[#2a6670]">
           <Smartphone size={22} />
         </div>
         <div className="min-w-[200px] flex-1">
-          <p className="font-bold text-[#102f4c]">حوّلي الموقع إلى تطبيق واستقبلي الإشعارات</p>
-          <p className="text-xs text-[#657487]">
+          <p className="font-bold text-[#1d3540]">حوّلي الموقع إلى تطبيق واستقبلي الإشعارات</p>
+          <p className="text-xs text-[#4a6470]">
             تنبيه بموعد اللقاء المباشر، واعتماد تسجيلك، وجديد البرامج — يصلك حتى والموقع مغلق،
             مع رقم على أيقونة التطبيق.
           </p>
@@ -178,7 +178,7 @@ export default function PushSetup() {
           {installEvt && !standalone && (
             <button
               onClick={install}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#b88739] px-4 py-2.5 text-sm font-bold text-[#9d6d2a]"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#2a6670] px-4 py-2.5 text-sm font-bold text-[#2a6670]"
             >
               <Download size={16} /> تثبيت التطبيق
             </button>
@@ -187,7 +187,7 @@ export default function PushSetup() {
             <button
               onClick={enable}
               disabled={busy}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#102f4c] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#1d3540] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
             >
               <Bell size={16} /> تفعيل الإشعارات
             </button>
@@ -195,20 +195,20 @@ export default function PushSetup() {
         </div>
       </div>
       {isIos && !standalone && (
-        <p className="mt-3 rounded-xl bg-[#faf8f4] p-3 text-xs leading-6 text-[#657487]">
+        <p className="mt-3 rounded-xl bg-[#f2f7f6] p-3 text-xs leading-6 text-[#4a6470]">
           على الآيفون أو الآيباد: افتحي الموقع من Safari، ثم اضغطي زر المشاركة ثم «إضافة إلى
           الشاشة الرئيسية»، وبعدها افتحي التطبيق من الأيقونة وفعّلي الإشعارات.
         </p>
       )}
       {!supported && !isIos && (
-        <p className="mt-3 text-xs text-[#8a96a5]">هذا المتصفح لا يدعم الإشعارات.</p>
+        <p className="mt-3 text-xs text-[#4a6470]">هذا المتصفح لا يدعم الإشعارات.</p>
       )}
       {perm === "denied" && (
         <p className="mt-3 text-xs text-[#b4413a]">
           الإشعارات محظورة لهذا الموقع. فعّليها من إعدادات المتصفح ثم أعيدي تحميل الصفحة.
         </p>
       )}
-      {msg && <p className="mt-2 text-xs font-bold text-[#102f4c]">{msg}</p>}
+      {msg && <p className="mt-2 text-xs font-bold text-[#1d3540]">{msg}</p>}
     </div>
   );
 }

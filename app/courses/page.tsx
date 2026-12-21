@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { BrandMark } from "@/components/brand-mark";
 import CourseCountdown from "@/components/CourseCountdown";
 import CourseCover from "@/components/CourseCover";
 import { useEffect, useMemo, useState } from "react";
@@ -280,15 +281,15 @@ export default function CoursesPage() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f8f5ef]"
+        className="flex min-h-screen items-center justify-center bg-[#f2f7f6]"
       >
         <div className="text-center">
           <Loader2
             size={40}
-            className="mx-auto animate-spin text-[#b88739]"
+            className="mx-auto animate-spin text-[#2a6670]"
           />
 
-          <p className="mt-4 font-bold text-[#102f4c]">
+          <p className="mt-4 font-bold text-[#1d3540]">
             جاري تحميل الدورات...
           </p>
         </div>
@@ -299,27 +300,23 @@ export default function CoursesPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+      className="min-h-screen bg-[#f2f7f6] text-[#1d3540]"
     >
       {/* الرأس */}
-      <header className="border-b border-[#eadfce] bg-white">
+      <header className="border-b border-[#cfe0dc] bg-white">
         <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-10">
           <Link
             href="/student"
             className="flex items-center gap-3"
           >
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#b88739] text-white">
-              <BookOpen
-                size={25}
-              />
-            </span>
+            <BrandMark size={48} />
 
             <span>
               <span className="block text-lg font-bold">
                 أعماق
               </span>
 
-              <span className="text-xs text-[#a77936]">
+              <span className="text-xs text-[#2a6670]">
                 للتدريب والتطوير
               </span>
             </span>
@@ -327,7 +324,7 @@ export default function CoursesPage() {
 
           <Link
             href="/student"
-            className="inline-flex items-center gap-2 rounded-xl border border-[#e4d8c7] px-4 py-2.5 text-sm font-bold text-[#a8752e]"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#e4d8c7] px-4 py-2.5 text-sm font-bold text-[#2a6670]"
           >
             <ArrowRight
               size={16}
@@ -340,9 +337,9 @@ export default function CoursesPage() {
 
       <div className="mx-auto max-w-[1500px] px-4 py-7 sm:px-6 lg:px-10">
         {/* العنوان */}
-        <section className="rounded-3xl bg-[#123552] p-6 text-white sm:p-8 lg:p-10">
+        <section className="rounded-3xl bg-[#22404c] p-6 text-white sm:p-8 lg:p-10">
           <div className="max-w-3xl">
-            <p className="text-sm font-bold text-[#e6c791]">
+            <p className="text-sm font-bold text-[#e3c27e]">
               أعماق
             </p>
 
@@ -360,12 +357,12 @@ export default function CoursesPage() {
         </section>
 
         {/* البحث والفلاتر */}
-        <section className="mt-6 rounded-2xl border border-[#eee3d3] bg-white p-4 shadow-sm">
+        <section className="mt-6 rounded-2xl border border-[#cfe0dc] bg-white p-4 shadow-sm">
           <div className="grid gap-4 lg:grid-cols-[1fr_260px]">
             <div className="relative">
               <Search
                 size={19}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8a96a5]"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#4a6470]"
               />
 
               <input
@@ -422,7 +419,7 @@ export default function CoursesPage() {
               البرامج المتاحة الآن
             </h2>
 
-            <p className="mt-1 text-sm text-[#758397]">
+            <p className="mt-1 text-sm text-[#4a6470]">
               {filteredCourses.length} دورة
               متاحة للتسجيل
             </p>
@@ -431,7 +428,7 @@ export default function CoursesPage() {
 
         {/* لا توجد دورات */}
         {!filteredCourses.length ? (
-          <section className="mt-5 rounded-3xl border border-[#eee3d3] bg-white p-10 text-center shadow-sm">
+          <section className="mt-5 rounded-3xl border border-[#cfe0dc] bg-white p-10 text-center shadow-sm">
             <BookOpen
               size={55}
               className="mx-auto text-[#c7aa78]"
@@ -441,7 +438,7 @@ export default function CoursesPage() {
               لا توجد دورات متاحة حاليًا
             </h3>
 
-            <p className="mt-3 text-sm leading-7 text-[#758397]">
+            <p className="mt-3 text-sm leading-7 text-[#4a6470]">
               سيتم عرض الدورات هنا فور
               نشرها وفتح التسجيل فيها.
             </p>
@@ -480,7 +477,7 @@ function CourseCard({
     <article
       className={`overflow-hidden ${
         registered ? "ring-2 ring-[#34825d]/40 " : ""
-      } rounded-3xl border border-[#eee3d3] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md`}
+      } rounded-3xl border border-[#cfe0dc] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md`}
     >
       {registered && (
         <div className="bg-[#34825d] px-4 py-2 text-center text-sm font-bold text-white">
@@ -489,13 +486,13 @@ function CourseCard({
         </div>
       )}
       {/* الصورة */}
-      <div className="relative aspect-[16/9] bg-[#f0ebe3]">
+      <div className="relative aspect-[16/9] bg-[#e6efed]">
         <CourseCover
           src={course.image_url}
           title={course.title}
         />
 
-        <span className="absolute right-3 top-3 inline-flex items-center gap-2 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-[#102f4c] shadow-sm">
+        <span className="absolute right-3 top-3 inline-flex items-center gap-2 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-[#1d3540] shadow-sm">
           <TrainingTypeIcon
             value={
               course.training_type
@@ -510,12 +507,12 @@ function CourseCard({
         {(isNew || course.is_featured) && (
           <div className="absolute bottom-3 right-3 flex gap-2">
             {isNew && (
-              <span className="rounded-full bg-[#102f4c] px-3 py-1.5 text-xs font-extrabold text-white shadow-md">
+              <span className="rounded-full bg-[#1d3540] px-3 py-1.5 text-xs font-extrabold text-white shadow-md">
                 جديد
               </span>
             )}
             {course.is_featured && (
-              <span className="rounded-full bg-gradient-to-l from-[#b88739] to-[#d9a94f] px-3 py-1.5 text-xs font-extrabold text-white shadow-md">
+              <span className="rounded-full bg-gradient-to-l from-[#2a6670] to-[#d9a94f] px-3 py-1.5 text-xs font-extrabold text-white shadow-md">
                 ✨ مميز
               </span>
             )}
@@ -528,7 +525,7 @@ function CourseCard({
       {/* المحتوى */}
       <div className="p-5">
         {course.category && (
-          <p className="text-xs font-bold text-[#b88739]">
+          <p className="text-xs font-bold text-[#2a6670]">
             {course.category}
           </p>
         )}
@@ -538,14 +535,14 @@ function CourseCard({
         </h3>
 
         {course.short_description && (
-          <p className="mt-2 line-clamp-2 text-sm leading-7 text-[#758397]">
+          <p className="mt-2 line-clamp-2 text-sm leading-7 text-[#4a6470]">
             {
               course.short_description
             }
           </p>
         )}
 
-        <div className="mt-5 grid grid-cols-2 gap-3 text-sm text-[#657487]">
+        <div className="mt-5 grid grid-cols-2 gap-3 text-sm text-[#4a6470]">
           <Info
             icon={
               <CalendarDays
@@ -612,13 +609,13 @@ function CourseCard({
 
         <CourseCountdown start={course.start_at} end={course.end_at} />
 
-        <div className="mt-5 flex items-center justify-between rounded-2xl bg-[#faf7f1] p-4">
+        <div className="mt-5 flex items-center justify-between rounded-2xl bg-[#f2f7f6] p-4">
           <div>
-            <p className="text-xs text-[#758397]">
+            <p className="text-xs text-[#4a6470]">
               رسوم الدورة
             </p>
 
-            <p className="mt-1 text-xl font-bold text-[#a8752e]">
+            <p className="mt-1 text-xl font-bold text-[#2a6670]">
               {formatPrice(
                 course.price
               )}
@@ -633,7 +630,7 @@ function CourseCard({
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
           <Link
             href={`/courses/${course.id}`}
-            className="flex min-h-12 items-center justify-center rounded-xl border border-[#ded5c7] px-4 py-3 text-sm font-bold text-[#102f4c]"
+            className="flex min-h-12 items-center justify-center rounded-xl border border-[#cfe0dc] px-4 py-3 text-sm font-bold text-[#1d3540]"
           >
             التفاصيل
           </Link>
@@ -648,7 +645,7 @@ function CourseCard({
           ) : (
             <Link
               href={`/courses/${course.id}/register`}
-              className="flex min-h-12 items-center justify-center rounded-xl bg-[#102f4c] px-4 py-3 text-sm font-bold text-white"
+              className="flex min-h-12 items-center justify-center rounded-xl bg-[#1d3540] px-4 py-3 text-sm font-bold text-white"
             >
               التسجيل الآن
             </Link>
@@ -668,7 +665,7 @@ function Info({
 }) {
   return (
     <div className="flex items-start gap-2">
-      <span className="mt-0.5 shrink-0 text-[#b88739]">
+      <span className="mt-0.5 shrink-0 text-[#2a6670]">
         {icon}
       </span>
 

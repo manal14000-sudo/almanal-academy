@@ -665,12 +665,12 @@ export default function StudentProposedProgramsPage() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f8f5ef]"
+        className="flex min-h-screen items-center justify-center bg-[#f2f7f6]"
       >
-        <div className="text-center text-[#102f4c]">
+        <div className="text-center text-[#1d3540]">
           <Loader2
             size={36}
-            className="mx-auto animate-spin text-[#b88739]"
+            className="mx-auto animate-spin text-[#2a6670]"
           />
 
           <p className="mt-4 font-bold">
@@ -684,12 +684,12 @@ export default function StudentProposedProgramsPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+      className="min-h-screen bg-[#f2f7f6] text-[#1d3540]"
     >
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-10">
         <Link
           href="/student"
-          className="mb-5 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+          className="mb-5 inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
         >
           <ArrowRight
             size={16}
@@ -698,12 +698,12 @@ export default function StudentProposedProgramsPage() {
           العودة إلى حسابي
         </Link>
 
-        <section className="relative mb-7 overflow-hidden rounded-3xl bg-[#102f4c] p-6 text-white shadow-sm sm:p-8">
+        <section className="relative mb-7 overflow-hidden rounded-3xl bg-[#1d3540] p-6 text-white shadow-sm sm:p-8">
           <div className="absolute -left-20 -top-24 h-64 w-64 rounded-full border-[44px] border-white/5" />
 
           <div className="relative z-10 flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
             <div>
-              <div className="flex items-center gap-2 text-[#e7c990]">
+              <div className="flex items-center gap-2 text-[#e3c27e]">
                 <Sparkles
                   size={19}
                 />
@@ -722,7 +722,7 @@ export default function StudentProposedProgramsPage() {
               </p>
             </div>
 
-            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl bg-white/10 text-[#e7c990]">
+            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl bg-white/10 text-[#e3c27e]">
               <Vote
                 size={38}
               />
@@ -753,7 +753,7 @@ export default function StudentProposedProgramsPage() {
               البرامج المفتوحة للتصويت
             </h2>
 
-            <p className="mt-1 text-sm text-[#758397]">
+            <p className="mt-1 text-sm text-[#4a6470]">
               عدد البرامج المتاحة حاليًا:{" "}
               <strong>
                 {
@@ -766,17 +766,17 @@ export default function StudentProposedProgramsPage() {
 
         {availablePrograms.length ===
         0 ? (
-          <div className="rounded-3xl border border-dashed border-[#d9ccb9] bg-white px-6 py-16 text-center">
+          <div className="rounded-3xl border border-dashed border-[#cfe0dc] bg-white px-6 py-16 text-center">
             <Vote
               size={44}
-              className="mx-auto text-[#b88739]"
+              className="mx-auto text-[#2a6670]"
             />
 
             <h3 className="mt-5 text-xl font-bold">
               لا توجد برامج مفتوحة للتصويت حاليًا
             </h3>
 
-            <p className="mt-2 text-sm leading-7 text-[#7c8898]">
+            <p className="mt-2 text-sm leading-7 text-[#4a6470]">
               ستظهر هنا البرامج المقترحة عند فتح التصويت عليها.
             </p>
           </div>
@@ -803,9 +803,9 @@ export default function StudentProposedProgramsPage() {
                     key={
                       program.id
                     }
-                    className="overflow-hidden rounded-3xl border border-[#eee3d3] bg-white shadow-sm"
+                    className="overflow-hidden rounded-3xl border border-[#cfe0dc] bg-white shadow-sm"
                   >
-                    <div className="h-2 bg-[#b88739]" />
+                    <div className="h-2 bg-[#2a6670]" />
 
                     <div className="p-5 sm:p-7">
                       <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
@@ -816,7 +816,7 @@ export default function StudentProposedProgramsPage() {
                             </span>
 
                             {program.category && (
-                              <span className="rounded-full bg-[#f7eddf] px-3 py-1 text-xs font-bold text-[#a8752e]">
+                              <span className="rounded-full bg-[#e3efec] px-3 py-1 text-xs font-bold text-[#2a6670]">
                                 {
                                   program.category
                                 }
@@ -867,8 +867,8 @@ export default function StudentProposedProgramsPage() {
                           </div>
 
                           <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                            <div className="rounded-2xl bg-[#faf8f4] p-4">
-                              <div className="flex items-center gap-2 text-xs text-[#7c8898]">
+                            <div className="rounded-2xl bg-[#f2f7f6] p-4">
+                              <div className="flex items-center gap-2 text-xs text-[#4a6470]">
                                 <Clock3
                                   size={15}
                                 />
@@ -883,8 +883,8 @@ export default function StudentProposedProgramsPage() {
                               </p>
                             </div>
 
-                            <div className="rounded-2xl bg-[#faf8f4] p-4">
-                              <div className="flex items-center gap-2 text-xs text-[#7c8898]">
+                            <div className="rounded-2xl bg-[#f2f7f6] p-4">
+                              <div className="flex items-center gap-2 text-xs text-[#4a6470]">
                                 <Clock3
                                   size={15}
                                 />
@@ -920,7 +920,7 @@ export default function StudentProposedProgramsPage() {
                         )}
                       </div>
 
-                      <div className="my-7 border-t border-[#eee3d3]" />
+                      <div className="my-7 border-t border-[#cfe0dc]" />
 
                       <div>
                         <h3 className="text-lg font-bold">
@@ -1113,13 +1113,13 @@ export default function StudentProposedProgramsPage() {
                             }
                           )
                         }
-                        className="mt-5 flex w-full items-start gap-3 rounded-2xl border border-[#eadfce] bg-[#fcfaf6] p-4 text-right"
+                        className="mt-5 flex w-full items-start gap-3 rounded-2xl border border-[#cfe0dc] bg-[#f2f7f6] p-4 text-right"
                       >
                         <span
                           className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border ${
                             form.notifyIfLaunched
-                              ? "border-[#b88739] bg-[#b88739] text-white"
-                              : "border-[#cfc5b7] bg-white"
+                              ? "border-[#2a6670] bg-[#2a6670] text-white"
+                              : "border-[#cfe0dc] bg-white"
                           }`}
                         >
                           {form.notifyIfLaunched && (
@@ -1138,7 +1138,7 @@ export default function StudentProposedProgramsPage() {
                             إشعاري إذا تم إطلاق هذا البرنامج
                           </span>
 
-                          <span className="mt-1 block text-xs leading-6 text-[#758397]">
+                          <span className="mt-1 block text-xs leading-6 text-[#4a6470]">
                             سيتم استخدام هذا الخيار لإبلاغك إذا تم اعتماد البرنامج وطرحه للتسجيل.
                           </span>
                         </span>
@@ -1155,7 +1155,7 @@ export default function StudentProposedProgramsPage() {
                           savingId ===
                           program.id
                         }
-                        className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#b88739] px-6 py-4 font-bold text-white transition hover:bg-[#a8752e] disabled:opacity-60 sm:w-auto"
+                        className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#2a6670] px-6 py-4 font-bold text-white transition hover:bg-[#2a6670] disabled:opacity-60 sm:w-auto"
                       >
                         {savingId ===
                         program.id ? (
@@ -1194,7 +1194,7 @@ export default function StudentProposedProgramsPage() {
                 تصويتاتي
               </h2>
 
-              <p className="mt-1 text-sm text-[#758397]">
+              <p className="mt-1 text-sm text-[#4a6470]">
                 البرامج التي سبق أن صوّت عليها.
               </p>
             </div>
@@ -1218,9 +1218,9 @@ export default function StudentProposedProgramsPage() {
                       key={
                         vote.id
                       }
-                      className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm"
+                      className="rounded-2xl border border-[#cfe0dc] bg-white p-5 shadow-sm"
                     >
-                      <span className="rounded-full bg-[#f7eddf] px-3 py-1 text-xs font-bold text-[#a8752e]">
+                      <span className="rounded-full bg-[#e3efec] px-3 py-1 text-xs font-bold text-[#2a6670]">
                         {getVoteLabel(
                           vote.vote_type
                         )}
@@ -1232,9 +1232,9 @@ export default function StudentProposedProgramsPage() {
                         }
                       </h3>
 
-                      <p className="mt-2 text-sm text-[#758397]">
+                      <p className="mt-2 text-sm text-[#4a6470]">
                         نوع التدريب المفضل:{" "}
-                        <strong className="text-[#102f4c]">
+                        <strong className="text-[#1d3540]">
                           {getTrainingTypeLabel(
                             vote.preferred_training_type
                           )}
@@ -1242,9 +1242,9 @@ export default function StudentProposedProgramsPage() {
                       </p>
 
                       {vote.preferred_time && (
-                        <p className="mt-2 text-sm text-[#758397]">
+                        <p className="mt-2 text-sm text-[#4a6470]">
                           الوقت المناسب:{" "}
-                          <strong className="text-[#102f4c]">
+                          <strong className="text-[#1d3540]">
                             {
                               vote.preferred_time
                             }
@@ -1288,15 +1288,15 @@ function VoteChoice({
       onClick={onClick}
       className={`rounded-2xl border p-4 text-right transition ${
         selected
-          ? "border-[#b88739] bg-[#fff8ed] shadow-sm"
-          : "border-[#e7dfd4] bg-white hover:border-[#d8bd91]"
+          ? "border-[#2a6670] bg-[#e3efec] shadow-sm"
+          : "border-[#e7dfd4] bg-white hover:border-[#e3c27e]"
       }`}
     >
       <div
         className={`flex h-10 w-10 items-center justify-center rounded-xl ${
           selected
-            ? "bg-[#b88739] text-white"
-            : "bg-[#f7eddf] text-[#b88739]"
+            ? "bg-[#2a6670] text-white"
+            : "bg-[#e3efec] text-[#2a6670]"
         }`}
       >
         {icon}
@@ -1306,7 +1306,7 @@ function VoteChoice({
         {title}
       </h4>
 
-      <p className="mt-1 text-xs leading-6 text-[#758397]">
+      <p className="mt-1 text-xs leading-6 text-[#4a6470]">
         {description}
       </p>
     </button>
@@ -1319,7 +1319,7 @@ function InfoPill({
   text: string;
 }) {
   return (
-    <span className="rounded-full bg-[#f3f5f7] px-3 py-1.5 text-xs font-bold text-[#657487]">
+    <span className="rounded-full bg-[#e6efed] px-3 py-1.5 text-xs font-bold text-[#4a6470]">
       {text}
     </span>
   );

@@ -568,12 +568,12 @@ export default function RegistrationsPage() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f8f5ef]"
+        className="flex min-h-screen items-center justify-center bg-[#f2f7f6]"
       >
-        <div className="text-center text-[#102f4c]">
+        <div className="text-center text-[#1d3540]">
           <Loader2
             size={38}
-            className="mx-auto animate-spin text-[#b88739]"
+            className="mx-auto animate-spin text-[#2a6670]"
           />
 
           <p className="mt-4 font-bold">
@@ -587,13 +587,13 @@ export default function RegistrationsPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+      className="min-h-screen bg-[#f2f7f6] text-[#1d3540]"
     >
       <div className="mx-auto max-w-[1550px] px-4 py-6 sm:px-5 sm:py-8 lg:px-10">
         <div className="mb-7">
           <Link
             href="/trainer"
-            className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+            className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
           >
             <ArrowRight
               size={16}
@@ -606,7 +606,7 @@ export default function RegistrationsPage() {
             التسجيلات
           </h1>
 
-          <p className="mt-2 text-sm leading-7 text-[#758397] sm:text-base">
+          <p className="mt-2 text-sm leading-7 text-[#4a6470] sm:text-base">
             متابعة تسجيل المتدربين والمتدربات
             في الدورات وحالة التسجيل والسداد.
           </p>
@@ -668,8 +668,8 @@ export default function RegistrationsPage() {
           />
         </section>
 
-        <section className="mb-7 rounded-2xl border border-[#eee3d3] bg-white p-4 shadow-sm sm:p-5">
-          <div className="mb-4 flex items-center gap-2 text-sm font-bold text-[#a8752e]">
+        <section className="mb-7 rounded-2xl border border-[#cfe0dc] bg-white p-4 shadow-sm sm:p-5">
+          <div className="mb-4 flex items-center gap-2 text-sm font-bold text-[#2a6670]">
             <Filter
               size={17}
             />
@@ -681,7 +681,7 @@ export default function RegistrationsPage() {
             <div className="relative">
               <Search
                 size={18}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8a96a5]"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#4a6470]"
               />
 
               <input
@@ -798,7 +798,7 @@ export default function RegistrationsPage() {
             سجل التسجيلات
           </h2>
 
-          <p className="text-sm text-[#7c8898]">
+          <p className="text-sm text-[#4a6470]">
             عدد النتائج:{" "}
             {
               filteredRegistrations.length
@@ -816,7 +816,7 @@ export default function RegistrationsPage() {
                   key={
                     registration.id
                   }
-                  className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm"
+                  className="rounded-2xl border border-[#cfe0dc] bg-white p-5 shadow-sm"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
@@ -826,7 +826,7 @@ export default function RegistrationsPage() {
                         }
                       </h3>
 
-                      <p className="mt-1 text-xs text-[#8a96a5]">
+                      <p className="mt-1 text-xs text-[#4a6470]">
                         {
                           registration.courseName
                         }
@@ -866,7 +866,7 @@ export default function RegistrationsPage() {
                     />
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#eee8df] pt-4">
+                  <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#e6efed] pt-4">
                     <PaymentStatusBadge
                       value={
                         registration.paymentStatus
@@ -875,7 +875,7 @@ export default function RegistrationsPage() {
 
                     <Link
                       href={`/trainer/registrations/${registration.id}`}
-                      className="inline-flex items-center gap-2 rounded-lg border border-[#ded5c7] px-3 py-2 text-sm font-bold"
+                      className="inline-flex items-center gap-2 rounded-lg border border-[#cfe0dc] px-3 py-2 text-sm font-bold"
                     >
                       <Eye
                         size={15}
@@ -890,13 +890,13 @@ export default function RegistrationsPage() {
           )}
         </section>
 
-        <section className="hidden overflow-hidden rounded-2xl border border-[#eee3d3] bg-white shadow-sm lg:block">
-          <div className="border-b border-[#eee8df] px-6 py-5">
+        <section className="hidden overflow-hidden rounded-2xl border border-[#cfe0dc] bg-white shadow-sm lg:block">
+          <div className="border-b border-[#e6efed] px-6 py-5">
             <h2 className="text-xl font-bold">
               سجل التسجيلات
             </h2>
 
-            <p className="mt-1 text-sm text-[#7c8898]">
+            <p className="mt-1 text-sm text-[#4a6470]">
               عدد النتائج:{" "}
               {
                 filteredRegistrations.length
@@ -906,7 +906,7 @@ export default function RegistrationsPage() {
 
           <div className="overflow-x-auto">
             <table className="w-full min-w-[1250px]">
-              <thead className="bg-[#faf8f4] text-sm text-[#637286]">
+              <thead className="bg-[#f2f7f6] text-sm text-[#4a6470]">
                 <tr>
                   <th className="px-5 py-4 text-right">
                     المتدرب
@@ -951,7 +951,7 @@ export default function RegistrationsPage() {
                   <tr>
                     <td
                       colSpan={9}
-                      className="px-6 py-14 text-center text-[#7c8898]"
+                      className="px-6 py-14 text-center text-[#4a6470]"
                     >
                       لا توجد تسجيلات مطابقة.
                     </td>
@@ -965,11 +965,11 @@ export default function RegistrationsPage() {
                         key={
                           registration.id
                         }
-                        className="border-t border-[#f0ebe3] text-sm"
+                        className="border-t border-[#e6efed] text-sm"
                       >
                         <td className="px-5 py-4">
                           <div className="flex items-center gap-3">
-                            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+                            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#e3efec] text-[#2a6670]">
                               <UserRound
                                 size={17}
                               />
@@ -1045,7 +1045,7 @@ export default function RegistrationsPage() {
                         <td className="px-5 py-4">
                           <Link
                             href={`/trainer/registrations/${registration.id}`}
-                            className="inline-flex items-center gap-2 rounded-lg border border-[#ded5c7] px-3 py-2 font-bold"
+                            className="inline-flex items-center gap-2 rounded-lg border border-[#cfe0dc] px-3 py-2 font-bold"
                           >
                             <Eye
                               size={15}
@@ -1077,13 +1077,13 @@ function StatCard({
   icon: React.ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-[#eee5d8] bg-white p-4 shadow-sm sm:p-6">
+    <div className="rounded-2xl border border-[#cfe0dc] bg-white p-4 shadow-sm sm:p-6">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <span className="text-sm text-[#728196]">
+        <span className="text-sm text-[#4a6470]">
           {title}
         </span>
 
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#e3efec] text-[#2a6670]">
           {icon}
         </span>
       </div>
@@ -1101,7 +1101,7 @@ function RegistrationStatus({
   value: string;
 }) {
   let className =
-    "bg-[#f1f1f1] text-[#666]";
+    "bg-[#e6efed] text-[#666]";
 
   if (value === "مؤكد") {
     className =
@@ -1113,7 +1113,7 @@ function RegistrationStatus({
     "بانتظار التأكيد"
   ) {
     className =
-      "bg-[#fff4df] text-[#ad772c]";
+      "bg-[#e3efec] text-[#2a6670]";
   }
 
   if (value === "ملغي") {
@@ -1136,7 +1136,7 @@ function PaymentStatusBadge({
   value: string;
 }) {
   let className =
-    "bg-[#f1f1f1] text-[#666]";
+    "bg-[#e6efed] text-[#666]";
 
   if (value === "مسدد") {
     className =
@@ -1148,7 +1148,7 @@ function PaymentStatusBadge({
     "الإيصال مرفوع"
   ) {
     className =
-      "bg-[#fff4df] text-[#ad772c]";
+      "bg-[#e3efec] text-[#2a6670]";
   }
 
   if (value === "مجاني") {
@@ -1196,7 +1196,7 @@ function TrainingTypeBadge({
   }
 
   return (
-    <span className="inline-flex items-center gap-2 rounded-full bg-[#f4eadb] px-3 py-1 text-xs font-bold text-[#9d6d2a]">
+    <span className="inline-flex items-center gap-2 rounded-full bg-[#e3efec] px-3 py-1 text-xs font-bold text-[#2a6670]">
       {icon}
 
       {value}
@@ -1214,9 +1214,9 @@ function MobileInfo({
   value: string;
 }) {
   return (
-    <div className="rounded-xl bg-[#faf8f4] p-3">
-      <div className="mb-1 flex items-center gap-2 text-xs text-[#7c8898]">
-        <span className="text-[#b88739]">
+    <div className="rounded-xl bg-[#f2f7f6] p-3">
+      <div className="mb-1 flex items-center gap-2 text-xs text-[#4a6470]">
+        <span className="text-[#2a6670]">
           {icon}
         </span>
 
@@ -1232,7 +1232,7 @@ function MobileInfo({
 
 function EmptyState() {
   return (
-    <div className="rounded-2xl border border-[#eee3d3] bg-white px-5 py-12 text-center shadow-sm">
+    <div className="rounded-2xl border border-[#cfe0dc] bg-white px-5 py-12 text-center shadow-sm">
       <XCircle
         size={34}
         className="mx-auto text-[#c7b7a1]"
@@ -1242,7 +1242,7 @@ function EmptyState() {
         لا توجد تسجيلات
       </h3>
 
-      <p className="mt-2 text-sm text-[#7c8898]">
+      <p className="mt-2 text-sm text-[#4a6470]">
         لا توجد نتائج مطابقة
         لخيارات البحث الحالية.
       </p>

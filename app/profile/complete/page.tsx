@@ -944,15 +944,15 @@ export default function CompleteProfilePage() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f8f5ef] px-4 text-[#102f4c]"
+        className="flex min-h-screen items-center justify-center bg-[#f2f7f6] px-4 text-[#1d3540]"
       >
         <div className="text-center">
           <Loader2
             size={36}
-            className="mx-auto animate-spin text-[#b88739]"
+            className="mx-auto animate-spin text-[#2a6670]"
           />
 
-          <p className="mt-4 font-bold text-[#758397]">
+          <p className="mt-4 font-bold text-[#4a6470]">
             جاري تحميل بيانات الحساب...
           </p>
         </div>
@@ -963,13 +963,13 @@ export default function CompleteProfilePage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+      className="min-h-screen bg-[#f2f7f6] text-[#1d3540]"
     >
       <div className="mx-auto max-w-4xl px-4 py-8 sm:px-5 sm:py-10 lg:px-10">
         <div className="mb-8">
           <Link
             href="/"
-            className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+            className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
           >
             <ArrowRight
               size={16}
@@ -982,19 +982,19 @@ export default function CompleteProfilePage() {
             استكمال البيانات الشخصية
           </h1>
 
-          <p className="mt-3 leading-7 text-[#758397]">
+          <p className="mt-3 leading-7 text-[#4a6470]">
             بعد اعتماد العضوية، يرجى استكمال
             البيانات المطلوبة لإتمام ملفك
             التدريبي والتسجيل في الدورات.
           </p>
 
           {returnPath && (
-            <div className="mt-5 rounded-2xl border border-[#ead8b9] bg-[#fff8ed] p-4">
-              <p className="font-bold text-[#9d6d2a]">
+            <div className="mt-5 rounded-2xl border border-[#cfe0dc] bg-[#e3efec] p-4">
+              <p className="font-bold text-[#2a6670]">
                 البرنامج الذي اخترته محفوظ
               </p>
 
-              <p className="mt-2 text-sm leading-7 text-[#80683e]">
+              <p className="mt-2 text-sm leading-7 text-[#2a6670]">
                 بعد حفظ بياناتك سنعيدك
                 تلقائيًا إلى البرنامج الذي
                 اخترته لإكمال التسجيل.
@@ -1024,14 +1024,14 @@ export default function CompleteProfilePage() {
           onSubmit={
             handleSubmit
           }
-          className="rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6 lg:p-8"
+          className="rounded-3xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-6 lg:p-8"
         >
-          <div className="mb-8 rounded-2xl bg-[#fff8ed] p-5">
-            <h2 className="font-bold text-[#9d6d2a]">
+          <div className="mb-8 rounded-2xl bg-[#e3efec] p-5">
+            <h2 className="font-bold text-[#2a6670]">
               بيانات الحساب
             </h2>
 
-            <p className="mt-2 text-sm leading-7 text-[#80683e]">
+            <p className="mt-2 text-sm leading-7 text-[#2a6670]">
               استكمل البيانات التالية مرة
               واحدة، وستُحفظ في ملفك التدريبي
               بالأكاديمية.
@@ -1088,7 +1088,7 @@ export default function CompleteProfilePage() {
               <div className="relative">
                 <IdCard
                   size={18}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8a96a5]"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[#4a6470]"
                 />
 
                 <input
@@ -1120,7 +1120,7 @@ export default function CompleteProfilePage() {
               <div className="relative">
                 <Phone
                   size={18}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8a96a5]"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[#4a6470]"
                 />
 
                 <input
@@ -1148,7 +1148,7 @@ export default function CompleteProfilePage() {
               <div className="relative">
                 <Mail
                   size={18}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8a96a5]"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[#4a6470]"
                 />
 
                 <input
@@ -1170,7 +1170,7 @@ export default function CompleteProfilePage() {
               <div className="relative">
                 <CalendarDays
                   size={18}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8a96a5]"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[#4a6470]"
                 />
 
                 <input
@@ -1218,7 +1218,7 @@ export default function CompleteProfilePage() {
               <div className="relative">
                 <GraduationCap
                   size={18}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8a96a5]"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[#4a6470]"
                 />
 
                 <select
@@ -1278,8 +1278,8 @@ export default function CompleteProfilePage() {
                     className={`rounded-2xl border p-5 text-right transition ${
                       gender ===
                       "female"
-                        ? "border-[#b88739] bg-[#fff8ed]"
-                        : "border-[#e7ded0] bg-white"
+                        ? "border-[#2a6670] bg-[#e3efec]"
+                        : "border-[#cfe0dc] bg-white"
                     }`}
                   >
                     <div className="flex items-center gap-3">
@@ -1303,8 +1303,8 @@ export default function CompleteProfilePage() {
                     className={`rounded-2xl border p-5 text-right transition ${
                       gender ===
                       "male"
-                        ? "border-[#b88739] bg-[#fff8ed]"
-                        : "border-[#e7ded0] bg-white"
+                        ? "border-[#2a6670] bg-[#e3efec]"
+                        : "border-[#cfe0dc] bg-white"
                     }`}
                   >
                     <div className="flex items-center gap-3">
@@ -1326,7 +1326,7 @@ export default function CompleteProfilePage() {
                 <div className="relative">
                   <BriefcaseBusiness
                     size={18}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8a96a5]"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[#4a6470]"
                   />
 
                   <input
@@ -1363,7 +1363,7 @@ export default function CompleteProfilePage() {
               disabled={
                 saving
               }
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-5 py-3.5 font-bold text-white transition hover:bg-[#173e61] disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1d3540] px-5 py-3.5 font-bold text-white transition hover:bg-[#2a4d5a] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {saving ? (
                 <Loader2

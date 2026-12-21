@@ -506,12 +506,12 @@ export default function StudentRewardsPage() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f8f5ef]"
+        className="flex min-h-screen items-center justify-center bg-[#f2f7f6]"
       >
-        <div className="text-center text-[#102f4c]">
+        <div className="text-center text-[#1d3540]">
           <Loader2
             size={38}
-            className="mx-auto animate-spin text-[#b88739]"
+            className="mx-auto animate-spin text-[#2a6670]"
           />
 
           <p className="mt-4 font-bold">
@@ -529,26 +529,26 @@ export default function StudentRewardsPage() {
     return (
       <main
         dir="rtl"
-        className="min-h-screen bg-[#f8f5ef] px-4 py-10"
+        className="min-h-screen bg-[#f2f7f6] px-4 py-10"
       >
-        <div className="mx-auto max-w-xl rounded-3xl border border-[#eee3d3] bg-white p-8 text-center shadow-sm">
+        <div className="mx-auto max-w-xl rounded-3xl border border-[#cfe0dc] bg-white p-8 text-center shadow-sm">
           <Gift
             size={46}
-            className="mx-auto text-[#b88739]"
+            className="mx-auto text-[#2a6670]"
           />
 
-          <h1 className="mt-5 text-2xl font-bold text-[#102f4c]">
+          <h1 className="mt-5 text-2xl font-bold text-[#1d3540]">
             تعذر تحميل النقاط
           </h1>
 
-          <p className="mt-3 text-sm leading-7 text-[#758397]">
+          <p className="mt-3 text-sm leading-7 text-[#4a6470]">
             {error ||
               "تعذر تحميل بيانات نظام المكافآت."}
           </p>
 
           <Link
             href="/student"
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#102f4c] px-5 py-3 font-bold text-white"
+            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#1d3540] px-5 py-3 font-bold text-white"
           >
             <ArrowRight
               size={17}
@@ -564,14 +564,14 @@ export default function StudentRewardsPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+      className="min-h-screen bg-[#f2f7f6] text-[#1d3540]"
     >
       <div className="mx-auto max-w-[1250px] px-4 py-7 sm:px-6 lg:px-10">
         {/* Header */}
         <div className="mb-7">
           <Link
             href="/student"
-            className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+            className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
           >
             <ArrowRight
               size={16}
@@ -581,7 +581,7 @@ export default function StudentRewardsPage() {
           </Link>
 
           <div className="flex flex-wrap items-center gap-3">
-            <p className="text-sm font-bold text-[#b88739]">
+            <p className="text-sm font-bold text-[#2a6670]">
               برنامج الولاء
             </p>
 
@@ -604,7 +604,7 @@ export default function StudentRewardsPage() {
             نقاطي ومكافآتي
           </h1>
 
-          <p className="mt-3 max-w-3xl text-sm leading-7 text-[#758397]">
+          <p className="mt-3 max-w-3xl text-sm leading-7 text-[#4a6470]">
             اجمع نقاطك من البرامج التدريبية، وراقب تقدمك في النجوم والمكافآت ونتائج السحوبات.
           </p>
         </div>
@@ -616,7 +616,7 @@ export default function StudentRewardsPage() {
             <div className="mb-4 flex items-center gap-2">
               <Bell
                 size={21}
-                className="text-[#b88739]"
+                className="text-[#2a6670]"
               />
 
               <h2 className="text-xl font-bold">
@@ -635,7 +635,7 @@ export default function StudentRewardsPage() {
                     }
                     className={`rounded-3xl border p-5 shadow-sm sm:p-6 ${
                       notification.is_read
-                        ? "border-[#eee3d3] bg-white"
+                        ? "border-[#cfe0dc] bg-white"
                         : "border-[#e2bd69] bg-[#fff9e9]"
                     }`}
                   >
@@ -644,7 +644,7 @@ export default function StudentRewardsPage() {
                         <div
                           className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${
                             notification.is_read
-                              ? "bg-[#f4f1ec] text-[#8c7a60]"
+                              ? "bg-[#e6efed] text-[#8c7a60]"
                               : "bg-[#f6e1a9] text-[#936b1f]"
                           }`}
                         >
@@ -674,7 +674,7 @@ export default function StudentRewardsPage() {
                             }
                           </p>
 
-                          <p className="mt-2 text-xs text-[#9aa3af]">
+                          <p className="mt-2 text-xs text-[#5d7682]">
                             {formatDateTime(
                               notification.created_at
                             )}
@@ -694,7 +694,7 @@ export default function StudentRewardsPage() {
                             markingId ===
                             notification.id
                           }
-                          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
+                          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#1d3540] px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
                         >
                           {markingId ===
                           notification.id ? (
@@ -728,14 +728,14 @@ export default function StudentRewardsPage() {
         )}
 
         {/* Hero */}
-        <section className="mb-6 overflow-hidden rounded-3xl bg-[#102f4c] p-6 text-white shadow-sm sm:p-8">
+        <section className="mb-6 overflow-hidden rounded-3xl bg-[#1d3540] p-6 text-white shadow-sm sm:p-8">
           <div className="grid gap-7 lg:grid-cols-[1fr_320px] lg:items-center">
             <div>
               <div className="flex items-center gap-3">
                 <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10">
                   <Trophy
                     size={29}
-                    className="text-[#e5bb76]"
+                    className="text-[#e3c27e]"
                   />
                 </div>
 
@@ -782,7 +782,7 @@ export default function StudentRewardsPage() {
                           size={34}
                           className={
                             active
-                              ? "fill-[#e5bb76] text-[#e5bb76]"
+                              ? "fill-[#e3c27e] text-[#e3c27e]"
                               : "text-white/25"
                           }
                         />
@@ -810,7 +810,7 @@ export default function StudentRewardsPage() {
             <div className="rounded-3xl bg-white/10 p-5">
               <Sparkles
                 size={28}
-                className="text-[#e5bb76]"
+                className="text-[#e3c27e]"
               />
 
               <p className="mt-4 text-sm text-white/70">
@@ -826,7 +826,7 @@ export default function StudentRewardsPage() {
 
               <div className="mt-4 h-3 overflow-hidden rounded-full bg-white/15">
                 <div
-                  className="h-full rounded-full bg-[#e5bb76] transition-all"
+                  className="h-full rounded-full bg-[#e3c27e] transition-all"
                   style={{
                     width:
                       `${rewardProgress}%`,
@@ -865,9 +865,9 @@ export default function StudentRewardsPage() {
             </div>
           </section>
         ) : (
-          <section className="mb-6 rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
+          <section className="mb-6 rounded-3xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-6">
             <div className="flex items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#f7eddf] text-[#b88739]">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#e3efec] text-[#2a6670]">
                 <Gift
                   size={25}
                 />
@@ -878,7 +878,7 @@ export default function StudentRewardsPage() {
                   استمر في جمع النقاط
                 </h2>
 
-                <p className="mt-2 text-sm leading-7 text-[#758397]">
+                <p className="mt-2 text-sm leading-7 text-[#4a6470]">
                   تحتاج إلى{" "}
                   <strong>
                     {
@@ -930,14 +930,14 @@ export default function StudentRewardsPage() {
         </div>
 
         {/* Next star */}
-        <section className="mb-7 rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
+        <section className="mb-7 rounded-3xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-6">
           <div className="flex items-center justify-between gap-4">
             <div>
               <h2 className="font-bold">
                 تقدمك نحو النجمة التالية
               </h2>
 
-              <p className="mt-2 text-sm text-[#758397]">
+              <p className="mt-2 text-sm text-[#4a6470]">
                 {summary.stars >=
                 summary.max_stars
                   ? "وصلت إلى الحد الأعلى من النجوم."
@@ -947,13 +947,13 @@ export default function StudentRewardsPage() {
 
             <Star
               size={30}
-              className="fill-[#f4d49d] text-[#b88739]"
+              className="fill-[#f4d49d] text-[#2a6670]"
             />
           </div>
 
-          <div className="mt-5 h-3 overflow-hidden rounded-full bg-[#eee8df]">
+          <div className="mt-5 h-3 overflow-hidden rounded-full bg-[#e6efed]">
             <div
-              className="h-full rounded-full bg-[#b88739] transition-all"
+              className="h-full rounded-full bg-[#2a6670] transition-all"
               style={{
                 width:
                   `${
@@ -972,7 +972,7 @@ export default function StudentRewardsPage() {
           <div className="mb-4 flex items-center gap-2">
             <Award
               size={21}
-              className="text-[#b88739]"
+              className="text-[#2a6670]"
             />
 
             <h2 className="text-xl font-bold">
@@ -982,22 +982,22 @@ export default function StudentRewardsPage() {
 
           {ledger.length ===
           0 ? (
-            <div className="rounded-3xl border border-dashed border-[#d9c7aa] bg-white p-9 text-center">
+            <div className="rounded-3xl border border-dashed border-[#cfe0dc] bg-white p-9 text-center">
               <Gift
                 size={44}
-                className="mx-auto text-[#b88739]"
+                className="mx-auto text-[#2a6670]"
               />
 
               <h3 className="mt-4 font-bold">
                 لا توجد نقاط حتى الآن
               </h3>
 
-              <p className="mt-2 text-sm leading-7 text-[#758397]">
+              <p className="mt-2 text-sm leading-7 text-[#4a6470]">
                 ستظهر هنا جميع النقاط التي تحصل عليها من البرامج التدريبية والمكافآت.
               </p>
             </div>
           ) : (
-            <div className="overflow-hidden rounded-3xl border border-[#eee3d3] bg-white shadow-sm">
+            <div className="overflow-hidden rounded-3xl border border-[#cfe0dc] bg-white shadow-sm">
               {ledger.map(
                 (
                   item,
@@ -1011,7 +1011,7 @@ export default function StudentRewardsPage() {
                       index !==
                       ledger.length -
                         1
-                        ? "border-b border-[#f0ebe3]"
+                        ? "border-b border-[#e6efed]"
                         : ""
                     }`}
                   >
@@ -1037,14 +1037,14 @@ export default function StudentRewardsPage() {
                         </p>
 
                         {item.note && (
-                          <p className="mt-1 text-sm text-[#758397]">
+                          <p className="mt-1 text-sm text-[#4a6470]">
                             {
                               item.note
                             }
                           </p>
                         )}
 
-                        <p className="mt-1 text-xs text-[#9aa3af]">
+                        <p className="mt-1 text-xs text-[#5d7682]">
                           {formatDate(
                             item.created_at
                           )}
@@ -1092,12 +1092,12 @@ function StatCard({
   description: string;
 }) {
   return (
-    <div className="rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm">
-      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#f7eddf] text-[#b88739]">
+    <div className="rounded-3xl border border-[#cfe0dc] bg-white p-5 shadow-sm">
+      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#e3efec] text-[#2a6670]">
         {icon}
       </div>
 
-      <p className="mt-4 text-sm text-[#758397]">
+      <p className="mt-4 text-sm text-[#4a6470]">
         {label}
       </p>
 
@@ -1105,7 +1105,7 @@ function StatCard({
         {value}
       </p>
 
-      <p className="mt-2 text-xs leading-6 text-[#8a96a5]">
+      <p className="mt-2 text-xs leading-6 text-[#4a6470]">
         {description}
       </p>
     </div>

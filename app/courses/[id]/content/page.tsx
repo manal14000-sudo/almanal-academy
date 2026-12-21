@@ -1549,12 +1549,12 @@ export default function StudentCourseContentPage() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f8f5ef]"
+        className="flex min-h-screen items-center justify-center bg-[#f2f7f6]"
       >
-        <div className="text-center text-[#102f4c]">
+        <div className="text-center text-[#1d3540]">
           <Loader2
             size={34}
-            className="mx-auto animate-spin text-[#b88739]"
+            className="mx-auto animate-spin text-[#2a6670]"
           />
 
           <p className="mt-4 font-bold">
@@ -1572,26 +1572,26 @@ export default function StudentCourseContentPage() {
     return (
       <main
         dir="rtl"
-        className="min-h-screen bg-[#f8f5ef] px-4 py-12"
+        className="min-h-screen bg-[#f2f7f6] px-4 py-12"
       >
-        <div className="mx-auto max-w-xl rounded-3xl border border-[#eee3d3] bg-white p-7 text-center shadow-sm">
+        <div className="mx-auto max-w-xl rounded-3xl border border-[#cfe0dc] bg-white p-7 text-center shadow-sm">
           <LockKeyhole
             size={42}
-            className="mx-auto text-[#b88739]"
+            className="mx-auto text-[#2a6670]"
           />
 
-          <h1 className="mt-5 text-2xl font-bold text-[#102f4c]">
+          <h1 className="mt-5 text-2xl font-bold text-[#1d3540]">
             تعذر فتح المحتوى
           </h1>
 
-          <p className="mt-3 leading-7 text-[#758397]">
+          <p className="mt-3 leading-7 text-[#4a6470]">
             {error}
           </p>
 
           {!getAccessToken() && (
             <Link
               href="/login"
-              className="mt-6 inline-flex rounded-xl bg-[#102f4c] px-5 py-3 font-bold text-white"
+              className="mt-6 inline-flex rounded-xl bg-[#1d3540] px-5 py-3 font-bold text-white"
             >
               تسجيل الدخول
             </Link>
@@ -1650,13 +1650,13 @@ export default function StudentCourseContentPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+      className="min-h-screen bg-[#f2f7f6] text-[#1d3540]"
     >
       <div className="mx-auto max-w-[1350px] px-4 py-6 sm:px-6 lg:px-10">
         <div className="mb-7">
           <Link
             href="/student"
-            className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+            className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
           >
             <ArrowRight
               size={16}
@@ -1665,7 +1665,7 @@ export default function StudentCourseContentPage() {
             العودة إلى حسابي
           </Link>
 
-          <p className="text-sm font-bold text-[#b88739]">
+          <p className="text-sm font-bold text-[#2a6670]">
             المحتوى التدريبي
           </p>
 
@@ -1674,7 +1674,7 @@ export default function StudentCourseContentPage() {
           </h1>
 
           {course?.short_description && (
-            <p className="mt-3 max-w-3xl text-sm leading-7 text-[#758397] sm:text-base">
+            <p className="mt-3 max-w-3xl text-sm leading-7 text-[#4a6470] sm:text-base">
               {
                 course.short_description
               }
@@ -1682,10 +1682,10 @@ export default function StudentCourseContentPage() {
           )}
         </div>
 
-        <section className="mb-7 rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
+        <section className="mb-7 rounded-3xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-6">
           <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
             <div>
-              <p className="text-sm font-bold text-[#a8752e]">
+              <p className="text-sm font-bold text-[#2a6670]">
                 تقدمك في الدورة
               </p>
 
@@ -1697,20 +1697,20 @@ export default function StudentCourseContentPage() {
                   %
                 </span>
 
-                <span className="pb-1 text-sm text-[#758397]">
+                <span className="pb-1 text-sm text-[#4a6470]">
                   مكتمل
                 </span>
               </div>
 
-              <p className="mt-2 text-sm text-[#758397]">
+              <p className="mt-2 text-sm text-[#4a6470]">
                 أكملت{" "}
-                <strong className="text-[#102f4c]">
+                <strong className="text-[#1d3540]">
                   {
                     completedCount
                   }
                 </strong>{" "}
                 من{" "}
-                <strong className="text-[#102f4c]">
+                <strong className="text-[#1d3540]">
                   {
                     availableItems.length
                   }
@@ -1735,7 +1735,7 @@ export default function StudentCourseContentPage() {
 
               <div className="h-4 overflow-hidden rounded-full bg-[#eee9e1]">
                 <div
-                  className="h-full rounded-full bg-[#b88739] transition-all duration-500"
+                  className="h-full rounded-full bg-[#2a6670] transition-all duration-500"
                   style={{
                     width:
                       `${overallProgress}%`,
@@ -1788,7 +1788,7 @@ export default function StudentCourseContentPage() {
         {sessions.length > 0 && (
           <section className="mb-9">
             <div className="mb-4 flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#e3efec] text-[#2a6670]">
                 <Video size={22} />
               </div>
 
@@ -1797,7 +1797,7 @@ export default function StudentCourseContentPage() {
                   اللقاءات المباشرة
                 </h2>
 
-                <p className="mt-1 text-sm text-[#7c8898]">
+                <p className="mt-1 text-sm text-[#4a6470]">
                   مواعيد اللقاءات وروابط الدخول والتسجيلات المتاحة.
                 </p>
               </div>
@@ -1828,7 +1828,7 @@ export default function StudentCourseContentPage() {
           0 && (
           <section className="mb-9">
             <div className="mb-4 flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#e3efec] text-[#2a6670]">
                 <BookOpen
                   size={22}
                 />
@@ -1839,7 +1839,7 @@ export default function StudentCourseContentPage() {
                   الحقيبة العامة للدورة
                 </h2>
 
-                <p className="mt-1 text-sm text-[#7c8898]">
+                <p className="mt-1 text-sm text-[#4a6470]">
                   الملفات والمواد العامة للبرنامج.
                 </p>
               </div>
@@ -1911,10 +1911,10 @@ export default function StudentCourseContentPage() {
                 }
                 className="mb-9"
               >
-                <div className="mb-4 rounded-3xl border border-[#eadfce] bg-white p-5 shadow-sm sm:p-6">
+                <div className="mb-4 rounded-3xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-6">
                   <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
                     <div className="flex items-start gap-3">
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#e3efec] text-[#2a6670]">
                         {sessionCompleted ? (
                           <CheckCircle2
                             size={22}
@@ -1927,7 +1927,7 @@ export default function StudentCourseContentPage() {
                       </div>
 
                       <div>
-                        <p className="text-xs font-bold text-[#b88739]">
+                        <p className="text-xs font-bold text-[#2a6670]">
                           {session.session_number
                             ? `المحاضرة ${session.session_number}`
                             : "محاضرة"}
@@ -1940,7 +1940,7 @@ export default function StudentCourseContentPage() {
                         </h2>
 
                         {session.starts_at && (
-                          <p className="mt-2 text-xs text-[#7c8898]">
+                          <p className="mt-2 text-xs text-[#4a6470]">
                             {formatDate(
                               session.starts_at
                             )}
@@ -1965,7 +1965,7 @@ export default function StudentCourseContentPage() {
                   </div>
 
                   {session.description && (
-                    <p className="mt-4 text-sm leading-7 text-[#758397]">
+                    <p className="mt-4 text-sm leading-7 text-[#4a6470]">
                       {
                         session.description
                       }
@@ -1973,7 +1973,7 @@ export default function StudentCourseContentPage() {
                   )}
 
                   <div className="mt-5">
-                    <div className="mb-2 flex items-center justify-between text-xs font-bold text-[#758397]">
+                    <div className="mb-2 flex items-center justify-between text-xs font-bold text-[#4a6470]">
                       <span>
                         تقدم المحاضرة
                       </span>
@@ -1988,7 +1988,7 @@ export default function StudentCourseContentPage() {
 
                     <div className="h-2.5 overflow-hidden rounded-full bg-[#eee9e1]">
                       <div
-                        className="h-full rounded-full bg-[#b88739] transition-all duration-500"
+                        className="h-full rounded-full bg-[#2a6670] transition-all duration-500"
                         style={{
                           width:
                             `${sessionProgress}%`,
@@ -2058,7 +2058,7 @@ export default function StudentCourseContentPage() {
                     className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition sm:w-auto ${
                       sessionCompleted
                         ? "cursor-default bg-[#eaf6ef] text-[#3d875f]"
-                        : "bg-[#b88739] text-white hover:bg-[#a8752e]"
+                        : "bg-[#2a6670] text-white hover:bg-[#2a6670]"
                     } disabled:opacity-80`}
                   >
                     {completingSessionId ===
@@ -2099,17 +2099,17 @@ export default function StudentCourseContentPage() {
           0 &&
           sessionGroups.length ===
             0 && (
-            <div className="rounded-3xl border border-dashed border-[#d9ccb9] bg-white px-6 py-16 text-center">
+            <div className="rounded-3xl border border-dashed border-[#cfe0dc] bg-white px-6 py-16 text-center">
               <BookOpen
                 size={46}
-                className="mx-auto text-[#b88739]"
+                className="mx-auto text-[#2a6670]"
               />
 
               <h2 className="mt-5 text-xl font-bold">
                 لا توجد مواد متاحة حاليًا
               </h2>
 
-              <p className="mx-auto mt-2 max-w-xl text-sm leading-7 text-[#7c8898]">
+              <p className="mx-auto mt-2 max-w-xl text-sm leading-7 text-[#4a6470]">
                 قد تكون بعض المواد مرتبطة بموعد محاضرة أو بنهاية الدورة. ستظهر تلقائيًا عندما يحين وقت إتاحتها.
               </p>
             </div>
@@ -2146,7 +2146,7 @@ export default function StudentCourseContentPage() {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 sm:p-6">
             <div className="relative h-full w-full max-w-6xl overflow-hidden rounded-2xl bg-white">
               <div className="absolute left-3 right-3 top-3 z-20 flex items-center justify-between gap-3 rounded-xl bg-white/95 p-3 shadow">
-                <p className="truncate font-bold text-[#102f4c]">
+                <p className="truncate font-bold text-[#1d3540]">
                   {
                     viewer.title
                   }
@@ -2264,7 +2264,7 @@ function StudentLiveSessionCard({
       className={`overflow-hidden rounded-3xl border bg-white shadow-sm ${
         isLive
           ? "border-red-200"
-          : "border-[#eee3d3]"
+          : "border-[#cfe0dc]"
       }`}
     >
       <div className="p-5 sm:p-6">
@@ -2278,7 +2278,7 @@ function StudentLiveSessionCard({
                     ? "bg-green-50 text-green-700"
                     : isCancelled
                       ? "bg-red-50 text-red-500"
-                      : "bg-[#f7eddf] text-[#b88739]"
+                      : "bg-[#e3efec] text-[#2a6670]"
               }`}
             >
               {isLive ? (
@@ -2291,7 +2291,7 @@ function StudentLiveSessionCard({
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 {session.session_number && (
-                  <span className="rounded-full bg-[#f7eddf] px-3 py-1 text-xs font-bold text-[#a8752e]">
+                  <span className="rounded-full bg-[#e3efec] px-3 py-1 text-xs font-bold text-[#2a6670]">
                     اللقاء{" "}
                     {session.session_number}
                   </span>
@@ -2309,7 +2309,7 @@ function StudentLiveSessionCard({
               </h3>
 
               {session.description && (
-                <p className="mt-2 max-w-3xl text-sm leading-7 text-[#758397]">
+                <p className="mt-2 max-w-3xl text-sm leading-7 text-[#4a6470]">
                   {
                     session.description
                   }
@@ -2343,7 +2343,7 @@ function StudentLiveSessionCard({
               }
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-5 py-3 font-bold text-white transition hover:opacity-90 sm:w-auto"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#1d3540] px-5 py-3 font-bold text-white transition hover:opacity-90 sm:w-auto"
             >
               <PlayCircle
                 size={18}
@@ -2355,11 +2355,11 @@ function StudentLiveSessionCard({
         </div>
 
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-2xl bg-[#faf8f4] p-4">
-            <div className="flex items-center gap-2 text-xs text-[#7a8796]">
+          <div className="rounded-2xl bg-[#f2f7f6] p-4">
+            <div className="flex items-center gap-2 text-xs text-[#4a6470]">
               <CalendarDays
                 size={16}
-                className="text-[#b88739]"
+                className="text-[#2a6670]"
               />
 
               بداية اللقاء
@@ -2372,11 +2372,11 @@ function StudentLiveSessionCard({
             </p>
           </div>
 
-          <div className="rounded-2xl bg-[#faf8f4] p-4">
-            <div className="flex items-center gap-2 text-xs text-[#7a8796]">
+          <div className="rounded-2xl bg-[#f2f7f6] p-4">
+            <div className="flex items-center gap-2 text-xs text-[#4a6470]">
               <Clock3
                 size={16}
-                className="text-[#b88739]"
+                className="text-[#2a6670]"
               />
 
               نهاية اللقاء
@@ -2398,10 +2398,10 @@ function StudentLiveSessionCard({
         )}
 
         {isLive && session.meeting_password && (
-          <div className="mt-5 rounded-2xl border border-[#eadfce] bg-[#fffaf1] p-4">
+          <div className="mt-5 rounded-2xl border border-[#cfe0dc] bg-[#fffaf1] p-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#b88739] shadow-sm">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#2a6670] shadow-sm">
                   <KeyRound size={19} />
                 </div>
 
@@ -2410,7 +2410,7 @@ function StudentLiveSessionCard({
                     كلمة مرور القاعة
                   </p>
 
-                  <p className="mt-1 break-all text-lg font-bold tracking-wide text-[#102f4c]">
+                  <p className="mt-1 break-all text-lg font-bold tracking-wide text-[#1d3540]">
                     {session.meeting_password}
                   </p>
                 </div>
@@ -2456,7 +2456,7 @@ function StudentLiveSessionCard({
 
         {isEnded &&
           !recordingReady && (
-            <div className="mt-5 rounded-2xl bg-[#f5f6f7] p-4 text-sm leading-7 text-[#697789]">
+            <div className="mt-5 rounded-2xl bg-[#f5f6f7] p-4 text-sm leading-7 text-[#4a6470]">
               انتهى اللقاء، ولم يُتح التسجيل بعد.
             </div>
           )}
@@ -2493,7 +2493,7 @@ function ContentCard({
       className={`rounded-2xl border bg-white p-5 shadow-sm transition ${
         completed
           ? "border-green-200"
-          : "border-[#eee3d3]"
+          : "border-[#cfe0dc]"
       }`}
     >
       <div className="flex items-start gap-4">
@@ -2501,7 +2501,7 @@ function ContentCard({
           className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
             completed
               ? "bg-[#eaf6ef] text-[#3d875f]"
-              : "bg-[#f7eddf] text-[#b88739]"
+              : "bg-[#e3efec] text-[#2a6670]"
           }`}
         >
           {completed ? (
@@ -2517,7 +2517,7 @@ function ContentCard({
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap gap-2">
-            <span className="rounded-full bg-[#f7eddf] px-2.5 py-1 text-xs font-bold text-[#a8752e]">
+            <span className="rounded-full bg-[#e3efec] px-2.5 py-1 text-xs font-bold text-[#2a6670]">
               {getTypeLabel(
                 item.content_type
               )}
@@ -2537,7 +2537,7 @@ function ContentCard({
                 يسمح بالتحميل
               </span>
             ) : (
-              <span className="rounded-full bg-[#f3f5f7] px-2.5 py-1 text-xs font-bold text-[#657487]">
+              <span className="rounded-full bg-[#e6efed] px-2.5 py-1 text-xs font-bold text-[#4a6470]">
                 مشاهدة فقط
               </span>
             )}
@@ -2550,7 +2550,7 @@ function ContentCard({
           </h3>
 
           {item.description && (
-            <p className="mt-2 text-sm leading-7 text-[#758397]">
+            <p className="mt-2 text-sm leading-7 text-[#4a6470]">
               {
                 item.description
               }
@@ -2558,7 +2558,7 @@ function ContentCard({
           )}
 
           {item.file_name && (
-            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[#8792a0]">
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[#4a6470]">
               <FileText
                 size={13}
               />
@@ -2594,7 +2594,7 @@ function ContentCard({
               disabled={
                 busy
               }
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-4 py-3 text-sm font-bold text-white disabled:opacity-50 sm:w-auto"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#1d3540] px-4 py-3 text-sm font-bold text-white disabled:opacity-50 sm:w-auto"
             >
               {busy ? (
                 <>
@@ -2644,7 +2644,7 @@ function ContentCard({
               className={`inline-flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-bold disabled:opacity-60 sm:w-auto ${
                 completed
                   ? "border-green-200 bg-green-50 text-green-700"
-                  : "border-[#d9ccb9] bg-white text-[#8d6931]"
+                  : "border-[#cfe0dc] bg-white text-[#8d6931]"
               }`}
             >
               {completing ? (
@@ -2690,14 +2690,14 @@ function ContentProgressStatus({
 
   if (started) {
     return (
-      <span className="rounded-full bg-[#fff4df] px-2.5 py-1 text-xs font-bold text-[#a8752e]">
+      <span className="rounded-full bg-[#e3efec] px-2.5 py-1 text-xs font-bold text-[#2a6670]">
         قيد التقدم
       </span>
     );
   }
 
   return (
-    <span className="rounded-full bg-[#f3f5f7] px-2.5 py-1 text-xs font-bold text-[#657487]">
+    <span className="rounded-full bg-[#e6efed] px-2.5 py-1 text-xs font-bold text-[#4a6470]">
       لم تبدأ
     </span>
   );
@@ -2726,7 +2726,7 @@ function ProgressBadge({
     percent > 0
   ) {
     return (
-      <span className="rounded-full bg-[#fff4df] px-3 py-1.5 text-xs font-bold text-[#a8752e]">
+      <span className="rounded-full bg-[#e3efec] px-3 py-1.5 text-xs font-bold text-[#2a6670]">
         قيد التقدم •{" "}
         {percent}%
       </span>
@@ -2734,7 +2734,7 @@ function ProgressBadge({
   }
 
   return (
-    <span className="rounded-full bg-[#f3f5f7] px-3 py-1.5 text-xs font-bold text-[#657487]">
+    <span className="rounded-full bg-[#e6efed] px-3 py-1.5 text-xs font-bold text-[#4a6470]">
       لم تبدأ
     </span>
   );
@@ -2784,7 +2784,7 @@ function SessionStatus({
   }
 
   return (
-    <span className="rounded-full bg-[#fff4df] px-3 py-1.5 text-xs font-bold text-[#a8752e]">
+    <span className="rounded-full bg-[#e3efec] px-3 py-1.5 text-xs font-bold text-[#2a6670]">
       لقاء قادم
     </span>
   );
@@ -2808,12 +2808,12 @@ function AccessMessage({
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f8f5ef] px-4 py-10 text-[#102f4c]"
+      className="min-h-screen bg-[#f2f7f6] px-4 py-10 text-[#1d3540]"
     >
       <div className="mx-auto max-w-xl">
         <Link
           href={`/courses/${courseId}`}
-          className="mb-5 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+          className="mb-5 inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
         >
           <ArrowRight
             size={16}
@@ -2822,14 +2822,14 @@ function AccessMessage({
           العودة إلى الدورة
         </Link>
 
-        <div className="rounded-3xl border border-[#eee3d3] bg-white p-7 text-center shadow-sm sm:p-9">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#f7eddf] text-[#b88739]">
+        <div className="rounded-3xl border border-[#cfe0dc] bg-white p-7 text-center shadow-sm sm:p-9">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#e3efec] text-[#2a6670]">
             <GraduationCap
               size={30}
             />
           </div>
 
-          <p className="mt-5 text-sm font-bold text-[#b88739]">
+          <p className="mt-5 text-sm font-bold text-[#2a6670]">
             {title}
           </p>
 
@@ -2837,7 +2837,7 @@ function AccessMessage({
             {heading}
           </h1>
 
-          <p className="mt-3 leading-7 text-[#758397]">
+          <p className="mt-3 leading-7 text-[#4a6470]">
             {message}
           </p>
 
@@ -2845,7 +2845,7 @@ function AccessMessage({
             href={
               buttonHref
             }
-            className="mt-6 inline-flex items-center justify-center rounded-xl bg-[#102f4c] px-6 py-3 font-bold text-white"
+            className="mt-6 inline-flex items-center justify-center rounded-xl bg-[#1d3540] px-6 py-3 font-bold text-white"
           >
             {buttonText}
           </Link>

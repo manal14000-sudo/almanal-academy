@@ -109,10 +109,10 @@ export default function ForgotPasswordPage() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f8f5ef] px-5 text-[#102f4c]"
+        className="aamaq-home flex min-h-screen items-center justify-center bg-[var(--s1)] px-5 text-[var(--ink)]"
       >
-        <div className="w-full max-w-xl rounded-3xl border border-[#eee3d3] bg-white p-8 text-center shadow-sm">
-          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[#edf6f1] text-[#3d875f]">
+        <div className="w-full max-w-xl rounded-3xl border border-[var(--line)] bg-[var(--card)] p-8 text-center shadow-sm">
+          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--s2)] text-[var(--accent)]">
             <CheckCircle2 size={32} />
           </div>
 
@@ -120,7 +120,7 @@ export default function ForgotPasswordPage() {
             تم إرسال رابط الاستعادة
           </h1>
 
-          <p className="mt-3 leading-8 text-[#758397]">
+          <p className="mt-3 leading-8 text-[var(--mut)]">
             إذا كان البريد الإلكتروني مرتبطًا بحساب
             في الأكاديمية، فسيصلك رابط لتعيين كلمة
             مرور جديدة.
@@ -128,7 +128,7 @@ export default function ForgotPasswordPage() {
 
           <p
             dir="ltr"
-            className="mt-3 font-bold text-[#a8752e]"
+            className="mt-3 font-bold text-[var(--accent)]"
           >
             {email}
           </p>
@@ -136,7 +136,7 @@ export default function ForgotPasswordPage() {
           <div className="mt-7 space-y-3">
             <Link
               href="/login"
-              className="flex w-full items-center justify-center rounded-xl bg-[#102f4c] px-6 py-3 font-bold text-white"
+              className="flex w-full items-center justify-center rounded-xl bg-[var(--btn)] px-6 py-3 font-bold text-[var(--btn-ink)]"
             >
               العودة إلى تسجيل الدخول
             </Link>
@@ -147,7 +147,7 @@ export default function ForgotPasswordPage() {
                 setSent(false);
                 setError("");
               }}
-              className="w-full rounded-xl border border-[#b88739] px-6 py-3 font-bold text-[#9d6d2a]"
+              className="w-full rounded-xl border border-[var(--accent)] px-6 py-3 font-bold text-[var(--accent)]"
             >
               إعادة المحاولة
             </button>
@@ -160,14 +160,14 @@ export default function ForgotPasswordPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+      className="aamaq-home min-h-screen bg-[var(--s1)] text-[var(--ink)]"
     >
-      <div className="grid min-h-screen lg:grid-cols-2">
+      <div className="aamaq-home grid min-h-screen lg:grid-cols-2">
         {/* الجانب التعريفي */}
-        <section className="relative hidden overflow-hidden bg-[#123552] p-12 text-white lg:flex lg:flex-col lg:justify-between">
+        <section className="relative hidden overflow-hidden bg-[var(--s3)] p-12 text-white lg:flex lg:flex-col lg:justify-between">
           <div className="absolute -left-24 -top-24 h-80 w-80 rounded-full border-[50px] border-white/5" />
 
-          <div className="absolute -bottom-24 right-20 h-72 w-72 rounded-full bg-[#b88739]/10 blur-2xl" />
+          <div className="absolute -bottom-24 right-20 h-72 w-72 rounded-full bg-white/5 blur-2xl" />
 
           <div className="relative z-10">
             <div className="mb-12">
@@ -177,7 +177,7 @@ export default function ForgotPasswordPage() {
                 أعماق
               </h1>
 
-              <p className="mt-2 text-[#e6c791]">
+              <p className="mt-2 text-[var(--s3-mut)]">
                 للتدريب والتطوير
               </p>
             </div>
@@ -206,18 +206,18 @@ export default function ForgotPasswordPage() {
           <div className="w-full max-w-xl">
             <Link
               href="/login"
-              className="mb-8 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+              className="mb-8 inline-flex items-center gap-2 text-sm font-bold text-[var(--accent)]"
             >
               <ArrowRight size={16} />
               العودة إلى تسجيل الدخول
             </Link>
 
             <div className="mb-8">
-              <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#f4eadb] text-[#b88739]">
+              <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--chip)] text-[var(--accent)]">
                 <KeyRound size={26} />
               </div>
 
-              <p className="mb-2 text-sm font-bold text-[#a8752e]">
+              <p className="mb-2 text-sm font-bold text-[var(--accent)]">
                 نسيت كلمة المرور؟
               </p>
 
@@ -225,7 +225,7 @@ export default function ForgotPasswordPage() {
                 استعادة الحساب
               </h1>
 
-              <p className="mt-3 leading-7 text-[#758397]">
+              <p className="mt-3 leading-7 text-[var(--mut)]">
                 أدخلي البريد الإلكتروني المسجل في
                 الأكاديمية وسيتم إرسال رابط استعادة
                 كلمة المرور.
@@ -253,7 +253,7 @@ export default function ForgotPasswordPage() {
                 <div className="relative">
                   <Mail
                     size={18}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8a96a5]"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--mut)]"
                   />
 
                   <input
@@ -277,7 +277,7 @@ export default function ForgotPasswordPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-5 py-3.5 font-bold text-white transition hover:bg-[#173e61] disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--btn)] px-5 py-3.5 font-bold text-[var(--btn-ink)] transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <Send size={18} />
 
@@ -287,7 +287,7 @@ export default function ForgotPasswordPage() {
               </button>
             </form>
 
-            <div className="mt-6 rounded-2xl bg-[#fff8ed] p-4 text-sm leading-7 text-[#8a682f]">
+            <div className="mt-6 rounded-2xl bg-[var(--chip)] p-4 text-sm leading-7 text-[var(--chip-ink)]">
               لأسباب أمنية لن نوضح ما إذا كان البريد
               مسجلًا أم لا. إذا كان مرتبطًا بحساب،
               فسيصل إليه رابط الاستعادة.

@@ -911,12 +911,12 @@ export default function RewardWinnersPage() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f8f5ef]"
+        className="flex min-h-screen items-center justify-center bg-[#f2f7f6]"
       >
-        <div className="text-center text-[#102f4c]">
+        <div className="text-center text-[#1d3540]">
           <Loader2
             size={36}
-            className="mx-auto animate-spin text-[#b88739]"
+            className="mx-auto animate-spin text-[#2a6670]"
           />
 
           <p className="mt-4 font-bold">
@@ -930,14 +930,14 @@ export default function RewardWinnersPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+      className="min-h-screen bg-[#f2f7f6] text-[#1d3540]"
     >
       <div className="mx-auto max-w-[1400px] px-4 py-7 sm:px-6 lg:px-10">
         <div className="mb-7 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <Link
               href="/trainer/rewards"
-              className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+              className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
             >
               <ArrowRight
                 size={16}
@@ -946,7 +946,7 @@ export default function RewardWinnersPage() {
               العودة إلى النقاط والمكافآت
             </Link>
 
-            <p className="text-sm font-bold text-[#b88739]">
+            <p className="text-sm font-bold text-[#2a6670]">
               السحوبات والمكافآت
             </p>
 
@@ -954,7 +954,7 @@ export default function RewardWinnersPage() {
               سجل الفائزين
             </h1>
 
-            <p className="mt-3 max-w-3xl text-sm leading-7 text-[#758397]">
+            <p className="mt-3 max-w-3xl text-sm leading-7 text-[#4a6470]">
               جميع السحوبات المكتملة والفائزين بها، مع إمكانية تحميل ملف Excel مستقل لكل سحب.
             </p>
           </div>
@@ -969,7 +969,7 @@ export default function RewardWinnersPage() {
             disabled={
               refreshing
             }
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#ded5c7] bg-white px-4 py-3 text-sm font-bold shadow-sm disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#cfe0dc] bg-white px-4 py-3 text-sm font-bold shadow-sm disabled:opacity-50"
           >
             <RefreshCw
               size={17}
@@ -1026,11 +1026,11 @@ export default function RewardWinnersPage() {
           />
         </div>
 
-        <div className="mb-6 rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm">
+        <div className="mb-6 rounded-3xl border border-[#cfe0dc] bg-white p-5 shadow-sm">
           <div className="relative">
             <Search
               size={19}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-[#9aa3af]"
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-[#5d7682]"
             />
 
             <input
@@ -1045,24 +1045,24 @@ export default function RewardWinnersPage() {
                 )
               }
               placeholder="ابحثي باسم السحب أو البرنامج أو الجائزة..."
-              className="w-full rounded-2xl border border-[#e8dfd2] bg-[#faf9f7] py-3.5 pr-12 pl-4 outline-none focus:border-[#b88739]"
+              className="w-full rounded-2xl border border-[#e8dfd2] bg-[#faf9f7] py-3.5 pr-12 pl-4 outline-none focus:border-[#2a6670]"
             />
           </div>
         </div>
 
         {filteredDraws.length ===
         0 ? (
-          <div className="rounded-3xl border border-dashed border-[#d9c7aa] bg-white p-10 text-center">
+          <div className="rounded-3xl border border-dashed border-[#cfe0dc] bg-white p-10 text-center">
             <Trophy
               size={46}
-              className="mx-auto text-[#b88739]"
+              className="mx-auto text-[#2a6670]"
             />
 
             <h2 className="mt-4 text-xl font-bold">
               لا توجد سحوبات مكتملة
             </h2>
 
-            <p className="mt-2 text-sm text-[#758397]">
+            <p className="mt-2 text-sm text-[#4a6470]">
               ستظهر هنا السحوبات بعد تنفيذها.
             </p>
           </div>
@@ -1092,7 +1092,7 @@ export default function RewardWinnersPage() {
                     key={
                       draw.id
                     }
-                    className="rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6"
+                    className="rounded-3xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-6"
                   >
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                       <div>
@@ -1106,7 +1106,7 @@ export default function RewardWinnersPage() {
                           }
                         </h2>
 
-                        <p className="mt-2 text-sm text-[#758397]">
+                        <p className="mt-2 text-sm text-[#4a6470]">
                           {
                             course?.title
                           }
@@ -1118,7 +1118,7 @@ export default function RewardWinnersPage() {
                           الفائزون
                         </p>
 
-                        <p className="mt-1 text-3xl font-bold text-[#a8752e]">
+                        <p className="mt-1 text-3xl font-bold text-[#2a6670]">
                           {
                             winners.length
                           }
@@ -1137,7 +1137,7 @@ export default function RewardWinnersPage() {
                               key={
                                 group
                               }
-                              className="rounded-full bg-[#f4efe7] px-3 py-1 text-xs font-bold text-[#80643a]"
+                              className="rounded-full bg-[#e6efed] px-3 py-1 text-xs font-bold text-[#80643a]"
                             >
                               {
                                 group
@@ -1186,7 +1186,7 @@ export default function RewardWinnersPage() {
                     </div>
 
                     <div className="mt-5">
-                      <p className="mb-3 text-xs font-bold text-[#758397]">
+                      <p className="mb-3 text-xs font-bold text-[#4a6470]">
                         أرقام السجلات الفائزة
                       </p>
 
@@ -1199,7 +1199,7 @@ export default function RewardWinnersPage() {
                               key={
                                 winner.id
                               }
-                              className="rounded-xl bg-[#102f4c] px-3 py-2 text-xs font-bold text-white"
+                              className="rounded-xl bg-[#1d3540] px-3 py-2 text-xs font-bold text-white"
                             >
                               {
                                 winner.training_record_number
@@ -1223,7 +1223,7 @@ export default function RewardWinnersPage() {
                         exportingId ===
                           draw.id
                       }
-                      className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-5 py-4 font-bold text-white disabled:opacity-40"
+                      className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#1d3540] px-5 py-4 font-bold text-white disabled:opacity-40"
                     >
                       {exportingId ===
                       draw.id ? (
@@ -1260,12 +1260,12 @@ function StatCard({
   value: string;
 }) {
   return (
-    <div className="rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm">
-      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#f7eddf] text-[#b88739]">
+    <div className="rounded-3xl border border-[#cfe0dc] bg-white p-5 shadow-sm">
+      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#e3efec] text-[#2a6670]">
         {icon}
       </div>
 
-      <p className="mt-4 text-xs text-[#758397]">
+      <p className="mt-4 text-xs text-[#4a6470]">
         {label}
       </p>
 
@@ -1284,8 +1284,8 @@ function InfoBox({
   value: string;
 }) {
   return (
-    <div className="rounded-xl bg-[#faf8f4] p-4">
-      <p className="text-xs text-[#758397]">
+    <div className="rounded-xl bg-[#f2f7f6] p-4">
+      <p className="text-xs text-[#4a6470]">
         {label}
       </p>
 

@@ -121,7 +121,7 @@ export default function WhatsappComposer({
       >
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
-            <h3 className="flex items-center gap-2 text-lg font-extrabold text-[#102f4c]">
+            <h3 className="flex items-center gap-2 text-lg font-extrabold text-[#1d3540]">
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#25D366] text-white">
                 <MessageCircle size={18} />
               </span>
@@ -130,7 +130,7 @@ export default function WhatsappComposer({
           </div>
           <button
             onClick={onClose}
-            className="rounded-full p-2 text-[#657487] hover:bg-[#f4efe6]"
+            className="rounded-full p-2 text-[#4a6470] hover:bg-[#f4efe6]"
             aria-label="إغلاق"
           >
             <X size={18} />
@@ -147,8 +147,8 @@ export default function WhatsappComposer({
               }}
               className={`rounded-full border px-3 py-1.5 text-xs font-bold transition ${
                 t.id === templateId
-                  ? "border-[#102f4c] bg-[#102f4c] text-white"
-                  : "border-[#eadfce] bg-[#faf8f4] text-[#4a5a6e] hover:border-[#b88739]"
+                  ? "border-[#1d3540] bg-[#1d3540] text-white"
+                  : "border-[#cfe0dc] bg-[#f2f7f6] text-[#4a5a6e] hover:border-[#2a6670]"
               }`}
             >
               {t.title}
@@ -158,7 +158,7 @@ export default function WhatsappComposer({
 
         {courses.length > 0 && (
           <div className="mb-3">
-            <label className="mb-1 block text-xs font-bold text-[#657487]">
+            <label className="mb-1 block text-xs font-bold text-[#4a6470]">
               الدورة
             </label>
             <select
@@ -185,7 +185,7 @@ export default function WhatsappComposer({
 
         {editing ? (
           <div>
-            <label className="mb-1 block text-xs font-bold text-[#657487]">
+            <label className="mb-1 block text-xs font-bold text-[#4a6470]">
               نص القالب (يُحفظ على هذا المتصفح لجميع المتدربات)
             </label>
             <textarea
@@ -194,7 +194,7 @@ export default function WhatsappComposer({
               rows={10}
               className="input-style w-full leading-7"
             />
-            <p className="mt-2 text-xs leading-6 text-[#657487]">
+            <p className="mt-2 text-xs leading-6 text-[#4a6470]">
               المتغيرات:{" "}
               {WA_VARIABLES.map((v) => (
                 <code
@@ -206,19 +206,19 @@ export default function WhatsappComposer({
             <div className="mt-3 flex flex-wrap gap-2">
               <button
                 onClick={persist}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#102f4c] px-4 py-2.5 text-sm font-bold text-white"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#1d3540] px-4 py-2.5 text-sm font-bold text-white"
               >
                 <Save size={16} /> حفظ القالب
               </button>
               <button
                 onClick={reset}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#eadfce] px-4 py-2.5 text-sm font-bold"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#cfe0dc] px-4 py-2.5 text-sm font-bold"
               >
                 <RotateCcw size={16} /> استرجاع الأصل
               </button>
               <button
                 onClick={() => setEditing(false)}
-                className="rounded-xl px-4 py-2.5 text-sm font-bold text-[#657487]"
+                className="rounded-xl px-4 py-2.5 text-sm font-bold text-[#4a6470]"
               >
                 رجوع
               </button>
@@ -226,7 +226,7 @@ export default function WhatsappComposer({
           </div>
         ) : (
           <div>
-            <label className="mb-1 block text-xs font-bold text-[#657487]">
+            <label className="mb-1 block text-xs font-bold text-[#4a6470]">
               الرسالة (تقدرين تعدّلينها قبل الإرسال)
             </label>
             <textarea
@@ -238,7 +238,7 @@ export default function WhatsappComposer({
               rows={10}
               className="input-style w-full leading-7"
             />
-            <p className="mt-2 text-xs leading-6 text-[#657487]">
+            <p className="mt-2 text-xs leading-6 text-[#4a6470]">
               اضغطي «نسخ الرسالة وفتح المحادثة» ثم الصقي بـ Ctrl+V في الواتساب وأرسلي، فتصل الإيموجي سليمة.
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -250,18 +250,18 @@ export default function WhatsappComposer({
               </button>
               <button
                 onClick={copy}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#eadfce] px-4 py-2.5 text-sm font-bold"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#cfe0dc] px-4 py-2.5 text-sm font-bold"
               >
                 <Copy size={16} /> {copied ? "تم النسخ" : "نسخ"}
               </button>
               <button
                 onClick={() => setEditing(true)}
-                className="rounded-xl px-4 py-2.5 text-sm font-bold text-[#9d6d2a]"
+                className="rounded-xl px-4 py-2.5 text-sm font-bold text-[#2a6670]"
               >
                 تعديل القالب
               </button>
               {dirty && (
-                <span className="text-xs text-[#657487]">
+                <span className="text-xs text-[#4a6470]">
                   عدّلتِ الرسالة لهذه المرة فقط
                 </span>
               )}

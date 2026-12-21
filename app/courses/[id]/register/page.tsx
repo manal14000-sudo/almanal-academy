@@ -1339,12 +1339,12 @@ export default function CourseRegistrationPage() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f8f5ef]"
+        className="flex min-h-screen items-center justify-center bg-[#f2f7f6]"
       >
-        <div className="text-center text-[#102f4c]">
+        <div className="text-center text-[#1d3540]">
           <Loader2
             size={34}
-            className="mx-auto animate-spin text-[#b88739]"
+            className="mx-auto animate-spin text-[#2a6670]"
           />
 
           <p className="mt-4 font-bold">
@@ -1359,19 +1359,19 @@ export default function CourseRegistrationPage() {
     return (
       <main
         dir="rtl"
-        className="min-h-screen bg-[#f8f5ef] px-4 py-12"
+        className="min-h-screen bg-[#f2f7f6] px-4 py-12"
       >
-        <div className="mx-auto max-w-xl rounded-3xl border border-[#eee3d3] bg-white p-7 text-center shadow-sm">
+        <div className="mx-auto max-w-xl rounded-3xl border border-[#cfe0dc] bg-white p-7 text-center shadow-sm">
           <GraduationCap
             size={42}
-            className="mx-auto text-[#b88739]"
+            className="mx-auto text-[#2a6670]"
           />
 
-          <h1 className="mt-5 text-2xl font-bold text-[#102f4c]">
+          <h1 className="mt-5 text-2xl font-bold text-[#1d3540]">
             تعذر فتح التسجيل
           </h1>
 
-          <p className="mt-3 leading-7 text-[#758397]">
+          <p className="mt-3 leading-7 text-[#4a6470]">
             {error ||
               "الدورة غير متاحة للتسجيل حاليًا."}
           </p>
@@ -1383,13 +1383,13 @@ export default function CourseRegistrationPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+      className="min-h-screen bg-[#f2f7f6] text-[#1d3540]"
     >
       <div className="mx-auto max-w-[1350px] px-4 py-6 sm:px-6 lg:px-10">
         <div className="mb-7">
           <Link
             href={`/courses/${courseId}`}
-            className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+            className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
           >
             <ArrowRight
               size={16}
@@ -1398,7 +1398,7 @@ export default function CourseRegistrationPage() {
             العودة إلى الدورة
           </Link>
 
-          <p className="text-sm font-bold text-[#b88739]">
+          <p className="text-sm font-bold text-[#2a6670]">
             التسجيل في البرنامج
           </p>
 
@@ -1407,7 +1407,7 @@ export default function CourseRegistrationPage() {
           </h1>
 
           {course.short_description && (
-            <p className="mt-3 max-w-3xl text-sm leading-7 text-[#758397] sm:text-base">
+            <p className="mt-3 max-w-3xl text-sm leading-7 text-[#4a6470] sm:text-base">
               {
                 course.short_description
               }
@@ -1460,7 +1460,7 @@ export default function CourseRegistrationPage() {
             >
               {packages.length ===
               0 ? (
-                <div className="rounded-xl bg-[#fff4df] p-4 text-sm font-bold text-[#ad772c]">
+                <div className="rounded-xl bg-[#e3efec] p-4 text-sm font-bold text-[#2a6670]">
                   لم تتم إضافة باقات لهذه
                   الدورة بعد.
                 </div>
@@ -1490,8 +1490,8 @@ export default function CourseRegistrationPage() {
                           }
                           className={`rounded-2xl border p-5 text-right transition ${
                             selected
-                              ? "border-[#b88739] bg-[#fffaf2] shadow-sm"
-                              : "border-[#eee3d3] bg-white hover:border-[#c9aa78]"
+                              ? "border-[#2a6670] bg-[#f2f7f6] shadow-sm"
+                              : "border-[#cfe0dc] bg-white hover:border-[#c9aa78]"
                           } ${
                             registrationLocked
                               ? "cursor-not-allowed opacity-80"
@@ -1507,7 +1507,7 @@ export default function CourseRegistrationPage() {
                               </h3>
 
                               {item.description && (
-                                <p className="mt-2 text-sm leading-6 text-[#758397]">
+                                <p className="mt-2 text-sm leading-6 text-[#4a6470]">
                                   {
                                     item.description
                                   }
@@ -1518,7 +1518,7 @@ export default function CourseRegistrationPage() {
                             <span
                               className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${
                                 selected
-                                  ? "border-[#b88739] bg-[#b88739] text-white"
+                                  ? "border-[#2a6670] bg-[#2a6670] text-white"
                                   : "border-[#d6cfc5]"
                               }`}
                             >
@@ -1540,7 +1540,7 @@ export default function CourseRegistrationPage() {
                                 ).toLocaleString()} ر.س`}
                           </div>
 
-                          <div className="mt-4 space-y-2 text-sm text-[#657487]">
+                          <div className="mt-4 space-y-2 text-sm text-[#4a6470]">
 
 
                             {item.includes_materials && (
@@ -1663,8 +1663,8 @@ export default function CourseRegistrationPage() {
                           />
                         </div>
 
-                        <div className="rounded-2xl border border-[#eadfce] bg-[#fffaf2] p-5">
-                          <p className="text-xs text-[#7c8898]">
+                        <div className="rounded-2xl border border-[#cfe0dc] bg-[#f2f7f6] p-5">
+                          <p className="text-xs text-[#4a6470]">
                             رقم الآيبان
                           </p>
 
@@ -1683,7 +1683,7 @@ export default function CourseRegistrationPage() {
                               onClick={
                                 copyIban
                               }
-                              className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#b88739] px-4 py-2.5 text-sm font-bold text-[#9d6d2a]"
+                              className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#2a6670] px-4 py-2.5 text-sm font-bold text-[#2a6670]"
                             >
                               {copied ? (
                                 <>
@@ -1716,7 +1716,7 @@ export default function CourseRegistrationPage() {
                         )}
 
                         {bankAccount.qr_code_url && (
-                          <div className="rounded-2xl bg-[#faf8f4] p-5 text-center">
+                          <div className="rounded-2xl bg-[#f2f7f6] p-5 text-center">
                             <p className="mb-4 text-sm font-bold">
                               باركود التحويل
                             </p>
@@ -1732,7 +1732,7 @@ export default function CourseRegistrationPage() {
                         )}
 
                         {settings?.payment_instructions && (
-                          <div className="rounded-xl bg-[#faf8f4] p-4 text-sm leading-7 text-[#657487]">
+                          <div className="rounded-xl bg-[#f2f7f6] p-4 text-sm leading-7 text-[#4a6470]">
                             {
                               settings.payment_instructions
                             }
@@ -1740,7 +1740,7 @@ export default function CourseRegistrationPage() {
                         )}
                       </div>
                     ) : (
-                      <div className="rounded-xl bg-[#fff4df] p-4 text-sm font-bold leading-7 text-[#ad772c]">
+                      <div className="rounded-xl bg-[#e3efec] p-4 text-sm font-bold leading-7 text-[#2a6670]">
                         بيانات الحساب البنكي
                         غير متاحة حاليًا.
                       </div>
@@ -1762,17 +1762,17 @@ export default function CourseRegistrationPage() {
                           إيصال السداد *
                         </label>
 
-                        <label className="flex min-h-44 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#ddccb5] bg-[#fcfaf6] p-5 text-center">
+                        <label className="flex min-h-44 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#cfe0dc] bg-[#f2f7f6] p-5 text-center">
                           <Upload
                             size={32}
-                            className="text-[#b88739]"
+                            className="text-[#2a6670]"
                           />
 
                           <p className="mt-3 font-bold">
                             اختيار الإيصال
                           </p>
 
-                          <p className="mt-1 text-xs text-[#8a96a5]">
+                          <p className="mt-1 text-xs text-[#4a6470]">
                             JPG أو PNG أو PDF
                             — بحد أقصى 10 MB
                           </p>
@@ -1821,12 +1821,12 @@ export default function CourseRegistrationPage() {
                           className="input-style"
                         />
 
-                        <div className="mt-4 rounded-xl bg-[#faf8f4] p-4">
-                          <p className="text-xs text-[#7c8898]">
+                        <div className="mt-4 rounded-xl bg-[#f2f7f6] p-4">
+                          <p className="text-xs text-[#4a6470]">
                             بعد الإرسال
                           </p>
 
-                          <p className="mt-2 font-bold text-[#ad772c]">
+                          <p className="mt-2 font-bold text-[#2a6670]">
                             بانتظار اعتماد
                             السداد
                           </p>
@@ -1835,11 +1835,11 @@ export default function CourseRegistrationPage() {
                     </div>
                   </Card>
 
-                  <div className="rounded-2xl border border-[#eadfce] bg-white p-5 shadow-sm sm:p-6">
+                  <div className="rounded-2xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-6">
                     <div className="flex items-start gap-3">
                       <ShieldCheck
                         size={22}
-                        className="mt-1 shrink-0 text-[#b88739]"
+                        className="mt-1 shrink-0 text-[#2a6670]"
                       />
 
                       <div>
@@ -1847,7 +1847,7 @@ export default function CourseRegistrationPage() {
                           بعد إرسال الطلب
                         </h3>
 
-                        <p className="mt-2 text-sm leading-7 text-[#657487]">
+                        <p className="mt-2 text-sm leading-7 text-[#4a6470]">
                           تتم مراجعة إيصال
                           السداد، وبعد اعتماده
                           يتم تفعيل محتوى الدورة
@@ -1868,7 +1868,7 @@ export default function CourseRegistrationPage() {
                       onClick={
                         handlePaidSubmit
                       }
-                      className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-5 py-4 font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                      className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#1d3540] px-5 py-4 font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {submitting ? (
                         <>
@@ -1896,16 +1896,16 @@ export default function CourseRegistrationPage() {
           </section>
 
           <aside className="space-y-6">
-            <div className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6 xl:sticky xl:top-6">
+            <div className="rounded-2xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-6 xl:sticky xl:top-6">
               <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#e3efec] text-[#2a6670]">
                   <WalletCards
                     size={23}
                   />
                 </div>
 
                 <div>
-                  <p className="text-xs text-[#7c8898]">
+                  <p className="text-xs text-[#4a6470]">
                     ملخص التسجيل
                   </p>
 
@@ -1914,7 +1914,7 @@ export default function CourseRegistrationPage() {
                   </p>
 
                   {(course.start_at || course.schedule_note) && (
-                    <p className="mt-1 text-xs leading-6 text-[#7c8898]">
+                    <p className="mt-1 text-xs leading-6 text-[#4a6470]">
                       {formatDateRangeDual(course.start_at, course.end_at, "")}
                       {course.schedule_note
                         ? ` — ${course.schedule_note}`
@@ -1945,8 +1945,8 @@ export default function CourseRegistrationPage() {
                   />
 
                   {!isFree && (
-                    <div className="rounded-xl bg-[#faf8f4] p-3">
-                      <label className="mb-2 block text-xs font-bold text-[#657487]">
+                    <div className="rounded-xl bg-[#f2f7f6] p-3">
+                      <label className="mb-2 block text-xs font-bold text-[#4a6470]">
                         لديك كود خصم؟
                       </label>
                       <div className="flex gap-2">
@@ -1965,7 +1965,7 @@ export default function CourseRegistrationPage() {
                           type="button"
                           onClick={applyDiscount}
                           disabled={discountChecking || !discountCode.trim()}
-                          className="rounded-xl bg-[#102f4c] px-4 text-sm font-bold text-white disabled:opacity-50"
+                          className="rounded-xl bg-[#1d3540] px-4 text-sm font-bold text-white disabled:opacity-50"
                         >
                           {discountChecking ? "..." : "تطبيق"}
                         </button>
@@ -2017,7 +2017,7 @@ export default function CourseRegistrationPage() {
                   />
                 </div>
               ) : (
-                <p className="mt-5 text-sm text-[#7c8898]">
+                <p className="mt-5 text-sm text-[#4a6470]">
                   اختر إحدى الباقات.
                 </p>
               )}
@@ -2025,12 +2025,12 @@ export default function CourseRegistrationPage() {
 
             {(whatsappUrl ||
               emailUrl) && (
-              <div className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
+              <div className="rounded-2xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-6">
                 <h3 className="font-bold">
                   تحتاج مساعدة؟
                 </h3>
 
-                <p className="mt-2 text-sm leading-7 text-[#7c8898]">
+                <p className="mt-2 text-sm leading-7 text-[#4a6470]">
                   يمكن التواصل معنا بخصوص
                   التسجيل أو السداد.
                 </p>
@@ -2058,7 +2058,7 @@ export default function CourseRegistrationPage() {
                       href={
                         emailUrl
                       }
-                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#ded5c7] px-4 py-3 font-bold"
+                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#cfe0dc] px-4 py-3 font-bold"
                     >
                       <Mail
                         size={18}
@@ -2108,7 +2108,7 @@ function RegistrationStatusCard({
           ? "border-green-200 bg-green-50"
           : rejected
             ? "border-red-200 bg-red-50"
-            : "border-[#ead8b9] bg-[#fff8ed]"
+            : "border-[#cfe0dc] bg-[#e3efec]"
       }`}
     >
       <div className="flex items-start gap-3">
@@ -2125,7 +2125,7 @@ function RegistrationStatusCard({
         ) : (
           <Clock3
             size={23}
-            className="mt-0.5 shrink-0 text-[#b88739]"
+            className="mt-0.5 shrink-0 text-[#2a6670]"
           />
         )}
 
@@ -2136,7 +2136,7 @@ function RegistrationStatusCard({
                 ? "text-green-800"
                 : rejected
                   ? "text-red-700"
-                  : "text-[#9d6d2a]"
+                  : "text-[#2a6670]"
             }`}
           >
             {info.title}
@@ -2148,7 +2148,7 @@ function RegistrationStatusCard({
                 ? "text-green-800/80"
                 : rejected
                   ? "text-red-700/80"
-                  : "text-[#80683e]"
+                  : "text-[#2a6670]"
             }`}
           >
             {
@@ -2186,9 +2186,9 @@ function Card({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
+    <section className="rounded-2xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-6">
       <div className="mb-6 flex items-start gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#e3efec] text-[#2a6670]">
           {icon}
         </div>
 
@@ -2197,7 +2197,7 @@ function Card({
             {title}
           </h2>
 
-          <p className="mt-1 text-sm leading-6 text-[#7c8898]">
+          <p className="mt-1 text-sm leading-6 text-[#4a6470]">
             {subtitle}
           </p>
         </div>
@@ -2233,8 +2233,8 @@ function Info({
   value: string;
 }) {
   return (
-    <div className="rounded-xl bg-[#faf8f4] p-4">
-      <p className="text-xs text-[#7c8898]">
+    <div className="rounded-xl bg-[#f2f7f6] p-4">
+      <p className="text-xs text-[#4a6470]">
         {label}
       </p>
 
@@ -2253,8 +2253,8 @@ function SummaryRow({
   value: string;
 }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-[#f0ebe3] pb-3 last:border-0 last:pb-0">
-      <span className="text-sm text-[#7c8898]">
+    <div className="flex items-start justify-between gap-4 border-b border-[#e6efed] pb-3 last:border-0 last:pb-0">
+      <span className="text-sm text-[#4a6470]">
         {label}
       </span>
 

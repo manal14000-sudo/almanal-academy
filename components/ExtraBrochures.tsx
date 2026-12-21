@@ -126,17 +126,17 @@ export default function ExtraBrochures({ courseId }: { courseId: string }) {
   if (loading) return null;
 
   return (
-    <section dir="rtl" className="mt-8 rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm">
-      <h2 className="text-lg font-bold text-[#102f4c]">بروشورات إضافية</h2>
-      <p className="mt-1 text-sm text-[#7c8898]">
+    <section dir="rtl" className="mt-8 rounded-3xl border border-[#cfe0dc] bg-white p-5 shadow-sm">
+      <h2 className="text-lg font-bold text-[#1d3540]">بروشورات إضافية</h2>
+      <p className="mt-1 text-sm text-[#4a6470]">
         تقدرين تضيفين بروشورين آخرين بجانب البروشور الأساسي (الإجمالي 3). تظهر كلها للزوار في صفحة
         البروشور.
       </p>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         {items.map((it, i) => (
-          <div key={it.url} className="rounded-2xl border border-[#eee3d3] p-3">
-            <p className="mb-2 text-sm font-bold text-[#9d6d2a]">بروشور {i + 2}</p>
+          <div key={it.url} className="rounded-2xl border border-[#cfe0dc] p-3">
+            <p className="mb-2 text-sm font-bold text-[#2a6670]">بروشور {i + 2}</p>
             {it.type === "image" ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={it.url} alt={`بروشور ${i + 2}`} className="max-h-72 w-full rounded-xl object-contain" />
@@ -145,9 +145,9 @@ export default function ExtraBrochures({ courseId }: { courseId: string }) {
                 href={it.url}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2 rounded-xl bg-[#faf8f4] p-4 font-bold text-[#102f4c]"
+                className="flex items-center gap-2 rounded-xl bg-[#f2f7f6] p-4 font-bold text-[#1d3540]"
               >
-                <FileText size={20} className="text-[#b88739]" /> فتح ملف PDF
+                <FileText size={20} className="text-[#2a6670]" /> فتح ملف PDF
               </a>
             )}
             <button
@@ -161,10 +161,10 @@ export default function ExtraBrochures({ courseId }: { courseId: string }) {
         ))}
 
         {items.length < MAX && (
-          <label className="flex min-h-40 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#d9ccb9] bg-[#faf8f4] p-4 text-center">
-            {busy ? <Loader2 className="animate-spin" /> : <Upload className="text-[#b88739]" />}
-            <span className="font-bold text-[#102f4c]">إضافة بروشور {items.length + 2}</span>
-            <span className="text-xs text-[#7c8898]">JPG / PNG / WebP / PDF</span>
+          <label className="flex min-h-40 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#cfe0dc] bg-[#f2f7f6] p-4 text-center">
+            {busy ? <Loader2 className="animate-spin" /> : <Upload className="text-[#2a6670]" />}
+            <span className="font-bold text-[#1d3540]">إضافة بروشور {items.length + 2}</span>
+            <span className="text-xs text-[#4a6470]">JPG / PNG / WebP / PDF</span>
             <input
               type="file"
               accept="image/jpeg,image/png,image/webp,application/pdf"

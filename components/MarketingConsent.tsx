@@ -23,16 +23,16 @@ export function MarketingConsentCheckbox({
   onChange: (value: boolean) => void;
 }) {
   return (
-    <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#eadfce] bg-[#faf8f4] p-4">
+    <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#cfe0dc] bg-[#f2f7f6] p-4">
       <input
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-1 h-4 w-4 shrink-0 accent-[#b88739]"
+        className="mt-1 h-4 w-4 shrink-0 accent-[#2a6670]"
       />
       <span className="text-sm leading-7 text-[#4a5a6e]">
         {MARKETING_CONSENT_TEXT}{" "}
-        <span className="text-xs text-[#8a96a5]">(اختياري)</span>
+        <span className="text-xs text-[#4a6470]">(اختياري)</span>
       </span>
     </label>
   );
@@ -98,14 +98,14 @@ export function MarketingConsentCard() {
   if (value === null) return null;
 
   return (
-    <section className="mt-8 rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm">
+    <section className="mt-8 rounded-2xl border border-[#cfe0dc] bg-white p-5 shadow-sm">
       <div className="flex items-start gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#e3efec] text-[#2a6670]">
           <BellRing size={20} />
         </span>
         <div className="flex-1">
-          <h3 className="font-bold text-[#102f4c]">تفضيلات الرسائل</h3>
-          <p className="mt-1 text-sm leading-7 text-[#657487]">
+          <h3 className="font-bold text-[#1d3540]">تفضيلات الرسائل</h3>
+          <p className="mt-1 text-sm leading-7 text-[#4a6470]">
             {value
               ? "أنتِ مشتركة في وصول أحدث البرامج والعروض عبر الواتساب والبريد."
               : "لن تصلك رسائل دعائية. فعّليها لتصلك أحدث البرامج والعروض."}
@@ -117,8 +117,8 @@ export function MarketingConsentCard() {
           disabled={saving}
           className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold disabled:opacity-60 ${
             value
-              ? "border border-[#eadfce] text-[#4a5a6e]"
-              : "bg-[#102f4c] text-white"
+              ? "border border-[#cfe0dc] text-[#4a5a6e]"
+              : "bg-[#1d3540] text-white"
           }`}
         >
           {saving && <Loader2 size={14} className="animate-spin" />}

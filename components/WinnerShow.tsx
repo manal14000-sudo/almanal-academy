@@ -558,7 +558,7 @@ export default function WinnerShow({
   return (
     <div
       dir="rtl"
-      className="fixed inset-0 z-[100] overflow-y-auto bg-gradient-to-b from-[#0b2236] via-[#102f4c] to-[#16406a]"
+      className="fixed inset-0 z-[100] overflow-y-auto bg-gradient-to-b from-[#0b2236] via-[#1d3540] to-[#16406a]"
     >
       <style>{`
         @keyframes ws-pop {
@@ -608,7 +608,7 @@ export default function WinnerShow({
       <div className="relative z-[105] mx-auto max-w-[1300px] px-4 py-10 text-center text-white sm:px-8">
         <Sparkles
           size={46}
-          className="ws-title mx-auto text-[#e5bb76]"
+          className="ws-title mx-auto text-[#e3c27e]"
         />
 
         <h2 className="mt-4 text-4xl font-bold sm:text-6xl">
@@ -618,7 +618,7 @@ export default function WinnerShow({
         </h2>
 
         {first?.prize_name && (
-          <div className="mx-auto mt-6 inline-block rounded-2xl border border-[#e5bb76]/40 bg-white/10 px-8 py-4">
+          <div className="mx-auto mt-6 inline-block rounded-2xl border border-[#e3c27e]/40 bg-white/10 px-8 py-4">
             <p className="text-sm text-white/60">
               الجائزة
             </p>
@@ -648,7 +648,7 @@ export default function WinnerShow({
             <button
               type="button"
               onClick={start}
-              className="mt-8 rounded-3xl bg-[#e5bb76] px-14 py-6 text-2xl font-bold text-[#102f4c] shadow-xl transition hover:scale-105"
+              className="mt-8 rounded-3xl bg-[#e3c27e] px-14 py-6 text-2xl font-bold text-[#1d3540] shadow-xl transition hover:scale-105"
             >
               🎁 ابدئي الكشف عن الفائزات
             </button>
@@ -679,11 +679,11 @@ export default function WinnerShow({
                     key={
                       w.winner_trainee_id
                     }
-                    className="ws-card rounded-2xl border border-[#e5bb76]/40 bg-white/10 px-3 py-5 backdrop-blur"
+                    className="ws-card rounded-2xl border border-[#e3c27e]/40 bg-white/10 px-3 py-5 backdrop-blur"
                   >
                     <Trophy
                       size={22}
-                      className="mx-auto text-[#e5bb76]"
+                      className="mx-auto text-[#e3c27e]"
                     />
 
                     <p className="mt-2 text-[11px] text-white/50">
@@ -745,7 +745,7 @@ export default function WinnerShow({
                   <button
                     type="button"
                     onClick={onClose}
-                    className="rounded-2xl bg-[#e5bb76] px-10 py-3 text-base font-bold text-[#102f4c]"
+                    className="rounded-2xl bg-[#e3c27e] px-10 py-3 text-base font-bold text-[#1d3540]"
                   >
                     إنهاء عرض النتائج
                   </button>

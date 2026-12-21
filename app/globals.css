@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --background: #faf7f1;
+  --background: #f2f7f6;
   --foreground: #171717;
 }
 
@@ -19,17 +19,17 @@ body {
 
 .input-style {
   width: 100%;
-  border: 1px solid #e7ded0;
+  border: 1px solid #cfe0dc;
   border-radius: 0.75rem;
-  background: #fcfbf8;
+  background: #f8fbfa;
   padding: 0.8rem 1rem;
   outline: none;
   transition: 0.2s ease;
 }
 
 .input-style:focus {
-  border-color: #b88739;
-  box-shadow: 0 0 0 3px rgba(184, 135, 57, 0.08);
+  border-color: #2a6670;
+  box-shadow: 0 0 0 3px rgba(42, 102, 112, 0.12);
 }
 
 /* =====================================================================
@@ -50,8 +50,6 @@ html { scroll-behavior: smooth; }
 /* خلفية الصفحة: نسيج ناعم بدل الأبيض الجامد */
 body {
   background:
-    radial-gradient(60% 40% at 90% 0%, rgba(184, 135, 57, 0.10), transparent 70%),
-    radial-gradient(50% 35% at 5% 30%, rgba(43, 179, 163, 0.06), transparent 70%),
     var(--background);
   background-attachment: fixed;
 }
@@ -319,3 +317,10 @@ html.dark:has(.aamaq-home) .theme-toggle { background: #213742; color: #e2ebe8; 
 @keyframes brand-burst { 0% { opacity: 0; transform: scale(.2); } 35% { opacity: 1; transform: scale(1.5) rotate(60deg); } 100% { opacity: 0; transform: scale(.4) rotate(120deg); } }
 @keyframes brand-flash { 0% { opacity: .6; transform: scale(.9); } 35% { opacity: 1; transform: scale(1.35); } 100% { opacity: .55; transform: scale(.9); } }
 @media (prefers-reduced-motion: reduce) { .brand-mark .brand-spark { opacity: .8; } }
+
+/* صفحات الدخول والتسجيل بنفس ألوان الصفحة الرئيسية */
+.aamaq-home .input-style { background: var(--card); border-color: var(--line); color: var(--ink); }
+.aamaq-home .input-style::placeholder { color: var(--mut); }
+.aamaq-home .input-style:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(42, 102, 112, 0.15); }
+html.dark .aamaq-home [class*="bg-[#fff1f1]"] { background: #3a2226; border-color: #6b3a40; }
+html.dark .aamaq-home [class*="text-[#b94a4a]"] { color: #ffb4b4; }

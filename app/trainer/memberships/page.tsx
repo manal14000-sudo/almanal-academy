@@ -298,7 +298,7 @@ export default function MembershipsPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+      className="min-h-screen bg-[#f2f7f6] text-[#1d3540]"
     >
       <div className="mx-auto max-w-[1500px] px-4 py-6 sm:px-5 sm:py-8 lg:px-10">
         {/* رأس الصفحة */}
@@ -306,7 +306,7 @@ export default function MembershipsPage() {
           <div>
             <Link
               href="/trainer"
-              className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+              className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
             >
               <ArrowRight size={16} />
               العودة إلى لوحة المدرب
@@ -316,7 +316,7 @@ export default function MembershipsPage() {
               طلبات العضوية
             </h1>
 
-            <p className="mt-2 text-sm leading-7 text-[#758397] sm:text-base">
+            <p className="mt-2 text-sm leading-7 text-[#4a6470] sm:text-base">
               مراجعة طلبات العضوية الحقيقية
               وقبول أو رفض أو إيقاف الحسابات.
             </p>
@@ -326,7 +326,7 @@ export default function MembershipsPage() {
             type="button"
             onClick={loadRequests}
             disabled={loading}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#ded5c7] bg-white px-4 py-3 text-sm font-bold transition hover:bg-[#faf7f1] disabled:opacity-60 sm:w-auto"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#cfe0dc] bg-white px-4 py-3 text-sm font-bold transition hover:bg-[#f2f7f6] disabled:opacity-60 sm:w-auto"
           >
             <RefreshCcw
               size={16}
@@ -376,12 +376,12 @@ export default function MembershipsPage() {
         </section>
 
         {/* البحث والفلترة */}
-        <section className="mb-6 rounded-2xl border border-[#eee3d3] bg-white p-4 shadow-sm sm:p-5">
+        <section className="mb-6 rounded-2xl border border-[#cfe0dc] bg-white p-4 shadow-sm sm:p-5">
           <div className="grid gap-4 md:grid-cols-[2fr_1fr]">
             <div className="relative">
               <Search
                 size={18}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8a96a5]"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#4a6470]"
               />
 
               <input
@@ -413,14 +413,14 @@ export default function MembershipsPage() {
 
         {/* التحميل */}
         {loading ? (
-          <section className="flex min-h-[300px] items-center justify-center rounded-2xl border border-[#eee3d3] bg-white shadow-sm">
+          <section className="flex min-h-[300px] items-center justify-center rounded-2xl border border-[#cfe0dc] bg-white shadow-sm">
             <div className="text-center">
               <Loader2
                 size={34}
-                className="mx-auto animate-spin text-[#b88739]"
+                className="mx-auto animate-spin text-[#2a6670]"
               />
 
-              <p className="mt-4 font-bold text-[#758397]">
+              <p className="mt-4 font-bold text-[#4a6470]">
                 جاري تحميل طلبات العضوية...
               </p>
             </div>
@@ -434,7 +434,7 @@ export default function MembershipsPage() {
                   سجل طلبات العضوية
                 </h2>
 
-                <p className="mt-1 text-sm text-[#7c8898]">
+                <p className="mt-1 text-sm text-[#4a6470]">
                   عدد النتائج:{" "}
                   {filteredRequests.length}
                 </p>
@@ -452,7 +452,7 @@ export default function MembershipsPage() {
                   return (
                     <article
                       key={request.id}
-                      className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm"
+                      className="rounded-2xl border border-[#cfe0dc] bg-white p-5 shadow-sm"
                     >
                       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                         <div>
@@ -460,7 +460,7 @@ export default function MembershipsPage() {
                             {request.full_name}
                           </h3>
 
-                          <p className="mt-1 text-xs text-[#8a96a5]">
+                          <p className="mt-1 text-xs text-[#4a6470]">
                             {formatDate(
                               request.created_at
                             )}
@@ -472,11 +472,11 @@ export default function MembershipsPage() {
                         />
                       </div>
 
-                      <div className="space-y-3 rounded-xl bg-[#faf8f4] p-4 text-sm">
+                      <div className="space-y-3 rounded-xl bg-[#f2f7f6] p-4 text-sm">
                         <div className="flex items-center gap-2">
                           <Mail
                             size={15}
-                            className="shrink-0 text-[#b88739]"
+                            className="shrink-0 text-[#2a6670]"
                           />
 
                           <span
@@ -490,7 +490,7 @@ export default function MembershipsPage() {
                         <div className="flex items-center gap-2">
                           <Phone
                             size={15}
-                            className="shrink-0 text-[#b88739]"
+                            className="shrink-0 text-[#2a6670]"
                           />
 
                           <span dir="ltr">
@@ -511,13 +511,13 @@ export default function MembershipsPage() {
             </section>
 
             {/* الكمبيوتر */}
-            <section className="hidden overflow-hidden rounded-2xl border border-[#eee3d3] bg-white shadow-sm lg:block">
-              <div className="border-b border-[#eee8df] px-6 py-5">
+            <section className="hidden overflow-hidden rounded-2xl border border-[#cfe0dc] bg-white shadow-sm lg:block">
+              <div className="border-b border-[#e6efed] px-6 py-5">
                 <h2 className="text-xl font-bold">
                   سجل طلبات العضوية
                 </h2>
 
-                <p className="mt-1 text-sm text-[#7c8898]">
+                <p className="mt-1 text-sm text-[#4a6470]">
                   عدد النتائج:{" "}
                   {filteredRequests.length}
                 </p>
@@ -525,7 +525,7 @@ export default function MembershipsPage() {
 
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[1100px]">
-                  <thead className="bg-[#faf8f4] text-sm text-[#637286]">
+                  <thead className="bg-[#f2f7f6] text-sm text-[#4a6470]">
                     <tr>
                       <th className="px-5 py-4 text-right">
                         الاسم
@@ -559,7 +559,7 @@ export default function MembershipsPage() {
                       <tr>
                         <td
                           colSpan={6}
-                          className="px-6 py-14 text-center text-[#7c8898]"
+                          className="px-6 py-14 text-center text-[#4a6470]"
                         >
                           لا توجد طلبات مطابقة.
                         </td>
@@ -575,7 +575,7 @@ export default function MembershipsPage() {
                           return (
                             <tr
                               key={request.id}
-                              className="border-t border-[#f0ebe3] text-sm"
+                              className="border-t border-[#e6efed] text-sm"
                             >
                               <td className="px-5 py-4 font-bold">
                                 {
@@ -587,7 +587,7 @@ export default function MembershipsPage() {
                                 <div className="flex items-center gap-2">
                                   <Mail
                                     size={14}
-                                    className="text-[#8a96a5]"
+                                    className="text-[#4a6470]"
                                   />
 
                                   <span dir="ltr">
@@ -600,7 +600,7 @@ export default function MembershipsPage() {
                                 <div className="flex items-center gap-2">
                                   <Phone
                                     size={14}
-                                    className="text-[#8a96a5]"
+                                    className="text-[#4a6470]"
                                   />
 
                                   <span dir="ltr">
@@ -671,7 +671,7 @@ function RequestActions({
     <div className="mt-4 flex flex-wrap gap-2 lg:mt-0">
       <Link
         href={`/trainer/memberships/${request.id}`}
-        className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#ded5c7] px-3 py-2 font-bold transition hover:bg-[#faf7f1]"
+        className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#cfe0dc] px-3 py-2 font-bold transition hover:bg-[#f2f7f6]"
       >
         <Eye size={15} />
         فتح الطلب
@@ -746,7 +746,7 @@ function RequestActions({
               "approved"
             )
           }
-          className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#b88739] px-3 py-2 font-bold text-[#9d6d2a] disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#2a6670] px-3 py-2 font-bold text-[#2a6670] disabled:opacity-50"
         >
           <UserCheck size={15} />
           إعادة تفعيل
@@ -766,13 +766,13 @@ function StatCard({
   icon: React.ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-[#eee5d8] bg-white p-4 shadow-sm sm:p-6">
+    <div className="rounded-2xl border border-[#cfe0dc] bg-white p-4 shadow-sm sm:p-6">
       <div className="mb-3 flex items-center justify-between gap-2 sm:mb-4">
-        <span className="text-xs leading-5 text-[#728196] sm:text-sm">
+        <span className="text-xs leading-5 text-[#4a6470] sm:text-sm">
           {title}
         </span>
 
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739] sm:h-11 sm:w-11">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#e3efec] text-[#2a6670] sm:h-11 sm:w-11">
           {icon}
         </span>
       </div>
@@ -790,11 +790,11 @@ function MembershipStatus({
   value: ArabicStatus;
 }) {
   let className =
-    "bg-[#f1f1f1] text-[#666]";
+    "bg-[#e6efed] text-[#666]";
 
   if (value === "بانتظار القبول") {
     className =
-      "bg-[#fff4df] text-[#ad772c]";
+      "bg-[#e3efec] text-[#2a6670]";
   }
 
   if (value === "مقبول") {
@@ -823,7 +823,7 @@ function MembershipStatus({
 
 function EmptyState() {
   return (
-    <div className="rounded-2xl border border-[#eee3d3] bg-white px-5 py-12 text-center text-[#7c8898] shadow-sm">
+    <div className="rounded-2xl border border-[#cfe0dc] bg-white px-5 py-12 text-center text-[#4a6470] shadow-sm">
       لا توجد طلبات مطابقة.
     </div>
   );

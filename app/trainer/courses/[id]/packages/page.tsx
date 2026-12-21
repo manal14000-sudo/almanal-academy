@@ -900,12 +900,12 @@ export default function CoursePackagesPage() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f8f5ef]"
+        className="flex min-h-screen items-center justify-center bg-[#f2f7f6]"
       >
-        <div className="text-center text-[#102f4c]">
+        <div className="text-center text-[#1d3540]">
           <Loader2
             size={34}
-            className="mx-auto animate-spin text-[#b88739]"
+            className="mx-auto animate-spin text-[#2a6670]"
           />
 
           <p className="mt-4 font-bold">
@@ -919,13 +919,13 @@ export default function CoursePackagesPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+      className="min-h-screen bg-[#f2f7f6] text-[#1d3540]"
     >
       <div className="mx-auto max-w-[1350px] px-4 py-7 sm:px-6 lg:px-10">
         <div className="mb-7">
           <Link
             href="/trainer"
-            className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+            className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
           >
             <ArrowRight
               size={16}
@@ -934,7 +934,7 @@ export default function CoursePackagesPage() {
             العودة إلى لوحة المدربة
           </Link>
 
-          <p className="text-sm font-bold text-[#b88739]">
+          <p className="text-sm font-bold text-[#2a6670]">
             إدارة باقات البرامج
           </p>
 
@@ -945,7 +945,7 @@ export default function CoursePackagesPage() {
                   "باقات الدورة"}
               </h1>
 
-              <p className="mt-2 text-sm leading-7 text-[#758397]">
+              <p className="mt-2 text-sm leading-7 text-[#4a6470]">
                 اختاري اسم الباقة ثم حددي السعر والمزايا المناسبة لهذا البرنامج.
               </p>
             </div>
@@ -985,10 +985,10 @@ export default function CoursePackagesPage() {
         )}
 
         <div className="grid gap-6 xl:grid-cols-[430px_1fr]">
-          <section className="rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
+          <section className="rounded-3xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-6">
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#e3efec] text-[#2a6670]">
                   {editingId ? (
                     <Edit3
                       size={21}
@@ -1007,7 +1007,7 @@ export default function CoursePackagesPage() {
                       : "إضافة باقة"}
                   </h2>
 
-                  <p className="mt-1 text-xs text-[#758397]">
+                  <p className="mt-1 text-xs text-[#4a6470]">
                     الاسم لا يحدد السعر؛ السعر يختلف حسب البرنامج.
                   </p>
                 </div>
@@ -1019,7 +1019,7 @@ export default function CoursePackagesPage() {
                   onClick={
                     cancelEdit
                   }
-                  className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#f4f1ec] text-[#657487]"
+                  className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#e6efed] text-[#4a6470]"
                 >
                   <X
                     size={18}
@@ -1274,7 +1274,7 @@ export default function CoursePackagesPage() {
                       className="input-style"
                     />
 
-                    <p className="mt-2 text-xs leading-6 text-[#7c8898]">
+                    <p className="mt-2 text-xs leading-6 text-[#4a6470]">
                       اتركيه فارغًا إذا لم يكن هناك حد زمني.
                     </p>
                   </Field>
@@ -1310,7 +1310,7 @@ export default function CoursePackagesPage() {
                 disabled={
                   saving
                 }
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-5 py-4 font-bold text-white disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1d3540] px-5 py-4 font-bold text-white disabled:opacity-50"
               >
                 {saving ? (
                   <>
@@ -1339,17 +1339,17 @@ export default function CoursePackagesPage() {
           <section>
             {packages.length ===
             0 ? (
-              <div className="rounded-3xl border border-dashed border-[#d9c7aa] bg-white p-10 text-center">
+              <div className="rounded-3xl border border-dashed border-[#cfe0dc] bg-white p-10 text-center">
                 <GraduationCap
                   size={46}
-                  className="mx-auto text-[#b88739]"
+                  className="mx-auto text-[#2a6670]"
                 />
 
                 <h2 className="mt-4 text-xl font-bold">
                   لا توجد باقات بعد
                 </h2>
 
-                <p className="mt-2 text-sm leading-7 text-[#758397]">
+                <p className="mt-2 text-sm leading-7 text-[#4a6470]">
                   أضيفي أول باقة وحددي سعرها ومزاياها لهذا البرنامج.
                 </p>
               </div>
@@ -1365,7 +1365,7 @@ export default function CoursePackagesPage() {
                       }
                       className={`rounded-3xl border bg-white p-5 shadow-sm ${
                         item.is_active
-                          ? "border-[#eee3d3]"
+                          ? "border-[#cfe0dc]"
                           : "border-gray-200 opacity-70"
                       }`}
                     >
@@ -1394,14 +1394,14 @@ export default function CoursePackagesPage() {
                               item.price
                             ) ===
                               0 && (
-                              <span className="rounded-full bg-[#fff2d8] px-3 py-1 text-xs font-bold text-[#a8752e]">
+                              <span className="rounded-full bg-[#e3efec] px-3 py-1 text-xs font-bold text-[#2a6670]">
                                 مجانية
                               </span>
                             )}
                           </div>
 
                           {item.description && (
-                            <p className="mt-2 text-sm leading-6 text-[#758397]">
+                            <p className="mt-2 text-sm leading-6 text-[#4a6470]">
                               {
                                 item.description
                               }
@@ -1410,7 +1410,7 @@ export default function CoursePackagesPage() {
                         </div>
 
                         <div className="text-left">
-                          <p className="text-2xl font-bold text-[#102f4c]">
+                          <p className="text-2xl font-bold text-[#1d3540]">
                             {formatPrice(
                               item.price
                             )}
@@ -1461,8 +1461,8 @@ export default function CoursePackagesPage() {
                           ))}
                       </div>
 
-                      <div className="mt-5 flex items-center justify-between border-t border-[#f0ebe3] pt-4">
-                        <span className="text-xs text-[#8a96a5]">
+                      <div className="mt-5 flex items-center justify-between border-t border-[#e6efed] pt-4">
+                        <span className="text-xs text-[#4a6470]">
                           ترتيب العرض:{" "}
                           {item.sort_order ??
                             "—"}
@@ -1476,7 +1476,7 @@ export default function CoursePackagesPage() {
                                 item
                               )
                             }
-                            className="inline-flex items-center gap-2 rounded-xl border border-[#ded5c7] px-3 py-2 text-sm font-bold"
+                            className="inline-flex items-center gap-2 rounded-xl border border-[#cfe0dc] px-3 py-2 text-sm font-bold"
                           >
                             <Edit3
                               size={15}
@@ -1575,16 +1575,16 @@ function ToggleRow({
       }
       className={`flex w-full items-center justify-between gap-4 rounded-2xl border p-4 text-right transition ${
         checked
-          ? "border-[#d6bd94] bg-[#fffaf2]"
-          : "border-[#eee3d3] bg-white"
+          ? "border-[#d6bd94] bg-[#f2f7f6]"
+          : "border-[#cfe0dc] bg-white"
       }`}
     >
       <div className="flex items-start gap-3">
         <div
           className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
             checked
-              ? "bg-[#f3e5cf] text-[#a8752e]"
-              : "bg-[#f3f4f6] text-[#8a96a5]"
+              ? "bg-[#f3e5cf] text-[#2a6670]"
+              : "bg-[#f3f4f6] text-[#4a6470]"
           }`}
         >
           {icon}
@@ -1595,7 +1595,7 @@ function ToggleRow({
             {title}
           </p>
 
-          <p className="mt-1 text-xs leading-5 text-[#7c8898]">
+          <p className="mt-1 text-xs leading-5 text-[#4a6470]">
             {description}
           </p>
         </div>
@@ -1604,7 +1604,7 @@ function ToggleRow({
       <span
         className={`relative h-7 w-12 shrink-0 rounded-full transition ${
           checked
-            ? "bg-[#b88739]"
+            ? "bg-[#2a6670]"
             : "bg-[#d5d9df]"
         }`}
       >
@@ -1628,7 +1628,7 @@ function Feature({
   enabled: boolean;
 }) {
   return (
-    <div className="flex items-center justify-between rounded-xl bg-[#faf8f4] px-4 py-3">
+    <div className="flex items-center justify-between rounded-xl bg-[#f2f7f6] px-4 py-3">
       <span className="text-sm font-bold">
         {label}
       </span>
@@ -1637,7 +1637,7 @@ function Feature({
         className={`text-xs font-bold ${
           enabled
             ? "text-green-700"
-            : "text-[#9aa3af]"
+            : "text-[#5d7682]"
         }`}
       >
         {enabled
@@ -1656,8 +1656,8 @@ function StatBox({
   value: string;
 }) {
   return (
-    <div className="min-w-[125px] rounded-2xl border border-[#eee3d3] bg-white px-4 py-3 shadow-sm">
-      <p className="text-xs text-[#7c8898]">
+    <div className="min-w-[125px] rounded-2xl border border-[#cfe0dc] bg-white px-4 py-3 shadow-sm">
+      <p className="text-xs text-[#4a6470]">
         {label}
       </p>
 

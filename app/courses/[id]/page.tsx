@@ -485,12 +485,12 @@ export default function CourseDetailsPage() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f8f5ef] text-[#102f4c]"
+        className="flex min-h-screen items-center justify-center bg-[#f2f7f6] text-[#1d3540]"
       >
         <div className="text-center">
           <Loader2
             size={38}
-            className="mx-auto animate-spin text-[#b88739]"
+            className="mx-auto animate-spin text-[#2a6670]"
           />
 
           <p className="mt-4 font-bold">
@@ -508,26 +508,26 @@ export default function CourseDetailsPage() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f8f5ef] px-4 text-[#102f4c]"
+        className="flex min-h-screen items-center justify-center bg-[#f2f7f6] px-4 text-[#1d3540]"
       >
-        <div className="w-full max-w-xl rounded-3xl border border-[#eee3d3] bg-white p-8 text-center shadow-sm">
+        <div className="w-full max-w-xl rounded-3xl border border-[#cfe0dc] bg-white p-8 text-center shadow-sm">
           <BookOpen
             size={45}
-            className="mx-auto text-[#b88739]"
+            className="mx-auto text-[#2a6670]"
           />
 
           <h1 className="mt-5 text-2xl font-bold">
             تعذر فتح البرنامج
           </h1>
 
-          <p className="mt-3 leading-7 text-[#758397]">
+          <p className="mt-3 leading-7 text-[#4a6470]">
             {error ||
               "البرنامج غير موجود أو غير متاح حاليًا."}
           </p>
 
           <Link
             href="/"
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#102f4c] px-5 py-3 font-bold text-white"
+            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#1d3540] px-5 py-3 font-bold text-white"
           >
             <ArrowRight
               size={17}
@@ -564,10 +564,10 @@ export default function CourseDetailsPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+      className="min-h-screen bg-[#f2f7f6] text-[#1d3540]"
     >
       {/* رأس الموقع */}
-      <header className="border-b border-[#eee3d3] bg-white">
+      <header className="border-b border-[#cfe0dc] bg-white">
         <div className="mx-auto flex max-w-[1450px] items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-10">
           <Link
             href="/"
@@ -596,7 +596,7 @@ export default function CourseDetailsPage() {
 
             <Link
               href="/login"
-              className="rounded-xl bg-[#102f4c] px-4 py-2.5 text-sm font-bold text-white"
+              className="rounded-xl bg-[#1d3540] px-4 py-2.5 text-sm font-bold text-white"
             >
               تسجيل الدخول
             </Link>
@@ -605,11 +605,11 @@ export default function CourseDetailsPage() {
       </header>
 
       {/* صورة البرنامج */}
-      <section className="bg-[#123552]">
+      <section className="bg-[#22404c]">
         <div className="mx-auto max-w-[1450px] px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
           <Link
             href="/"
-            className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-[#e6c791]"
+            className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-[#e3c27e]"
           >
             <ArrowRight
               size={16}
@@ -618,12 +618,12 @@ export default function CourseDetailsPage() {
             العودة إلى البرامج
           </Link>
 
-          <div className="grid overflow-hidden rounded-[32px] border border-white/10 bg-[#102f4c] shadow-xl lg:grid-cols-[1fr_1.05fr]">
+          <div className="grid overflow-hidden rounded-[32px] border border-white/10 bg-[#1d3540] shadow-xl lg:grid-cols-[1fr_1.05fr]">
             {/* المعلومات */}
             <div className="order-2 flex flex-col justify-center p-6 text-white sm:p-8 lg:order-1 lg:p-12">
               <div className="flex flex-wrap gap-2">
                 {course.category && (
-                  <span className="rounded-full bg-[#b88739] px-3 py-1.5 text-xs font-bold text-white">
+                  <span className="rounded-full bg-[#2a6670] px-3 py-1.5 text-xs font-bold text-white">
                     {
                       course.category
                     }
@@ -726,7 +726,7 @@ export default function CourseDetailsPage() {
             </div>
 
             {/* الصورة */}
-            <div className="order-1 min-h-[280px] overflow-hidden bg-[#173e61] lg:order-2 lg:min-h-[540px]">
+            <div className="order-1 min-h-[280px] overflow-hidden bg-[#2a4d5a] lg:order-2 lg:min-h-[540px]">
               {course.image_url ? (
                 <img
                   src={
@@ -743,7 +743,7 @@ export default function CourseDetailsPage() {
 
                   <GraduationCap
                     size={80}
-                    className="relative text-[#e7c78f]"
+                    className="relative text-[#e3c27e]"
                   />
                 </div>
               )}
@@ -766,7 +766,7 @@ export default function CourseDetailsPage() {
                 }
                 title="نبذة عن البرنامج"
               >
-                <p className="whitespace-pre-line leading-8 text-[#66768a]">
+                <p className="whitespace-pre-line leading-8 text-[#4a6470]">
                   {
                     course.description
                   }
@@ -893,8 +893,8 @@ export default function CourseDetailsPage() {
 
           {/* البطاقة الجانبية */}
           <aside>
-            <div className="sticky top-6 rounded-3xl border border-[#eadfce] bg-white p-5 shadow-sm sm:p-6">
-              <p className="text-sm font-bold text-[#a8752e]">
+            <div className="sticky top-6 rounded-3xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-6">
+              <p className="text-sm font-bold text-[#2a6670]">
                 التسجيل في البرنامج
               </p>
 
@@ -952,7 +952,7 @@ export default function CourseDetailsPage() {
                 />
               </div>
 
-              <div className="my-6 h-px bg-[#eee3d3]" />
+              <div className="my-6 h-px bg-[#cfe0dc]" />
 
               {course.registration_open ? (
                 <button
@@ -963,7 +963,7 @@ export default function CourseDetailsPage() {
                   disabled={
                     checkingRegistration
                   }
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#b88739] px-5 py-3.5 font-bold text-white transition hover:bg-[#a8752e] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#2a6670] px-5 py-3.5 font-bold text-white transition hover:bg-[#2a6670] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {checkingRegistration ? (
                     <>
@@ -985,12 +985,12 @@ export default function CourseDetailsPage() {
                   )}
                 </button>
               ) : (
-                <div className="rounded-xl bg-[#f3f4f6] px-5 py-3.5 text-center font-bold text-[#66768a]">
+                <div className="rounded-xl bg-[#f3f4f6] px-5 py-3.5 text-center font-bold text-[#4a6470]">
                   التسجيل مغلق حاليًا
                 </div>
               )}
 
-              <p className="mt-4 text-center text-xs leading-6 text-[#8a96a5]">
+              <p className="mt-4 text-center text-xs leading-6 text-[#4a6470]">
                 يمكنك الاطلاع على تفاصيل
                 البرنامج كاملة قبل إنشاء
                 الحساب أو تسجيل الدخول.
@@ -1000,21 +1000,21 @@ export default function CourseDetailsPage() {
         </div>
       </section>
 
-      <footer className="border-t border-[#e7ddcf] bg-white">
+      <footer className="border-t border-[#cfe0dc] bg-white">
         <div className="mx-auto flex max-w-[1450px] flex-col gap-5 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-10">
           <div>
             <p className="font-bold">
               أعماق
             </p>
 
-            <p className="mt-1 text-xs text-[#8390a0]">
+            <p className="mt-1 text-xs text-[#4a6470]">
               للتدريب والتطوير
             </p>
           </div>
 
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+            className="inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
           >
             <ArrowRight
               size={16}
@@ -1039,7 +1039,7 @@ function HeroInfo({
 }) {
   return (
     <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-      <div className="flex items-center gap-2 text-[#e7c78f]">
+      <div className="flex items-center gap-2 text-[#e3c27e]">
         {icon}
 
         <span className="text-xs font-bold">
@@ -1064,9 +1064,9 @@ function ContentSection({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-7">
+    <section className="rounded-3xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-7">
       <div className="mb-5 flex items-center gap-3">
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#e3efec] text-[#2a6670]">
           {icon}
         </div>
 
@@ -1094,14 +1094,14 @@ function BulletList({
         ) => (
           <div
             key={`${item}-${index}`}
-            className="flex items-start gap-3 rounded-2xl bg-[#faf8f4] px-4 py-3"
+            className="flex items-start gap-3 rounded-2xl bg-[#f2f7f6] px-4 py-3"
           >
             <CheckCircle2
               size={18}
-              className="mt-1 shrink-0 text-[#b88739]"
+              className="mt-1 shrink-0 text-[#2a6670]"
             />
 
-            <p className="leading-7 text-[#66768a]">
+            <p className="leading-7 text-[#4a6470]">
               {item}
             </p>
           </div>
@@ -1119,7 +1119,7 @@ function InfoBox({
   value: string;
 }) {
   return (
-    <div className="rounded-2xl bg-[#faf8f4] p-4">
+    <div className="rounded-2xl bg-[#f2f7f6] p-4">
       <p className="text-xs font-bold text-[#9a7b51]">
         {title}
       </p>
@@ -1139,17 +1139,17 @@ function FeatureCard({
   description: string;
 }) {
   return (
-    <div className="rounded-2xl border border-[#eee3d3] bg-[#faf8f4] p-5">
+    <div className="rounded-2xl border border-[#cfe0dc] bg-[#f2f7f6] p-5">
       <CheckCircle2
         size={20}
-        className="text-[#b88739]"
+        className="text-[#2a6670]"
       />
 
       <h3 className="mt-3 font-bold">
         {title}
       </h3>
 
-      <p className="mt-2 text-sm leading-7 text-[#758397]">
+      <p className="mt-2 text-sm leading-7 text-[#4a6470]">
         {description}
       </p>
     </div>
@@ -1165,7 +1165,7 @@ function SideInfo({
 }) {
   return (
     <div className="flex items-start justify-between gap-4">
-      <span className="text-sm text-[#7c8898]">
+      <span className="text-sm text-[#4a6470]">
         {label}
       </span>
 

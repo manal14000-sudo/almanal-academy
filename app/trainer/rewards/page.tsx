@@ -605,12 +605,12 @@ export default function TrainerRewardsPage() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f8f5ef]"
+        className="flex min-h-screen items-center justify-center bg-[#f2f7f6]"
       >
-        <div className="text-center text-[#102f4c]">
+        <div className="text-center text-[#1d3540]">
           <Loader2
             size={38}
-            className="mx-auto animate-spin text-[#b88739]"
+            className="mx-auto animate-spin text-[#2a6670]"
           />
 
           <p className="mt-4 font-bold">
@@ -624,7 +624,7 @@ export default function TrainerRewardsPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+      className="min-h-screen bg-[#f2f7f6] text-[#1d3540]"
     >
       <div className="mx-auto max-w-[1400px] px-4 py-7 sm:px-6 lg:px-10">
         {/* Header */}
@@ -632,7 +632,7 @@ export default function TrainerRewardsPage() {
           <div>
             <Link
               href="/trainer"
-              className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+              className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
             >
               <ArrowRight
                 size={16}
@@ -641,7 +641,7 @@ export default function TrainerRewardsPage() {
               العودة إلى لوحة المدربة
             </Link>
 
-            <p className="text-sm font-bold text-[#b88739]">
+            <p className="text-sm font-bold text-[#2a6670]">
               برنامج الولاء
             </p>
 
@@ -649,7 +649,7 @@ export default function TrainerRewardsPage() {
               النقاط والمكافآت
             </h1>
 
-            <p className="mt-3 max-w-3xl text-sm leading-7 text-[#758397]">
+            <p className="mt-3 max-w-3xl text-sm leading-7 text-[#4a6470]">
               متابعة أرصدة المتدربين والنجوم، ومعرفة المؤهلين للمكافآت والسحوبات، وإضافة أو خصم النقاط عند الحاجة.
             </p>
           </div>
@@ -664,7 +664,7 @@ export default function TrainerRewardsPage() {
             disabled={
               refreshing
             }
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#ded5c7] bg-white px-4 py-3 text-sm font-bold shadow-sm disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#cfe0dc] bg-white px-4 py-3 text-sm font-bold shadow-sm disabled:opacity-50"
           >
             <RefreshCw
               size={17}
@@ -750,11 +750,11 @@ export default function TrainerRewardsPage() {
         </div>
 
         {/* Search */}
-        <section className="mb-6 rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm">
+        <section className="mb-6 rounded-3xl border border-[#cfe0dc] bg-white p-5 shadow-sm">
           <div className="relative">
             <Search
               size={19}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-[#9aa3af]"
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-[#5d7682]"
             />
 
             <input
@@ -769,7 +769,7 @@ export default function TrainerRewardsPage() {
                 )
               }
               placeholder="ابحثي بالاسم أو رقم السجل التدريبي أو الجوال أو البريد..."
-              className="w-full rounded-2xl border border-[#e8dfd2] bg-[#faf9f7] py-3.5 pr-12 pl-4 outline-none transition focus:border-[#b88739]"
+              className="w-full rounded-2xl border border-[#e8dfd2] bg-[#faf9f7] py-3.5 pr-12 pl-4 outline-none transition focus:border-[#2a6670]"
             />
           </div>
         </section>
@@ -816,7 +816,7 @@ export default function TrainerRewardsPage() {
           <div className="mb-4 flex items-center gap-2">
             <UsersRound
               size={21}
-              className="text-[#b88739]"
+              className="text-[#2a6670]"
             />
 
             <h2 className="text-xl font-bold">
@@ -826,17 +826,17 @@ export default function TrainerRewardsPage() {
 
           {filteredTrainees.length ===
           0 ? (
-            <div className="rounded-3xl border border-dashed border-[#d9c7aa] bg-white p-10 text-center">
+            <div className="rounded-3xl border border-dashed border-[#cfe0dc] bg-white p-10 text-center">
               <UsersRound
                 size={46}
-                className="mx-auto text-[#b88739]"
+                className="mx-auto text-[#2a6670]"
               />
 
               <h3 className="mt-4 font-bold">
                 لا توجد نتائج
               </h3>
 
-              <p className="mt-2 text-sm text-[#758397]">
+              <p className="mt-2 text-sm text-[#4a6470]">
                 لم يتم العثور على متدرب يطابق البحث.
               </p>
             </div>
@@ -853,7 +853,7 @@ export default function TrainerRewardsPage() {
                     className={`rounded-3xl border bg-white p-5 shadow-sm ${
                       trainee.reward_eligible
                         ? "border-[#dfc078]"
-                        : "border-[#eee3d3]"
+                        : "border-[#cfe0dc]"
                     }`}
                   >
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -872,9 +872,9 @@ export default function TrainerRewardsPage() {
                           )}
                         </div>
 
-                        <p className="mt-2 text-sm text-[#758397]">
+                        <p className="mt-2 text-sm text-[#4a6470]">
                           رقم السجل التدريبي:{" "}
-                          <strong className="text-[#102f4c]">
+                          <strong className="text-[#1d3540]">
                             {
                               trainee.training_record_number
                             }
@@ -882,7 +882,7 @@ export default function TrainerRewardsPage() {
                         </p>
 
                         {trainee.email && (
-                          <p className="mt-1 text-xs text-[#8a96a5]">
+                          <p className="mt-1 text-xs text-[#4a6470]">
                             {
                               trainee.email
                             }
@@ -890,18 +890,18 @@ export default function TrainerRewardsPage() {
                         )}
                       </div>
 
-                      <div className="rounded-2xl bg-[#faf8f4] px-5 py-3 text-center">
-                        <p className="text-xs text-[#758397]">
+                      <div className="rounded-2xl bg-[#f2f7f6] px-5 py-3 text-center">
+                        <p className="text-xs text-[#4a6470]">
                           الرصيد
                         </p>
 
-                        <p className="mt-1 text-3xl font-bold text-[#a8752e]">
+                        <p className="mt-1 text-3xl font-bold text-[#2a6670]">
                           {
                             trainee.total_points
                           }
                         </p>
 
-                        <p className="text-xs text-[#758397]">
+                        <p className="text-xs text-[#4a6470]">
                           نقطة
                         </p>
                       </div>
@@ -909,7 +909,7 @@ export default function TrainerRewardsPage() {
 
                     {/* Stars */}
                     <div className="mt-5">
-                      <p className="mb-2 text-xs font-bold text-[#758397]">
+                      <p className="mb-2 text-xs font-bold text-[#4a6470]">
                         النجوم
                       </p>
 
@@ -940,7 +940,7 @@ export default function TrainerRewardsPage() {
                       </div>
                     </div>
 
-                    <div className="mt-5 flex flex-col gap-3 border-t border-[#f0ebe3] pt-4 sm:flex-row">
+                    <div className="mt-5 flex flex-col gap-3 border-t border-[#e6efed] pt-4 sm:flex-row">
                       <button
                         type="button"
                         onClick={() =>
@@ -989,14 +989,14 @@ export default function TrainerRewardsPage() {
           <div className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-xl">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-sm font-bold text-[#b88739]">
+                <p className="text-sm font-bold text-[#2a6670]">
                   {adjustment.mode ===
                   "add"
                     ? "إضافة نقاط"
                     : "خصم نقاط"}
                 </p>
 
-                <h2 className="mt-1 text-xl font-bold text-[#102f4c]">
+                <h2 className="mt-1 text-xl font-bold text-[#1d3540]">
                   {
                     adjustment.traineeName
                   }
@@ -1010,7 +1010,7 @@ export default function TrainerRewardsPage() {
                     null
                   )
                 }
-                className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#f4f1ec] text-[#657487]"
+                className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#e6efed] text-[#4a6470]"
               >
                 <X
                   size={18}
@@ -1020,7 +1020,7 @@ export default function TrainerRewardsPage() {
 
             <div className="mt-6 space-y-5">
               <div>
-                <label className="mb-2 block text-sm font-bold text-[#102f4c]">
+                <label className="mb-2 block text-sm font-bold text-[#1d3540]">
                   عدد النقاط
                 </label>
 
@@ -1050,12 +1050,12 @@ export default function TrainerRewardsPage() {
                     )
                   }
                   placeholder="مثال: 10"
-                  className="w-full rounded-xl border border-[#e1d8ca] px-4 py-3 outline-none focus:border-[#b88739]"
+                  className="w-full rounded-xl border border-[#e1d8ca] px-4 py-3 outline-none focus:border-[#2a6670]"
                 />
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-bold text-[#102f4c]">
+                <label className="mb-2 block text-sm font-bold text-[#1d3540]">
                   السبب
                 </label>
 
@@ -1089,7 +1089,7 @@ export default function TrainerRewardsPage() {
                       ? "مثال: مكافأة مشاركة مميزة"
                       : "مثال: تصحيح رصيد سابق"
                   }
-                  className="w-full resize-none rounded-xl border border-[#e1d8ca] px-4 py-3 outline-none focus:border-[#b88739]"
+                  className="w-full resize-none rounded-xl border border-[#e1d8ca] px-4 py-3 outline-none focus:border-[#2a6670]"
                 />
               </div>
 
@@ -1147,12 +1147,12 @@ function StatCard({
   value: string;
 }) {
   return (
-    <div className="rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm">
-      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#f7eddf] text-[#b88739]">
+    <div className="rounded-3xl border border-[#cfe0dc] bg-white p-5 shadow-sm">
+      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#e3efec] text-[#2a6670]">
         {icon}
       </div>
 
-      <p className="mt-4 text-xs text-[#758397]">
+      <p className="mt-4 text-xs text-[#4a6470]">
         {label}
       </p>
 

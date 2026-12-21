@@ -26,7 +26,7 @@ export default function ThemeToggle() {
       onClick={toggle}
       aria-label={dark ? "التبديل إلى المظهر النهاري" : "التبديل إلى المظهر الليلي"}
       title={dark ? "المظهر النهاري" : "المظهر الليلي"}
-      className="theme-toggle fixed bottom-4 right-4 z-[60] flex items-center gap-2 rounded-full border border-[#d9ccb9] bg-white px-4 py-2.5 text-sm font-bold text-[#102f4c] shadow-lg"
+      className="theme-toggle fixed bottom-4 right-4 z-[60] flex items-center gap-2 rounded-full border border-[#cfe0dc] bg-white px-4 py-2.5 text-sm font-bold text-[#1d3540] shadow-lg"
     >
       <span aria-hidden>{dark ? "☀️" : "🌙"}</span>
       {dark ? "نهاري" : "ليلي"}

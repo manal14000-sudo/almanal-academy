@@ -407,12 +407,12 @@ export default function CourseManagementHubPage() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f8f5ef]"
+        className="flex min-h-screen items-center justify-center bg-[#f2f7f6]"
       >
-        <div className="text-center text-[#102f4c]">
+        <div className="text-center text-[#1d3540]">
           <Loader2
             size={36}
-            className="mx-auto animate-spin text-[#b88739]"
+            className="mx-auto animate-spin text-[#2a6670]"
           />
 
           <p className="mt-4 font-bold">
@@ -427,26 +427,26 @@ export default function CourseManagementHubPage() {
     return (
       <main
         dir="rtl"
-        className="min-h-screen bg-[#f8f5ef] px-4 py-12"
+        className="min-h-screen bg-[#f2f7f6] px-4 py-12"
       >
-        <div className="mx-auto max-w-xl rounded-3xl border border-[#eee3d3] bg-white p-8 text-center shadow-sm">
+        <div className="mx-auto max-w-xl rounded-3xl border border-[#cfe0dc] bg-white p-8 text-center shadow-sm">
           <GraduationCap
             size={44}
-            className="mx-auto text-[#b88739]"
+            className="mx-auto text-[#2a6670]"
           />
 
-          <h1 className="mt-5 text-2xl font-bold text-[#102f4c]">
+          <h1 className="mt-5 text-2xl font-bold text-[#1d3540]">
             تعذر فتح البرنامج
           </h1>
 
-          <p className="mt-3 text-sm leading-7 text-[#758397]">
+          <p className="mt-3 text-sm leading-7 text-[#4a6470]">
             {error ||
               "البرنامج غير موجود."}
           </p>
 
           <Link
             href="/trainer"
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#102f4c] px-5 py-3 font-bold text-white"
+            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#1d3540] px-5 py-3 font-bold text-white"
           >
             <ArrowRight
               size={17}
@@ -578,7 +578,7 @@ export default function CourseManagementHubPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+      className="min-h-screen bg-[#f2f7f6] text-[#1d3540]"
     >
       <div className="mx-auto max-w-[1350px] px-4 py-7 sm:px-6 lg:px-10">
         {/* رأس الصفحة */}
@@ -586,7 +586,7 @@ export default function CourseManagementHubPage() {
           <div>
             <Link
               href="/trainer"
-              className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+              className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
             >
               <ArrowRight
                 size={16}
@@ -595,7 +595,7 @@ export default function CourseManagementHubPage() {
               العودة إلى لوحة المدربة
             </Link>
 
-            <p className="text-sm font-bold text-[#b88739]">
+            <p className="text-sm font-bold text-[#2a6670]">
               إدارة البرنامج
             </p>
 
@@ -604,7 +604,7 @@ export default function CourseManagementHubPage() {
             </h1>
 
             {course.short_description && (
-              <p className="mt-3 max-w-3xl text-sm leading-7 text-[#758397]">
+              <p className="mt-3 max-w-3xl text-sm leading-7 text-[#4a6470]">
                 {
                   course.short_description
                 }
@@ -622,7 +622,7 @@ export default function CourseManagementHubPage() {
             disabled={
               refreshing
             }
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#ded5c7] bg-white px-4 py-3 text-sm font-bold shadow-sm disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#cfe0dc] bg-white px-4 py-3 text-sm font-bold shadow-sm disabled:opacity-50"
           >
             <RefreshCw
               size={17}
@@ -644,7 +644,7 @@ export default function CourseManagementHubPage() {
         )}
 
         {/* ملخص البرنامج */}
-        <section className="mb-7 overflow-hidden rounded-3xl border border-[#eee3d3] bg-white shadow-sm">
+        <section className="mb-7 overflow-hidden rounded-3xl border border-[#cfe0dc] bg-white shadow-sm">
           <div className="grid lg:grid-cols-[280px_1fr]">
             <div className="min-h-[220px] bg-[#ede7de]">
               {course.image_url ? (
@@ -661,7 +661,7 @@ export default function CourseManagementHubPage() {
                 <div className="flex h-full min-h-[220px] items-center justify-center">
                   <GraduationCap
                     size={58}
-                    className="text-[#b88739]"
+                    className="text-[#2a6670]"
                   />
                 </div>
               )}
@@ -681,7 +681,7 @@ export default function CourseManagementHubPage() {
                     : "التسجيل مغلق"}
                 </span>
 
-                <span className="rounded-full bg-[#f4efe7] px-3 py-1 text-xs font-bold text-[#8b6b36]">
+                <span className="rounded-full bg-[#e6efed] px-3 py-1 text-xs font-bold text-[#2a6670]">
                   {trainingTypeLabel(
                     course.training_type
                   )}
@@ -760,7 +760,7 @@ export default function CourseManagementHubPage() {
           <div className="mb-4 flex items-center gap-2">
             <ClipboardList
               size={21}
-              className="text-[#b88739]"
+              className="text-[#2a6670]"
             />
 
             <h2 className="text-xl font-bold">
@@ -784,10 +784,10 @@ export default function CourseManagementHubPage() {
                     href={
                       item.href
                     }
-                    className="group rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-[#d8c099] hover:shadow-md"
+                    className="group rounded-3xl border border-[#cfe0dc] bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-[#cfe0dc] hover:shadow-md"
                   >
                     <div className="flex items-start gap-4">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#f7eddf] text-[#b88739] transition group-hover:bg-[#102f4c] group-hover:text-white">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#e3efec] text-[#2a6670] transition group-hover:bg-[#1d3540] group-hover:text-white">
                         <Icon
                           size={22}
                         />
@@ -800,7 +800,7 @@ export default function CourseManagementHubPage() {
                           }
                         </h3>
 
-                        <p className="mt-2 text-sm leading-7 text-[#758397]">
+                        <p className="mt-2 text-sm leading-7 text-[#4a6470]">
                           {
                             item.description
                           }
@@ -815,11 +815,11 @@ export default function CourseManagementHubPage() {
         </section>
 
         {/* اختصارات */}
-        <section className="mt-8 rounded-3xl border border-[#eadfce] bg-[#fffaf2] p-5 sm:p-6">
+        <section className="mt-8 rounded-3xl border border-[#cfe0dc] bg-[#f2f7f6] p-5 sm:p-6">
           <div className="flex items-start gap-3">
             <CheckCircle2
               size={22}
-              className="mt-1 shrink-0 text-[#b88739]"
+              className="mt-1 shrink-0 text-[#2a6670]"
             />
 
             <div>
@@ -827,7 +827,7 @@ export default function CourseManagementHubPage() {
                 إدارة البرنامج من مكان واحد
               </h2>
 
-              <p className="mt-2 text-sm leading-7 text-[#758397]">
+              <p className="mt-2 text-sm leading-7 text-[#4a6470]">
                 يمكنك الآن إدارة الباقات والمجموعات والمسجلين والمحتوى والجلسات وتصدير ملفات Excel بدون البحث عن الروابط يدويًا.
               </p>
             </div>
@@ -836,7 +836,7 @@ export default function CourseManagementHubPage() {
           <div className="mt-5 flex flex-wrap gap-3">
             <Link
               href={`/trainer/courses/${courseId}/groups`}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#102f4c] px-4 py-3 text-sm font-bold text-white"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#1d3540] px-4 py-3 text-sm font-bold text-white"
             >
               <Layers3
                 size={17}
@@ -847,7 +847,7 @@ export default function CourseManagementHubPage() {
 
             <Link
               href={`/trainer/courses/${courseId}/exports`}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#d8c099] bg-white px-4 py-3 text-sm font-bold text-[#a8752e]"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#cfe0dc] bg-white px-4 py-3 text-sm font-bold text-[#2a6670]"
             >
               <Download
                 size={17}
@@ -872,8 +872,8 @@ function InfoBox({
   value: string;
 }) {
   return (
-    <div className="rounded-2xl bg-[#faf8f4] p-4">
-      <div className="flex items-center gap-2 text-xs text-[#7c8898]">
+    <div className="rounded-2xl bg-[#f2f7f6] p-4">
+      <div className="flex items-center gap-2 text-xs text-[#4a6470]">
         {icon}
 
         <span>

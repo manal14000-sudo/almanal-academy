@@ -1483,12 +1483,12 @@ export default function EditCoursePage() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f8f5ef]"
+        className="flex min-h-screen items-center justify-center bg-[#f2f7f6]"
       >
-        <div className="text-center text-[#102f4c]">
+        <div className="text-center text-[#1d3540]">
           <Loader2
             size={36}
-            className="mx-auto animate-spin text-[#b88739]"
+            className="mx-auto animate-spin text-[#2a6670]"
           />
 
           <p className="mt-4 font-bold">
@@ -1502,13 +1502,13 @@ export default function EditCoursePage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+      className="min-h-screen bg-[#f2f7f6] text-[#1d3540]"
     >
       <div className="mx-auto max-w-[1500px] px-4 py-6 sm:px-6 lg:px-10">
         <div className="mb-8">
           <Link
             href={`/trainer/courses/${courseId}`}
-            className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+            className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
           >
             <ArrowRight
               size={16}
@@ -1521,7 +1521,7 @@ export default function EditCoursePage() {
             تعديل بيانات الدورة
           </h1>
 
-          <p className="mt-2 max-w-3xl text-sm leading-7 text-[#758397] sm:text-base">
+          <p className="mt-2 max-w-3xl text-sm leading-7 text-[#4a6470] sm:text-base">
             يمكنك تعديل بيانات الدورة
             وصورتها وحالة النشر
             وإعدادات التسجيل.
@@ -1546,11 +1546,11 @@ export default function EditCoursePage() {
 
         <div className="grid gap-6 xl:grid-cols-[360px_1fr]">
           <aside className="space-y-6">
-            <section className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
+            <section className="rounded-2xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-6">
               <div className="mb-5 flex items-center gap-2">
                 <ImageIcon
                   size={20}
-                  className="text-[#b88739]"
+                  className="text-[#2a6670]"
                 />
 
                 <h2 className="text-lg font-bold">
@@ -1558,7 +1558,7 @@ export default function EditCoursePage() {
                 </h2>
               </div>
 
-              <div className="overflow-hidden rounded-2xl border-2 border-dashed border-[#ddccb5] bg-[#fcfaf6]">
+              <div className="overflow-hidden rounded-2xl border-2 border-dashed border-[#cfe0dc] bg-[#f2f7f6]">
                 {imagePreview ? (
                   <img
                     src={
@@ -1580,21 +1580,21 @@ export default function EditCoursePage() {
                   <div className="flex aspect-video flex-col items-center justify-center px-4 text-center">
                     <ImageIcon
                       size={40}
-                      className="text-[#b88739]"
+                      className="text-[#2a6670]"
                     />
 
                     <p className="mt-3 font-bold">
                       لا توجد صورة
                     </p>
 
-                    <p className="mt-1 text-xs text-[#8a96a5]">
+                    <p className="mt-1 text-xs text-[#4a6470]">
                       JPG أو PNG أو WebP
                     </p>
                   </div>
                 )}
               </div>
 
-              <label className="mt-4 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#b88739] px-4 py-3 text-sm font-bold text-[#a8752e]">
+              <label className="mt-4 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#2a6670] px-4 py-3 text-sm font-bold text-[#2a6670]">
                 <Upload
                   size={17}
                 />
@@ -1620,7 +1620,7 @@ export default function EditCoursePage() {
                   onClick={
                     clearNewImage
                   }
-                  className="mt-3 w-full rounded-xl border border-[#ded5c7] px-4 py-2.5 text-sm font-bold"
+                  className="mt-3 w-full rounded-xl border border-[#cfe0dc] px-4 py-2.5 text-sm font-bold"
                 >
                   إلغاء الصورة الجديدة
                 </button>
@@ -1652,13 +1652,13 @@ export default function EditCoursePage() {
                       false
                     )
                   }
-                  className="mt-3 w-full rounded-xl border border-[#b88739] px-4 py-2.5 text-sm font-bold text-[#a8752e]"
+                  className="mt-3 w-full rounded-xl border border-[#2a6670] px-4 py-2.5 text-sm font-bold text-[#2a6670]"
                 >
                   التراجع عن حذف الصورة
                 </button>
               )}
 
-              <p className="mt-3 text-xs leading-6 text-[#8a96a5]">
+              <p className="mt-3 text-xs leading-6 text-[#4a6470]">
                 الحد الأقصى 10 MB.
                 الصورة الجديدة لن تستبدل
                 القديمة إلا بعد حفظ
@@ -1666,7 +1666,7 @@ export default function EditCoursePage() {
               </p>
             </section>
 
-            <section className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
+            <section className="rounded-2xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-6">
               <h2 className="mb-5 text-lg font-bold">
                 حالة الدورة
               </h2>
@@ -1758,7 +1758,7 @@ export default function EditCoursePage() {
               </div>
             </section>
 
-            <section className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
+            <section className="rounded-2xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-6">
               <h2 className="mb-4 text-lg font-bold">
                 حفظ التعديلات
               </h2>
@@ -1772,7 +1772,7 @@ export default function EditCoursePage() {
                 onClick={
                   handleSave
                 }
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-4 py-3 font-bold text-white disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1d3540] px-4 py-3 font-bold text-white disabled:opacity-50"
               >
                 {saving ? (
                   <>
@@ -1800,7 +1800,7 @@ export default function EditCoursePage() {
                 حذف الدورة
               </h2>
 
-              <p className="mt-2 text-xs leading-6 text-[#7c8898]">
+              <p className="mt-2 text-xs leading-6 text-[#4a6470]">
                 لا تحذفي دورة تحتوي على
                 تسجيلات أو بيانات مهمة.
                 يفضل استخدام «مؤرشفة»
@@ -2023,7 +2023,7 @@ export default function EditCoursePage() {
                   <div className="relative">
                     <Clock3
                       size={17}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-[#b88739]"
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-[#2a6670]"
                     />
 
                     <input
@@ -2050,7 +2050,7 @@ export default function EditCoursePage() {
                   <div className="relative">
                     <CalendarDays
                       size={17}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-[#b88739]"
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-[#2a6670]"
                     />
 
                     <input
@@ -2095,7 +2095,7 @@ export default function EditCoursePage() {
                   />
                 </FieldGroup>
 
-                <label className="flex items-center gap-3 rounded-xl border border-[#eadfce] bg-[#faf8f4] px-4 py-3 text-sm font-bold">
+                <label className="flex items-center gap-3 rounded-xl border border-[#cfe0dc] bg-[#f2f7f6] px-4 py-3 text-sm font-bold">
                   <input
                     type="checkbox"
                     checked={hasBag}
@@ -2237,7 +2237,7 @@ export default function EditCoursePage() {
                       className="input-style pl-16"
                     />
 
-                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold text-[#7c8898]">
+                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold text-[#4a6470]">
                       ر.س
                     </span>
                   </div>
@@ -2247,7 +2247,7 @@ export default function EditCoursePage() {
                   <div className="relative">
                     <Users
                       size={17}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-[#b88739]"
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-[#2a6670]"
                     />
 
                     <input
@@ -2286,7 +2286,7 @@ export default function EditCoursePage() {
                   <div className="relative">
                     <CalendarDays
                       size={17}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-[#b88739]"
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-[#2a6670]"
                     />
 
                     <input
@@ -2311,7 +2311,7 @@ export default function EditCoursePage() {
                   <div className="relative">
                     <Clock3
                       size={17}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-[#b88739]"
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-[#2a6670]"
                     />
 
                     <input
@@ -2347,7 +2347,7 @@ export default function EditCoursePage() {
                 <div className="relative">
                   <Link2
                     size={17}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[#b88739]"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[#2a6670]"
                   />
 
                   <input
@@ -2384,7 +2384,7 @@ export default function EditCoursePage() {
                   <div className="relative">
                     <MessageCircle
                       size={17}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-[#b88739]"
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-[#2a6670]"
                     />
 
                     <input
@@ -2410,7 +2410,7 @@ export default function EditCoursePage() {
                   <div className="relative">
                     <Mail
                       size={17}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-[#b88739]"
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-[#2a6670]"
                     />
 
                     <input
@@ -2451,9 +2451,9 @@ function CourseSection({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6 lg:p-7">
+    <section className="rounded-2xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-6 lg:p-7">
       <div className="mb-6 flex items-start gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#e3efec] text-[#2a6670]">
           {icon}
         </span>
 
@@ -2462,7 +2462,7 @@ function CourseSection({
             {title}
           </h2>
 
-          <p className="mt-1 text-sm leading-6 text-[#7c8898]">
+          <p className="mt-1 text-sm leading-6 text-[#4a6470]">
             {description}
           </p>
         </div>
@@ -2522,7 +2522,7 @@ function CheckboxRow({
             event.target.checked
           )
         }
-        className="mt-1 h-4 w-4 accent-[#102f4c]"
+        className="mt-1 h-4 w-4 accent-[#1d3540]"
       />
 
       <span>
@@ -2530,7 +2530,7 @@ function CheckboxRow({
           {title}
         </span>
 
-        <span className="mt-1 block text-xs leading-5 text-[#8a96a5]">
+        <span className="mt-1 block text-xs leading-5 text-[#4a6470]">
           {description}
         </span>
       </span>
@@ -2555,15 +2555,15 @@ function TrainingOption({
       onClick={onClick}
       className={`rounded-2xl border p-4 text-right transition ${
         selected
-          ? "border-[#b88739] bg-[#fffaf2]"
-          : "border-[#eee3d3] bg-[#faf8f4]"
+          ? "border-[#2a6670] bg-[#f2f7f6]"
+          : "border-[#cfe0dc] bg-[#f2f7f6]"
       }`}
     >
       <div className="flex items-center gap-2">
         <span
           className={`h-4 w-4 rounded-full border-4 ${
             selected
-              ? "border-[#b88739]"
+              ? "border-[#2a6670]"
               : "border-[#c9c0b5]"
           }`}
         />
@@ -2573,7 +2573,7 @@ function TrainingOption({
         </span>
       </div>
 
-      <p className="mt-2 text-xs leading-6 text-[#7c8898]">
+      <p className="mt-2 text-xs leading-6 text-[#4a6470]">
         {description}
       </p>
     </button>

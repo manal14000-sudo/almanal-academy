@@ -732,12 +732,12 @@ export default function TrainingRecordPage() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f8f5ef]"
+        className="flex min-h-screen items-center justify-center bg-[#f2f7f6]"
       >
-        <div className="text-center text-[#102f4c]">
+        <div className="text-center text-[#1d3540]">
           <Loader2
             size={36}
-            className="mx-auto animate-spin text-[#b88739]"
+            className="mx-auto animate-spin text-[#2a6670]"
           />
 
           <p className="mt-4 font-bold">
@@ -751,7 +751,7 @@ export default function TrainingRecordPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+      className="min-h-screen bg-[#f2f7f6] text-[#1d3540]"
     >
       <div className="mx-auto max-w-[1350px] px-4 py-7 sm:px-6 lg:px-10">
         {/* رأس الصفحة */}
@@ -759,7 +759,7 @@ export default function TrainingRecordPage() {
           <div>
             <Link
               href="/student"
-              className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+              className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
             >
               <ArrowRight
                 size={16}
@@ -768,7 +768,7 @@ export default function TrainingRecordPage() {
               العودة إلى لوحة المتدرب
             </Link>
 
-            <p className="text-sm font-bold text-[#b88739]">
+            <p className="text-sm font-bold text-[#2a6670]">
               أعماق
             </p>
 
@@ -776,7 +776,7 @@ export default function TrainingRecordPage() {
               السجل التدريبي
             </h1>
 
-            <p className="mt-3 max-w-2xl text-sm leading-7 text-[#758397]">
+            <p className="mt-3 max-w-2xl text-sm leading-7 text-[#4a6470]">
               سجل البرامج التدريبية وحالة الإنجاز والساعات.
             </p>
           </div>
@@ -791,7 +791,7 @@ export default function TrainingRecordPage() {
             disabled={
               refreshing
             }
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#ded5c7] bg-white px-4 py-3 text-sm font-bold shadow-sm disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#cfe0dc] bg-white px-4 py-3 text-sm font-bold shadow-sm disabled:opacity-50"
           >
             <RefreshCw
               size={17}
@@ -817,14 +817,14 @@ export default function TrainingRecordPage() {
           <div className="grid lg:grid-cols-[1fr_300px]">
             <div className="p-6 sm:p-7">
               <div className="flex items-start gap-4">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#f7eddf] text-[#b88739]">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#e3efec] text-[#2a6670]">
                   <UserRound
                     size={27}
                   />
                 </div>
 
                 <div>
-                  <p className="text-xs font-bold text-[#b88739]">
+                  <p className="text-xs font-bold text-[#2a6670]">
                     المتدرب
                   </p>
 
@@ -834,7 +834,7 @@ export default function TrainingRecordPage() {
                   </h2>
 
                   {profile?.email && (
-                    <p className="mt-2 text-sm text-[#758397]">
+                    <p className="mt-2 text-sm text-[#4a6470]">
                       {
                         profile.email
                       }
@@ -844,7 +844,7 @@ export default function TrainingRecordPage() {
               </div>
             </div>
 
-            <div className="flex flex-col justify-center border-t border-[#eee3d3] bg-[#102f4c] p-6 text-white lg:border-r lg:border-t-0">
+            <div className="flex flex-col justify-center border-t border-[#cfe0dc] bg-[#1d3540] p-6 text-white lg:border-r lg:border-t-0">
               <div className="flex items-center gap-2 text-[#d7b575]">
                 <Hash
                   size={18}
@@ -912,23 +912,23 @@ export default function TrainingRecordPage() {
 
         {recordItems.length ===
         0 ? (
-          <div className="rounded-3xl border border-dashed border-[#d9c7aa] bg-white p-10 text-center shadow-sm">
+          <div className="rounded-3xl border border-dashed border-[#cfe0dc] bg-white p-10 text-center shadow-sm">
             <GraduationCap
               size={50}
-              className="mx-auto text-[#b88739]"
+              className="mx-auto text-[#2a6670]"
             />
 
             <h2 className="mt-5 text-xl font-bold">
               لا يوجد سجل تدريبي حتى الآن
             </h2>
 
-            <p className="mx-auto mt-2 max-w-xl text-sm leading-7 text-[#758397]">
+            <p className="mx-auto mt-2 max-w-xl text-sm leading-7 text-[#4a6470]">
               عند التسجيل في أحد البرامج سيظهر هنا تلقائيًا مع حالة التسجيل والتقدم.
             </p>
 
             <Link
               href="/courses"
-              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#102f4c] px-5 py-3 font-bold text-white"
+              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#1d3540] px-5 py-3 font-bold text-white"
             >
               استعراض البرامج
             </Link>
@@ -983,7 +983,7 @@ function TrainingRecordCard({
     );
 
   return (
-    <article className="overflow-hidden rounded-3xl border border-[#eee3d3] bg-white shadow-sm">
+    <article className="overflow-hidden rounded-3xl border border-[#cfe0dc] bg-white shadow-sm">
       <div className="grid lg:grid-cols-[250px_1fr]">
         <div className="min-h-[190px] bg-[#ede7de]">
           {course.image_url ? (
@@ -1000,7 +1000,7 @@ function TrainingRecordCard({
             <div className="flex h-full min-h-[190px] items-center justify-center">
               <GraduationCap
                 size={52}
-                className="text-[#b88739]"
+                className="text-[#2a6670]"
               />
             </div>
           )}
@@ -1019,7 +1019,7 @@ function TrainingRecordCard({
                   }
                 />
 
-                <span className="rounded-full bg-[#f4efe7] px-3 py-1 text-xs font-bold text-[#8b6b36]">
+                <span className="rounded-full bg-[#e6efed] px-3 py-1 text-xs font-bold text-[#2a6670]">
                   {getTrainingTypeLabel(
                     course.training_type
                   )}
@@ -1033,7 +1033,7 @@ function TrainingRecordCard({
               </h2>
 
               {course.short_description && (
-                <p className="mt-2 max-w-3xl text-sm leading-7 text-[#758397]">
+                <p className="mt-2 max-w-3xl text-sm leading-7 text-[#4a6470]">
                   {
                     course.short_description
                   }
@@ -1041,8 +1041,8 @@ function TrainingRecordCard({
               )}
             </div>
 
-            <div className="shrink-0 rounded-2xl bg-[#faf8f4] px-5 py-4 text-center">
-              <p className="text-xs text-[#7c8898]">
+            <div className="shrink-0 rounded-2xl bg-[#f2f7f6] px-5 py-4 text-center">
+              <p className="text-xs text-[#4a6470]">
                 نسبة الإنجاز
               </p>
 
@@ -1054,7 +1054,7 @@ function TrainingRecordCard({
 
           <div className="mt-5 h-2.5 overflow-hidden rounded-full bg-[#ece7df]">
             <div
-              className="h-full rounded-full bg-[#b88739] transition-all"
+              className="h-full rounded-full bg-[#2a6670] transition-all"
               style={{
                 width:
                   `${progress}%`,
@@ -1116,13 +1116,13 @@ function TrainingRecordCard({
             />
           </div>
 
-          <div className="mt-5 flex flex-col gap-3 border-t border-[#f0ebe3] pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-5 flex flex-col gap-3 border-t border-[#e6efed] pt-5 sm:flex-row sm:items-center sm:justify-between">
             <div />
 
             <div className="flex flex-wrap gap-2">
               <Link
                 href={`/courses/${course.id}`}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#ded5c7] px-4 py-2.5 text-sm font-bold"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#cfe0dc] px-4 py-2.5 text-sm font-bold"
               >
                 تفاصيل البرنامج
               </Link>
@@ -1130,7 +1130,7 @@ function TrainingRecordCard({
               {accessible && (
                 <Link
                   href={`/courses/${course.id}/content`}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-4 py-2.5 text-sm font-bold text-white"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1d3540] px-4 py-2.5 text-sm font-bold text-white"
                 >
                   <PlayCircle
                     size={17}
@@ -1147,7 +1147,7 @@ function TrainingRecordCard({
                   "cancelled" && (
                   <Link
                     href={`/courses/${course.id}/register`}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#f7eddf] px-4 py-2.5 text-sm font-bold text-[#9d6d2a]"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#e3efec] px-4 py-2.5 text-sm font-bold text-[#2a6670]"
                   >
                     متابعة التسجيل
                   </Link>
@@ -1178,7 +1178,7 @@ function StatusBadge({
         ? "bg-red-50 text-red-700"
         : tone === "gray"
           ? "bg-gray-100 text-gray-600"
-          : "bg-[#fff3df] text-[#a8752e]";
+          : "bg-[#fff3df] text-[#2a6670]";
 
   const Icon =
     tone === "green"
@@ -1210,8 +1210,8 @@ function InfoBox({
   value: string;
 }) {
   return (
-    <div className="rounded-xl bg-[#faf8f4] p-4">
-      <div className="flex items-center gap-2 text-xs text-[#7c8898]">
+    <div className="rounded-xl bg-[#f2f7f6] p-4">
+      <div className="flex items-center gap-2 text-xs text-[#4a6470]">
         {icon}
 
         {label}
@@ -1234,10 +1234,10 @@ function StatCard({
   value: string;
 }) {
   return (
-    <div className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm">
+    <div className="rounded-2xl border border-[#cfe0dc] bg-white p-5 shadow-sm">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <p className="text-sm text-[#758397]">
+          <p className="text-sm text-[#4a6470]">
             {label}
           </p>
 
@@ -1246,7 +1246,7 @@ function StatCard({
           </p>
         </div>
 
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#e3efec] text-[#2a6670]">
           {icon}
         </div>
       </div>

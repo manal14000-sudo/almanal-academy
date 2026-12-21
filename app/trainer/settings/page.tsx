@@ -515,12 +515,12 @@ export default function SettingsPage() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f8f5ef]"
+        className="flex min-h-screen items-center justify-center bg-[#f2f7f6]"
       >
-        <div className="text-center text-[#102f4c]">
+        <div className="text-center text-[#1d3540]">
           <Loader2
             size={34}
-            className="mx-auto animate-spin text-[#b88739]"
+            className="mx-auto animate-spin text-[#2a6670]"
           />
 
           <p className="mt-4 font-bold">
@@ -534,14 +534,14 @@ export default function SettingsPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+      className="min-h-screen bg-[#f2f7f6] text-[#1d3540]"
     >
       <div className="mx-auto max-w-[1450px] px-4 py-6 sm:px-5 sm:py-8 lg:px-10">
         <div className="mb-7 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <Link
               href="/trainer"
-              className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+              className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
             >
               <ArrowRight
                 size={16}
@@ -554,7 +554,7 @@ export default function SettingsPage() {
               إعدادات الأكاديمية
             </h1>
 
-            <p className="mt-2 max-w-3xl text-sm leading-7 text-[#758397] sm:text-base">
+            <p className="mt-2 max-w-3xl text-sm leading-7 text-[#4a6470] sm:text-base">
               بيانات التواصل والتحويل البنكي
               التي ستظهر للمتدربين أثناء
               التسجيل والسداد.
@@ -567,7 +567,7 @@ export default function SettingsPage() {
               handleSave
             }
             disabled={saving}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-5 py-3 font-bold text-white transition hover:bg-[#173e61] disabled:opacity-60 sm:w-auto"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#1d3540] px-5 py-3 font-bold text-white transition hover:bg-[#2a4d5a] disabled:opacity-60 sm:w-auto"
           >
             {saving ? (
               <Loader2
@@ -660,8 +660,8 @@ export default function SettingsPage() {
                 />
               </div>
 
-              <div className="mt-5 rounded-xl bg-[#faf8f4] p-4">
-                <p className="text-xs text-[#7c8898]">
+              <div className="mt-5 rounded-xl bg-[#f2f7f6] p-4">
+                <p className="text-xs text-[#4a6470]">
                   معاينة التواصل
                 </p>
 
@@ -686,7 +686,7 @@ export default function SettingsPage() {
                   {contactEmail && (
                     <a
                       href={`mailto:${contactEmail}`}
-                      className="inline-flex items-center gap-2 rounded-xl border border-[#ded5c7] px-4 py-2.5 text-sm font-bold"
+                      className="inline-flex items-center gap-2 rounded-xl border border-[#cfe0dc] px-4 py-2.5 text-sm font-bold"
                     >
                       <Mail
                         size={17}
@@ -787,7 +787,7 @@ export default function SettingsPage() {
                     disabled={
                       !iban.trim()
                     }
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#b88739] px-5 py-3 font-bold text-[#9d6d2a] disabled:opacity-40"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#2a6670] px-5 py-3 font-bold text-[#2a6670] disabled:opacity-40"
                   >
                     {copied ? (
                       <>
@@ -832,7 +832,7 @@ export default function SettingsPage() {
               />
 
               {qrCodeUrl.trim() && (
-                <div className="mt-5 rounded-2xl bg-[#faf8f4] p-5 text-center">
+                <div className="mt-5 rounded-2xl bg-[#f2f7f6] p-5 text-center">
                   <p className="mb-4 text-sm font-bold">
                     معاينة الباركود
                   </p>
@@ -845,7 +845,7 @@ export default function SettingsPage() {
                 </div>
               )}
 
-              <p className="mt-4 text-xs leading-6 text-[#8a96a5]">
+              <p className="mt-4 text-xs leading-6 text-[#4a6470]">
                 لاحقًا سنضيف لك رفع صورة
                 الباركود مباشرة بدل وضع الرابط
                 يدويًا.
@@ -881,16 +881,16 @@ export default function SettingsPage() {
           </section>
 
           <aside className="space-y-6">
-            <div className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6 xl:sticky xl:top-6">
+            <div className="rounded-2xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-6 xl:sticky xl:top-6">
               <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#e3efec] text-[#2a6670]">
                   <Settings
                     size={22}
                   />
                 </div>
 
                 <div>
-                  <p className="text-xs text-[#7c8898]">
+                  <p className="text-xs text-[#4a6470]">
                     ملخص الإعدادات
                   </p>
 
@@ -956,11 +956,11 @@ export default function SettingsPage() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#eadfce] bg-[#fffaf2] p-5">
+            <div className="rounded-2xl border border-[#cfe0dc] bg-[#f2f7f6] p-5">
               <div className="flex items-start gap-3">
                 <ShieldCheck
                   size={20}
-                  className="mt-1 shrink-0 text-[#b88739]"
+                  className="mt-1 shrink-0 text-[#2a6670]"
                 />
 
                 <div>
@@ -968,7 +968,7 @@ export default function SettingsPage() {
                     استخدام تلقائي
                   </h3>
 
-                  <p className="mt-2 text-sm leading-7 text-[#657487]">
+                  <p className="mt-2 text-sm leading-7 text-[#4a6470]">
                     بعد حفظ هذه البيانات،
                     ستظهر تلقائيًا في صفحة
                     التسجيل والسداد لجميع
@@ -996,9 +996,9 @@ function SettingsCard({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
+    <section className="rounded-2xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-6">
       <div className="mb-6 flex items-start gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#e3efec] text-[#2a6670]">
           {icon}
         </span>
 
@@ -1007,7 +1007,7 @@ function SettingsCard({
             {title}
           </h2>
 
-          <p className="mt-1 text-sm leading-6 text-[#7c8898]">
+          <p className="mt-1 text-sm leading-6 text-[#4a6470]">
             {description}
           </p>
         </div>
@@ -1069,9 +1069,9 @@ function SummaryRow({
   value: string;
 }) {
   return (
-    <div className="border-b border-[#f0ebe3] pb-4 last:border-0 last:pb-0">
-      <div className="flex items-center gap-2 text-xs text-[#7c8898]">
-        <span className="text-[#b88739]">
+    <div className="border-b border-[#e6efed] pb-4 last:border-0 last:pb-0">
+      <div className="flex items-center gap-2 text-xs text-[#4a6470]">
+        <span className="text-[#2a6670]">
           {icon}
         </span>
 

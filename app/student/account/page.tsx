@@ -166,43 +166,43 @@ export default function AccountPage() {
   }
 
   return (
-    <main dir="rtl" className="min-h-screen bg-[#f8f5ef] text-[#102f4c]">
+    <main dir="rtl" className="min-h-screen bg-[#f2f7f6] text-[#1d3540]">
       <div className="mx-auto max-w-2xl px-4 py-8">
         <Link
           href="/student"
-          className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-[#9d6d2a]"
+          className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
         >
           <ArrowRight size={16} /> العودة إلى حسابي
         </Link>
 
         <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f1e6d3] text-[#b88739]">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#e3efec] text-[#2a6670]">
             <UserRound size={24} />
           </div>
           <div>
             <h1 className="text-2xl font-extrabold">بياناتي</h1>
-            <p className="text-sm text-[#657487]">
+            <p className="text-sm text-[#4a6470]">
               حدّثي جوالك وبريدك وبياناتك الشخصية متى احتجتِ.
             </p>
           </div>
         </div>
 
         {loading ? (
-          <div className="flex items-center gap-2 text-[#657487]">
+          <div className="flex items-center gap-2 text-[#4a6470]">
             <Loader2 className="animate-spin" size={18} /> جاري التحميل...
           </div>
         ) : (
           <>
-            <div className="rounded-2xl border border-[#eadfce] bg-white p-5 shadow-sm">
+            <div className="rounded-2xl border border-[#cfe0dc] bg-white p-5 shadow-sm">
               <div className="mb-5 grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 flex items-center gap-1 text-xs font-bold text-[#657487]">
+                  <label className="mb-1 flex items-center gap-1 text-xs font-bold text-[#4a6470]">
                     <Lock size={12} /> الاسم
                   </label>
                   <input value={fullName} disabled className="input-style w-full opacity-70" />
                 </div>
                 <div>
-                  <label className="mb-1 flex items-center gap-1 text-xs font-bold text-[#657487]">
+                  <label className="mb-1 flex items-center gap-1 text-xs font-bold text-[#4a6470]">
                     <Lock size={12} /> رقم الهوية
                   </label>
                   <input
@@ -212,7 +212,7 @@ export default function AccountPage() {
                     className="input-style w-full text-right opacity-70"
                   />
                 </div>
-                <p className="text-xs leading-6 text-[#8a96a5] sm:col-span-2">
+                <p className="text-xs leading-6 text-[#4a6470] sm:col-span-2">
                   الاسم ورقم الهوية لا يتغيران من هنا. للتصحيح
                   تواصلي مع المدربة.
                 </p>
@@ -220,7 +220,7 @@ export default function AccountPage() {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-bold text-[#657487]">رقم الجوال</label>
+                  <label className="mb-1 block text-xs font-bold text-[#4a6470]">رقم الجوال</label>
                   <input
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
@@ -231,7 +231,7 @@ export default function AccountPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-bold text-[#657487]">
+                  <label className="mb-1 block text-xs font-bold text-[#4a6470]">
                     البريد الإلكتروني
                   </label>
                   <input
@@ -243,7 +243,7 @@ export default function AccountPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-bold text-[#657487]">
+                  <label className="mb-1 block text-xs font-bold text-[#4a6470]">
                     تاريخ الميلاد
                   </label>
                   <input
@@ -254,7 +254,7 @@ export default function AccountPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-bold text-[#657487]">
+                  <label className="mb-1 block text-xs font-bold text-[#4a6470]">
                     المؤهل العلمي
                   </label>
                   <select
@@ -271,7 +271,7 @@ export default function AccountPage() {
                   </select>
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="mb-1 block text-xs font-bold text-[#657487]">
+                  <label className="mb-1 block text-xs font-bold text-[#4a6470]">
                     جهة العمل (اختياري)
                   </label>
                   <input
@@ -296,7 +296,7 @@ export default function AccountPage() {
               <button
                 onClick={save}
                 disabled={saving}
-                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#102f4c] px-6 py-3 text-sm font-bold text-white disabled:opacity-60"
+                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#1d3540] px-6 py-3 text-sm font-bold text-white disabled:opacity-60"
               >
                 {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
                 حفظ التعديلات

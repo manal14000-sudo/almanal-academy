@@ -968,12 +968,12 @@ export default function RegistrationDetailsPage() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f8f5ef]"
+        className="flex min-h-screen items-center justify-center bg-[#f2f7f6]"
       >
-        <div className="text-center text-[#102f4c]">
+        <div className="text-center text-[#1d3540]">
           <Loader2
             size={36}
-            className="mx-auto animate-spin text-[#b88739]"
+            className="mx-auto animate-spin text-[#2a6670]"
           />
 
           <p className="mt-4 font-bold">
@@ -990,9 +990,9 @@ export default function RegistrationDetailsPage() {
     return (
       <main
         dir="rtl"
-        className="min-h-screen bg-[#f8f5ef] px-4 py-12 text-[#102f4c]"
+        className="min-h-screen bg-[#f2f7f6] px-4 py-12 text-[#1d3540]"
       >
-        <div className="mx-auto max-w-xl rounded-3xl border border-[#eee3d3] bg-white p-8 text-center shadow-sm">
+        <div className="mx-auto max-w-xl rounded-3xl border border-[#cfe0dc] bg-white p-8 text-center shadow-sm">
           <XCircle
             size={42}
             className="mx-auto text-red-500"
@@ -1002,14 +1002,14 @@ export default function RegistrationDetailsPage() {
             تعذر فتح التسجيل
           </h1>
 
-          <p className="mt-3 leading-7 text-[#758397]">
+          <p className="mt-3 leading-7 text-[#4a6470]">
             {error ||
               "طلب التسجيل غير موجود."}
           </p>
 
           <Link
             href="/trainer/registrations"
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#102f4c] px-5 py-3 font-bold text-white"
+            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#1d3540] px-5 py-3 font-bold text-white"
           >
             <ArrowRight
               size={17}
@@ -1025,7 +1025,7 @@ export default function RegistrationDetailsPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+      className="min-h-screen bg-[#f2f7f6] text-[#1d3540]"
     >
       <div className="mx-auto max-w-[1350px] px-4 py-7 sm:px-6 lg:px-10">
         {/* رأس الصفحة */}
@@ -1033,7 +1033,7 @@ export default function RegistrationDetailsPage() {
           <div>
             <Link
               href="/trainer/registrations"
-              className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+              className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
             >
               <ArrowRight
                 size={16}
@@ -1042,7 +1042,7 @@ export default function RegistrationDetailsPage() {
               العودة إلى التسجيلات
             </Link>
 
-            <p className="text-sm font-bold text-[#b88739]">
+            <p className="text-sm font-bold text-[#2a6670]">
               مراجعة تسجيل متدرب
             </p>
 
@@ -1051,7 +1051,7 @@ export default function RegistrationDetailsPage() {
                 "طلب التسجيل"}
             </h1>
 
-            <p className="mt-2 text-sm text-[#758397]">
+            <p className="mt-2 text-sm text-[#4a6470]">
               رقم الطلب:
               <span
                 dir="ltr"
@@ -1067,7 +1067,7 @@ export default function RegistrationDetailsPage() {
             onClick={
               loadPage
             }
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#ded5c7] bg-white px-4 py-3 text-sm font-bold"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#cfe0dc] bg-white px-4 py-3 text-sm font-bold"
           >
             <RefreshCw
               size={17}
@@ -1320,7 +1320,7 @@ export default function RegistrationDetailsPage() {
                         }
                         target="_blank"
                         rel="noreferrer"
-                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-5 py-3.5 font-bold text-white"
+                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1d3540] px-5 py-3.5 font-bold text-white"
                       >
                         <ExternalLink
                           size={18}
@@ -1329,13 +1329,13 @@ export default function RegistrationDetailsPage() {
                         فتح إيصال السداد
                       </a>
                     ) : (
-                      <div className="rounded-xl bg-[#fff8ed] p-4 text-sm font-bold leading-7 text-[#9d6d2a]">
+                      <div className="rounded-xl bg-[#e3efec] p-4 text-sm font-bold leading-7 text-[#2a6670]">
                         بيانات الإيصال موجودة، لكن تعذر إنشاء رابط المعاينة حاليًا.
                       </div>
                     )}
                   </div>
                 ) : (
-                  <div className="rounded-xl bg-[#fff8ed] p-4 text-sm font-bold leading-7 text-[#9d6d2a]">
+                  <div className="rounded-xl bg-[#e3efec] p-4 text-sm font-bold leading-7 text-[#2a6670]">
                     لم يتم العثور على إيصال مرتبط بهذا الطلب.
                   </div>
                 )}
@@ -1345,16 +1345,16 @@ export default function RegistrationDetailsPage() {
 
           {/* العمود الجانبي */}
           <aside className="space-y-6">
-            <div className="rounded-3xl border border-[#eee3d3] bg-white p-6 shadow-sm lg:sticky lg:top-6">
+            <div className="rounded-3xl border border-[#cfe0dc] bg-white p-6 shadow-sm lg:sticky lg:top-6">
               <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#e3efec] text-[#2a6670]">
                   <WalletCards
                     size={22}
                   />
                 </div>
 
                 <div>
-                  <p className="text-xs text-[#758397]">
+                  <p className="text-xs text-[#4a6470]">
                     ملخص الطلب
                   </p>
 
@@ -1403,7 +1403,7 @@ export default function RegistrationDetailsPage() {
                 />
               </div>
 
-              <div className="my-6 h-px bg-[#eee3d3]" />
+              <div className="my-6 h-px bg-[#cfe0dc]" />
 
               {isApproved ? (
                 <div className="rounded-2xl border border-green-200 bg-green-50 p-5 text-center">
@@ -1476,7 +1476,7 @@ export default function RegistrationDetailsPage() {
                     رفض السداد
                   </button>
 
-                  <div className="rounded-xl bg-[#faf8f4] p-4 text-xs leading-6 text-[#758397]">
+                  <div className="rounded-xl bg-[#f2f7f6] p-4 text-xs leading-6 text-[#4a6470]">
                     عند الرفض سيتمكن المتدرب من رفع إيصال جديد من صفحة تسجيل البرنامج.
                   </div>
                 </div>
@@ -1496,28 +1496,28 @@ export default function RegistrationDetailsPage() {
                   </p>
                 </div>
               ) : (
-                <div className="rounded-xl border border-[#ead8b9] bg-[#fff8ed] p-4">
+                <div className="rounded-xl border border-[#cfe0dc] bg-[#e3efec] p-4">
                   <div className="flex items-start gap-3">
                     <Clock3
                       size={20}
-                      className="mt-1 shrink-0 text-[#b88739]"
+                      className="mt-1 shrink-0 text-[#2a6670]"
                     />
 
-                    <p className="text-sm font-bold leading-7 text-[#8a682f]">
+                    <p className="text-sm font-bold leading-7 text-[#2a6670]">
                       هذا الطلب غير جاهز للاعتماد حاليًا.
                     </p>
                   </div>
                 </div>
               )}
 
-              <div className="mt-5 rounded-xl bg-[#f8f5ef] p-4">
+              <div className="mt-5 rounded-xl bg-[#f2f7f6] p-4">
                 <div className="flex items-start gap-3">
                   <ShieldCheck
                     size={18}
-                    className="mt-1 shrink-0 text-[#b88739]"
+                    className="mt-1 shrink-0 text-[#2a6670]"
                   />
 
-                  <p className="text-xs leading-6 text-[#758397]">
+                  <p className="text-xs leading-6 text-[#4a6470]">
                     الاعتماد والرفض يتمان من خلال دوال آمنة في قاعدة البيانات ومقيدان بصلاحية الإدارة.
                   </p>
                 </div>
@@ -1590,18 +1590,18 @@ function StatusBanner({
   }
 
   return (
-    <div className="mb-6 flex items-start gap-3 rounded-2xl border border-[#ead8b9] bg-[#fff8ed] p-5">
+    <div className="mb-6 flex items-start gap-3 rounded-2xl border border-[#cfe0dc] bg-[#e3efec] p-5">
       <Clock3
         size={22}
-        className="mt-1 shrink-0 text-[#b88739]"
+        className="mt-1 shrink-0 text-[#2a6670]"
       />
 
       <div>
-        <p className="font-bold text-[#9d6d2a]">
+        <p className="font-bold text-[#2a6670]">
           الطلب بانتظار المراجعة
         </p>
 
-        <p className="mt-1 text-sm leading-7 text-[#80683e]">
+        <p className="mt-1 text-sm leading-7 text-[#2a6670]">
           راجعي بيانات التسجيل وإيصال السداد قبل اتخاذ قرار الاعتماد أو الرفض.
         </p>
       </div>
@@ -1619,9 +1619,9 @@ function Card({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6">
+    <section className="rounded-2xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-6">
       <div className="mb-6 flex items-center gap-3">
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f7eddf] text-[#b88739]">
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#e3efec] text-[#2a6670]">
           {icon}
         </div>
 
@@ -1645,8 +1645,8 @@ function Info({
   icon?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl bg-[#faf8f4] p-4">
-      <div className="flex items-center gap-2 text-xs text-[#7c8898]">
+    <div className="rounded-xl bg-[#f2f7f6] p-4">
+      <div className="flex items-center gap-2 text-xs text-[#4a6470]">
         {icon}
 
         <span>
@@ -1673,7 +1673,7 @@ function PackageFeature({
       className={`flex items-center gap-2 rounded-xl p-3 text-sm font-bold ${
         active
           ? "bg-green-50 text-green-700"
-          : "bg-[#f3f4f6] text-[#8a96a5]"
+          : "bg-[#f3f4f6] text-[#4a6470]"
       }`}
     >
       {active ? (
@@ -1699,8 +1699,8 @@ function SummaryRow({
   value: string;
 }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-[#f0ebe3] pb-3 last:border-0 last:pb-0">
-      <span className="text-sm text-[#7c8898]">
+    <div className="flex items-start justify-between gap-4 border-b border-[#e6efed] pb-3 last:border-0 last:pb-0">
+      <span className="text-sm text-[#4a6470]">
         {label}
       </span>
 

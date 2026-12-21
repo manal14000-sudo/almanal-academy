@@ -1046,12 +1046,12 @@ export default function RewardDrawsPage() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f8f5ef]"
+        className="flex min-h-screen items-center justify-center bg-[#f2f7f6]"
       >
-        <div className="text-center text-[#102f4c]">
+        <div className="text-center text-[#1d3540]">
           <Loader2
             size={38}
-            className="mx-auto animate-spin text-[#b88739]"
+            className="mx-auto animate-spin text-[#2a6670]"
           />
 
           <p className="mt-4 font-bold">
@@ -1065,7 +1065,7 @@ export default function RewardDrawsPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+      className="min-h-screen bg-[#f2f7f6] text-[#1d3540]"
     >
       <div className="mx-auto max-w-[1400px] px-4 py-7 sm:px-6 lg:px-10">
         {/* Header */}
@@ -1073,7 +1073,7 @@ export default function RewardDrawsPage() {
           <div>
             <Link
               href="/trainer/rewards"
-              className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+              className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
             >
               <ArrowRight
                 size={16}
@@ -1082,7 +1082,7 @@ export default function RewardDrawsPage() {
               العودة إلى النقاط والمكافآت
             </Link>
 
-            <p className="text-sm font-bold text-[#b88739]">
+            <p className="text-sm font-bold text-[#2a6670]">
               السحب المباشر
             </p>
 
@@ -1090,7 +1090,7 @@ export default function RewardDrawsPage() {
               السحوبات والمكافآت
             </h1>
 
-            <p className="mt-3 max-w-3xl text-sm leading-7 text-[#758397]">
+            <p className="mt-3 max-w-3xl text-sm leading-7 text-[#4a6470]">
               اختاري البرنامج والمجموعات المشاركة، ثم حددي عدد الفائزين والجائزة وابدئي السحب أمام المتدربين.
             </p>
           </div>
@@ -1105,7 +1105,7 @@ export default function RewardDrawsPage() {
             disabled={
               refreshing
             }
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#ded5c7] bg-white px-4 py-3 text-sm font-bold shadow-sm disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#cfe0dc] bg-white px-4 py-3 text-sm font-bold shadow-sm disabled:opacity-50"
           >
             <RefreshCw
               size={17}
@@ -1138,9 +1138,9 @@ export default function RewardDrawsPage() {
         )}
 
         {/* إعداد السحب */}
-        <section className="rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-7">
+        <section className="rounded-3xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-7">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f7eddf] text-[#b88739]">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#e3efec] text-[#2a6670]">
               <Gift
                 size={23}
               />
@@ -1151,7 +1151,7 @@ export default function RewardDrawsPage() {
                 تجهيز سحب جديد
               </h2>
 
-              <p className="mt-1 text-sm text-[#758397]">
+              <p className="mt-1 text-sm text-[#4a6470]">
                 اختاري من يدخل السحب قبل تثبيت القائمة.
               </p>
             </div>
@@ -1237,7 +1237,7 @@ export default function RewardDrawsPage() {
                     المجموعات المشاركة *
                   </h3>
 
-                  <p className="mt-1 text-xs text-[#758397]">
+                  <p className="mt-1 text-xs text-[#4a6470]">
                     يمكنك اختيار مجموعة واحدة أو عدة مجموعات.
                   </p>
                 </div>
@@ -1249,7 +1249,7 @@ export default function RewardDrawsPage() {
                     onClick={
                       toggleAllGroups
                     }
-                    className="rounded-xl border border-[#ded5c7] bg-white px-4 py-2 text-sm font-bold"
+                    className="rounded-xl border border-[#cfe0dc] bg-white px-4 py-2 text-sm font-bold"
                   >
                     {selectedGroupIds.length ===
                     availableGroups.length
@@ -1261,7 +1261,7 @@ export default function RewardDrawsPage() {
 
               {availableGroups.length ===
               0 ? (
-                <div className="rounded-2xl bg-[#fff8ed] p-4 text-sm font-bold text-[#9d6d2a]">
+                <div className="rounded-2xl bg-[#e3efec] p-4 text-sm font-bold text-[#2a6670]">
                   لا توجد مجموعات لهذا البرنامج.
                 </div>
               ) : (
@@ -1282,8 +1282,8 @@ export default function RewardDrawsPage() {
                           }
                           className={`flex cursor-pointer items-center gap-4 rounded-2xl border p-4 transition ${
                             checked
-                              ? "border-[#b88739] bg-[#fffaf2]"
-                              : "border-[#eee3d3] bg-white"
+                              ? "border-[#2a6670] bg-[#f2f7f6]"
+                              : "border-[#cfe0dc] bg-white"
                           }`}
                         >
                           <input
@@ -1296,7 +1296,7 @@ export default function RewardDrawsPage() {
                                 group.id
                               )
                             }
-                            className="h-5 w-5 accent-[#b88739]"
+                            className="h-5 w-5 accent-[#2a6670]"
                           />
 
                           <div>
@@ -1306,7 +1306,7 @@ export default function RewardDrawsPage() {
                               }
                             </p>
 
-                            <p className="mt-1 text-xs text-[#758397]">
+                            <p className="mt-1 text-xs text-[#4a6470]">
                               المجموعة رقم{" "}
                               {
                                 group.group_number
@@ -1346,20 +1346,20 @@ export default function RewardDrawsPage() {
                 className={`rounded-2xl border p-5 text-right ${
                   form.participantSource ===
                   "all_registered"
-                    ? "border-[#b88739] bg-[#fffaf2]"
-                    : "border-[#eee3d3]"
+                    ? "border-[#2a6670] bg-[#f2f7f6]"
+                    : "border-[#cfe0dc]"
                 }`}
               >
                 <UsersRound
                   size={22}
-                  className="text-[#b88739]"
+                  className="text-[#2a6670]"
                 />
 
                 <p className="mt-3 font-bold">
                   جميع المسجلين
                 </p>
 
-                <p className="mt-2 text-xs leading-6 text-[#758397]">
+                <p className="mt-2 text-xs leading-6 text-[#4a6470]">
                   مناسب للسحب داخل برنامج مجاني أو سحب خاص بالحضور.
                 </p>
               </button>
@@ -1381,20 +1381,20 @@ export default function RewardDrawsPage() {
                 className={`rounded-2xl border p-5 text-right ${
                   form.participantSource ===
                   "points_eligible"
-                    ? "border-[#b88739] bg-[#fffaf2]"
-                    : "border-[#eee3d3]"
+                    ? "border-[#2a6670] bg-[#f2f7f6]"
+                    : "border-[#cfe0dc]"
                 }`}
               >
                 <Award
                   size={22}
-                  className="text-[#b88739]"
+                  className="text-[#2a6670]"
                 />
 
                 <p className="mt-3 font-bold">
                   المؤهلون بالنقاط
                 </p>
 
-                <p className="mt-2 text-xs leading-6 text-[#758397]">
+                <p className="mt-2 text-xs leading-6 text-[#4a6470]">
                   يدخل فقط من وصل إلى حد النقاط المطلوب.
                 </p>
               </button>
@@ -1436,7 +1436,7 @@ export default function RewardDrawsPage() {
           )}
 
           {/* العدد المباشر */}
-          <div className="mt-7 rounded-3xl bg-[#102f4c] p-6 text-white">
+          <div className="mt-7 rounded-3xl bg-[#1d3540] p-6 text-white">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-sm text-white/70">
@@ -1465,7 +1465,7 @@ export default function RewardDrawsPage() {
 
               <Ticket
                 size={48}
-                className="text-[#e5bb76]"
+                className="text-[#e3c27e]"
               />
             </div>
           </div>
@@ -1635,7 +1635,7 @@ export default function RewardDrawsPage() {
               participantCount ===
                 0
             }
-            className="mt-7 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#102f4c] px-5 py-4 text-lg font-bold text-white disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
+            className="mt-7 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#1d3540] px-5 py-4 text-lg font-bold text-white disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
           >
             {creating ? (
               <Loader2
@@ -1657,7 +1657,7 @@ export default function RewardDrawsPage() {
           <div className="mb-4 flex items-center gap-2">
             <Trophy
               size={21}
-              className="text-[#b88739]"
+              className="text-[#2a6670]"
             />
 
             <h2 className="text-xl font-bold">
@@ -1667,7 +1667,7 @@ export default function RewardDrawsPage() {
 
           {draws.length ===
           0 ? (
-            <div className="rounded-3xl border border-dashed border-[#d9c7aa] bg-white p-9 text-center">
+            <div className="rounded-3xl border border-dashed border-[#cfe0dc] bg-white p-9 text-center">
               لا توجد سحوبات حتى الآن.
             </div>
           ) : (
@@ -1684,7 +1684,7 @@ export default function RewardDrawsPage() {
                       key={
                         draw.id
                       }
-                      className="rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6"
+                      className="rounded-3xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-6"
                     >
                       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                         <div>
@@ -1695,7 +1695,7 @@ export default function RewardDrawsPage() {
                                 ? "bg-green-50 text-green-700"
                                 : draw.status ===
                                   "completed"
-                                ? "bg-[#fff2d8] text-[#8b641e]"
+                                ? "bg-[#e3efec] text-[#8b641e]"
                                 : "bg-gray-100 text-gray-600"
                             }`}
                           >
@@ -1717,19 +1717,19 @@ export default function RewardDrawsPage() {
                             }
                           </h3>
 
-                          <p className="mt-2 text-sm text-[#758397]">
+                          <p className="mt-2 text-sm text-[#4a6470]">
                             {getCourseTitle(
                               draw.course_id
                             )}
                           </p>
                         </div>
 
-                        <div className="rounded-2xl bg-[#faf8f4] px-5 py-3 text-center">
-                          <p className="text-xs text-[#758397]">
+                        <div className="rounded-2xl bg-[#f2f7f6] px-5 py-3 text-center">
+                          <p className="text-xs text-[#4a6470]">
                             المشاركون
                           </p>
 
-                          <p className="mt-1 text-3xl font-bold text-[#a8752e]">
+                          <p className="mt-1 text-3xl font-bold text-[#2a6670]">
                             {
                               draw.total_eligible
                             }
@@ -1746,7 +1746,7 @@ export default function RewardDrawsPage() {
                               key={
                                 group.id
                               }
-                              className="rounded-full bg-[#f4efe7] px-3 py-1.5 text-xs font-bold text-[#80643a]"
+                              className="rounded-full bg-[#e6efed] px-3 py-1.5 text-xs font-bold text-[#80643a]"
                             >
                               {
                                 group.name
@@ -1804,7 +1804,7 @@ export default function RewardDrawsPage() {
                             runningId ===
                             draw.id
                           }
-                          className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#102f4c] px-5 py-4 text-lg font-bold text-white disabled:opacity-50"
+                          className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#1d3540] px-5 py-4 text-lg font-bold text-white disabled:opacity-50"
                         >
                           {runningId ===
                           draw.id ? (
@@ -1881,8 +1881,8 @@ function InfoBox({
   value: string;
 }) {
   return (
-    <div className="rounded-xl bg-[#faf8f4] p-4">
-      <p className="text-xs text-[#758397]">
+    <div className="rounded-xl bg-[#f2f7f6] p-4">
+      <p className="text-xs text-[#4a6470]">
         {label}
       </p>
 

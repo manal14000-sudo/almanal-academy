@@ -1605,12 +1605,12 @@ export default function CourseContentPage() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f8f5ef]"
+        className="flex min-h-screen items-center justify-center bg-[#f2f7f6]"
       >
-        <div className="text-center text-[#102f4c]">
+        <div className="text-center text-[#1d3540]">
           <Loader2
             size={34}
-            className="mx-auto animate-spin text-[#b88739]"
+            className="mx-auto animate-spin text-[#2a6670]"
           />
 
           <p className="mt-4 font-bold">
@@ -1624,14 +1624,14 @@ export default function CourseContentPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+      className="min-h-screen bg-[#f2f7f6] text-[#1d3540]"
     >
       <div className="mx-auto max-w-[1450px] px-4 py-6 sm:px-6 lg:px-10">
         <div className="mb-7 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <Link
               href="/trainer/courses"
-              className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+              className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
             >
               <ArrowRight
                 size={16}
@@ -1640,7 +1640,7 @@ export default function CourseContentPage() {
               العودة إلى الدورات
             </Link>
 
-            <p className="text-sm font-bold text-[#b88739]">
+            <p className="text-sm font-bold text-[#2a6670]">
               محتوى البرنامج التدريبي
             </p>
 
@@ -1649,7 +1649,7 @@ export default function CourseContentPage() {
                 "الدورة"}
             </h1>
 
-            <p className="mt-2 max-w-3xl text-sm leading-7 text-[#758397]">
+            <p className="mt-2 max-w-3xl text-sm leading-7 text-[#4a6470]">
               أضيفي الحقيبة التدريبية وملفات كل محاضرة أو الروابط الخارجية، وحددي ما إذا كان المحتوى يسمح بالتحميل أم للمشاهدة فقط.
             </p>
           </div>
@@ -1667,7 +1667,7 @@ export default function CourseContentPage() {
                   }
                 : openNewForm
             }
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#102f4c] px-5 py-3 font-bold text-white"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1d3540] px-5 py-3 font-bold text-white"
           >
             {showForm ? (
               <>
@@ -1711,7 +1711,7 @@ export default function CourseContentPage() {
                   : "إضافة محتوى جديد"}
               </h2>
 
-              <p className="mt-1 text-sm leading-6 text-[#7c8898]">
+              <p className="mt-1 text-sm leading-6 text-[#4a6470]">
                 يمكنك ربط المحتوى بالدورة كاملة أو بمحاضرة محددة.
               </p>
             </div>
@@ -1853,7 +1853,7 @@ export default function CourseContentPage() {
               />
             </div>
 
-            <div className="mt-7 rounded-2xl border border-[#eee3d3] p-5">
+            <div className="mt-7 rounded-2xl border border-[#cfe0dc] p-5">
               <h3 className="font-bold">
                 مصدر المحتوى
               </h3>
@@ -1869,8 +1869,8 @@ export default function CourseContentPage() {
                   className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-3 font-bold ${
                     sourceMode ===
                     "upload"
-                      ? "border-[#b88739] bg-[#fff7ea] text-[#9d6d2a]"
-                      : "border-[#ddd5c8] bg-white text-[#687687]"
+                      ? "border-[#2a6670] bg-[#e3efec] text-[#2a6670]"
+                      : "border-[#cfe0dc] bg-white text-[#4a6470]"
                   }`}
                 >
                   <Upload
@@ -1890,8 +1890,8 @@ export default function CourseContentPage() {
                   className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-3 font-bold ${
                     sourceMode ===
                     "external"
-                      ? "border-[#b88739] bg-[#fff7ea] text-[#9d6d2a]"
-                      : "border-[#ddd5c8] bg-white text-[#687687]"
+                      ? "border-[#2a6670] bg-[#e3efec] text-[#2a6670]"
+                      : "border-[#cfe0dc] bg-white text-[#4a6470]"
                   }`}
                 >
                   <Link2
@@ -1905,21 +1905,21 @@ export default function CourseContentPage() {
               {sourceMode ===
               "upload" ? (
                 <div className="mt-5">
-                  <label className="flex min-h-44 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#ddccb5] bg-[#fcfaf6] p-5 text-center">
+                  <label className="flex min-h-44 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#cfe0dc] bg-[#f2f7f6] p-5 text-center">
                     <Upload
                       size={34}
-                      className="text-[#b88739]"
+                      className="text-[#2a6670]"
                     />
 
                     <p className="mt-3 font-bold">
                       اختيار ملف من الجهاز
                     </p>
 
-                    <p className="mt-2 text-xs leading-6 text-[#8a96a5]">
+                    <p className="mt-2 text-xs leading-6 text-[#4a6470]">
                       MP4، WebM، MOV، PDF، Word، PowerPoint، JPG، PNG، WebP أو ZIP
                     </p>
 
-                    <p className="text-xs text-[#8a96a5]">
+                    <p className="text-xs text-[#4a6470]">
                       الحد الأقصى 50 MB
                     </p>
 
@@ -1929,7 +1929,7 @@ export default function CourseContentPage() {
                           {selectedFile.name}
                         </p>
 
-                        <p className="mt-1 text-xs text-[#7c8898]">
+                        <p className="mt-1 text-xs text-[#4a6470]">
                           {formatFileSize(
                             selectedFile.size
                           )}
@@ -1940,7 +1940,7 @@ export default function CourseContentPage() {
                     {!selectedFile &&
                       existingFileName && (
                         <div className="mt-4 rounded-xl bg-white px-4 py-3 text-sm">
-                          <p className="text-xs text-[#7c8898]">
+                          <p className="text-xs text-[#4a6470]">
                             الملف الحالي
                           </p>
 
@@ -1948,7 +1948,7 @@ export default function CourseContentPage() {
                             {existingFileName}
                           </p>
 
-                          <p className="mt-1 text-xs text-[#a8752e]">
+                          <p className="mt-1 text-xs text-[#2a6670]">
                             اختاري ملفًا جديدًا فقط إذا أردتِ استبداله.
                           </p>
                         </div>
@@ -1987,7 +1987,7 @@ export default function CourseContentPage() {
               )}
             </div>
 
-            <div className="mt-7 rounded-2xl bg-[#faf8f4] p-5">
+            <div className="mt-7 rounded-2xl bg-[#f2f7f6] p-5">
               <h3 className="font-bold">
                 وقت إتاحة المحتوى
               </h3>
@@ -2028,8 +2028,8 @@ export default function CourseContentPage() {
                       className={`rounded-xl border px-4 py-3 text-sm font-bold ${
                         visibilityRule ===
                         value
-                          ? "border-[#b88739] bg-[#fff7ea] text-[#9d6d2a]"
-                          : "border-[#ddd5c8] bg-white text-[#687687]"
+                          ? "border-[#2a6670] bg-[#e3efec] text-[#2a6670]"
+                          : "border-[#cfe0dc] bg-white text-[#4a6470]"
                       }`}
                     >
                       {label}
@@ -2069,7 +2069,7 @@ export default function CourseContentPage() {
               disabled={
                 saving
               }
-              className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#b88739] px-5 py-3 font-bold text-white disabled:opacity-60 sm:w-auto"
+              className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#2a6670] px-5 py-3 font-bold text-white disabled:opacity-60 sm:w-auto"
             >
               {saving ? (
                 <>
@@ -2097,17 +2097,17 @@ export default function CourseContentPage() {
 
         {sortedItems.length ===
         0 ? (
-          <div className="rounded-3xl border border-dashed border-[#d9ccb9] bg-white px-6 py-16 text-center">
+          <div className="rounded-3xl border border-dashed border-[#cfe0dc] bg-white px-6 py-16 text-center">
             <BookOpen
               size={44}
-              className="mx-auto text-[#b88739]"
+              className="mx-auto text-[#2a6670]"
             />
 
             <h2 className="mt-5 text-xl font-bold">
               لا يوجد محتوى بعد
             </h2>
 
-            <p className="mt-2 text-sm text-[#7c8898]">
+            <p className="mt-2 text-sm text-[#4a6470]">
               أضيفي الحقيبة التدريبية أو ملفات المحاضرات أو الروابط.
             </p>
           </div>
@@ -2119,11 +2119,11 @@ export default function CourseContentPage() {
                   key={
                     item.id
                   }
-                  className="rounded-3xl border border-[#eee3d3] bg-white p-5 shadow-sm sm:p-6"
+                  className="rounded-3xl border border-[#cfe0dc] bg-white p-5 shadow-sm sm:p-6"
                 >
                   <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
                     <div className="flex gap-4">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#f7eddf] text-[#b88739]">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#e3efec] text-[#2a6670]">
                         {getContentIcon(
                           item.content_type
                         )}
@@ -2131,19 +2131,19 @@ export default function CourseContentPage() {
 
                       <div>
                         <div className="flex flex-wrap gap-2">
-                          <span className="rounded-full bg-[#f7eddf] px-3 py-1 text-xs font-bold text-[#a8752e]">
+                          <span className="rounded-full bg-[#e3efec] px-3 py-1 text-xs font-bold text-[#2a6670]">
                             {getTypeLabel(
                               item.content_type
                             )}
                           </span>
 
-                          <span className="rounded-full bg-[#f3f5f7] px-3 py-1 text-xs font-bold text-[#657487]">
+                          <span className="rounded-full bg-[#e6efed] px-3 py-1 text-xs font-bold text-[#4a6470]">
                             {getSessionName(
                               item.session_id
                             )}
                           </span>
 
-                          <span className="rounded-full bg-[#f3f5f7] px-3 py-1 text-xs font-bold text-[#657487]">
+                          <span className="rounded-full bg-[#e6efed] px-3 py-1 text-xs font-bold text-[#4a6470]">
                             {getVisibilityLabel(
                               item.visibility_rule
                             )}
@@ -2173,7 +2173,7 @@ export default function CourseContentPage() {
                         )}
 
                         {item.file_name && (
-                          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[#7c8898]">
+                          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[#4a6470]">
                             <FileText
                               size={14}
                             />
@@ -2214,7 +2214,7 @@ export default function CourseContentPage() {
                             actionId ===
                             item.id
                           }
-                          className="inline-flex items-center gap-2 rounded-xl border border-[#b88739] px-3 py-2 text-sm font-bold text-[#9d6d2a] disabled:opacity-50"
+                          className="inline-flex items-center gap-2 rounded-xl border border-[#2a6670] px-3 py-2 text-sm font-bold text-[#2a6670] disabled:opacity-50"
                         >
                           {actionId ===
                           item.id ? (
@@ -2356,7 +2356,7 @@ function Toggle({
       <span
         className={`relative inline-flex h-7 w-12 shrink-0 rounded-full transition ${
           checked
-            ? "bg-[#102f4c]"
+            ? "bg-[#1d3540]"
             : "bg-[#d4d8dc]"
         }`}
       >

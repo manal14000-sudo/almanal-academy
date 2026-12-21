@@ -113,22 +113,22 @@ export default function TrainerPaymentsPage() {
     rows.filter((r) => (r.payment_status || "unpaid") === st).length;
 
   return (
-    <main dir="rtl" className="min-h-screen bg-[#f8f5ef] text-[#102f4c]">
+    <main dir="rtl" className="min-h-screen bg-[#f2f7f6] text-[#1d3540]">
       <div className="mx-auto max-w-6xl px-4 py-8">
         <Link
           href="/trainer"
-          className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-[#9d6d2a]"
+          className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
         >
           <ArrowRight size={16} /> العودة إلى لوحة المدربة
         </Link>
 
         <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f1e6d3] text-[#b88739]">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#e3efec] text-[#2a6670]">
             <WalletCards size={24} />
           </div>
           <div>
             <h1 className="text-2xl font-extrabold">المدفوعات</h1>
-            <p className="text-sm text-[#657487]">
+            <p className="text-sm text-[#4a6470]">
               كل عمليات السداد من التسجيلات. افتحي أي صف لمراجعة الإيصال واعتماده.
             </p>
           </div>
@@ -149,28 +149,28 @@ export default function TrainerPaymentsPage() {
                 ["غير مسدد", money(sum("unpaid")), `${count("unpaid")} تسجيل`],
                 ["مسترد", money(sum("refunded")), `${count("refunded")} عملية`],
               ].map(([t, v, s]) => (
-                <div key={t} className="rounded-2xl border border-[#eee3d3] bg-white p-4 shadow-sm">
-                  <p className="text-xs text-[#7c8898]">{t}</p>
+                <div key={t} className="rounded-2xl border border-[#cfe0dc] bg-white p-4 shadow-sm">
+                  <p className="text-xs text-[#4a6470]">{t}</p>
                   <p className="mt-1 text-xl font-extrabold">{v}</p>
-                  <p className="text-xs text-[#9a8f7e]">{s}</p>
+                  <p className="text-xs text-[#5d7682]">{s}</p>
                 </div>
               ))}
             </div>
 
-            <div className="mb-4 flex flex-wrap gap-3 rounded-2xl border border-[#eee3d3] bg-white p-4">
+            <div className="mb-4 flex flex-wrap gap-3 rounded-2xl border border-[#cfe0dc] bg-white p-4">
               <div className="relative min-w-[200px] flex-1">
-                <Search size={16} className="absolute right-3 top-3 text-[#9a8f7e]" />
+                <Search size={16} className="absolute right-3 top-3 text-[#5d7682]" />
                 <input
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                   placeholder="ابحثي بالاسم أو الجوال"
-                  className="w-full rounded-xl border border-[#e6dccb] py-2.5 pr-9 pl-3 text-sm outline-none"
+                  className="w-full rounded-xl border border-[#cfe0dc] py-2.5 pr-9 pl-3 text-sm outline-none"
                 />
               </div>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
-                className="rounded-xl border border-[#e6dccb] px-3 py-2.5 text-sm"
+                className="rounded-xl border border-[#cfe0dc] px-3 py-2.5 text-sm"
               >
                 <option value="all">كل الحالات</option>
                 {Object.entries(STATUS).map(([k, v]) => (
@@ -182,7 +182,7 @@ export default function TrainerPaymentsPage() {
               <select
                 value={courseId}
                 onChange={(e) => setCourseId(e.target.value)}
-                className="max-w-[260px] rounded-xl border border-[#e6dccb] px-3 py-2.5 text-sm"
+                className="max-w-[260px] rounded-xl border border-[#cfe0dc] px-3 py-2.5 text-sm"
               >
                 <option value="all">كل الدورات</option>
                 {courses.map((c) => (
@@ -194,14 +194,14 @@ export default function TrainerPaymentsPage() {
             </div>
 
             {rows.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#e6dccb] bg-white p-10 text-center text-[#7c8898]">
+              <div className="rounded-2xl border border-dashed border-[#cfe0dc] bg-white p-10 text-center text-[#4a6470]">
                 <Banknote className="mx-auto mb-2" />
                 لا توجد عمليات مطابقة.
               </div>
             ) : (
-              <div className="overflow-x-auto rounded-2xl border border-[#eee3d3] bg-white shadow-sm">
+              <div className="overflow-x-auto rounded-2xl border border-[#cfe0dc] bg-white shadow-sm">
                 <table className="w-full min-w-[720px] text-sm">
-                  <thead className="bg-[#faf8f4] text-[#7c8898]">
+                  <thead className="bg-[#f2f7f6] text-[#4a6470]">
                     <tr className="text-right">
                       <th className="p-3">المتدربة</th>
                       <th className="p-3">الدورة</th>
@@ -218,7 +218,7 @@ export default function TrainerPaymentsPage() {
                         <tr key={r.id} className="border-t border-[#f1e9da]">
                           <td className="p-3 font-bold">
                             {profs[r.trainee_id]?.full_name || "—"}
-                            <div className="text-xs font-normal text-[#9a8f7e]" dir="ltr">
+                            <div className="text-xs font-normal text-[#5d7682]" dir="ltr">
                               {profs[r.trainee_id]?.phone || ""}
                             </div>
                           </td>
@@ -231,7 +231,7 @@ export default function TrainerPaymentsPage() {
                               {st.label}
                             </span>
                           </td>
-                          <td className="p-3 text-[#657487]">
+                          <td className="p-3 text-[#4a6470]">
                             {r.created_at
                               ? new Date(r.created_at).toLocaleDateString("ar-SA")
                               : "—"}
@@ -239,7 +239,7 @@ export default function TrainerPaymentsPage() {
                           <td className="p-3">
                             <Link
                               href={`/trainer/registrations/${r.id}`}
-                              className="font-bold text-[#9d6d2a]"
+                              className="font-bold text-[#2a6670]"
                             >
                               مراجعة
                             </Link>

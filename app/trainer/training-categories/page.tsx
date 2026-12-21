@@ -292,12 +292,12 @@ export default function TrainingCategoriesPage() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#f8f5ef]"
+        className="flex min-h-screen items-center justify-center bg-[#f2f7f6]"
       >
-        <div className="text-center text-[#102f4c]">
+        <div className="text-center text-[#1d3540]">
           <Loader2
             size={36}
-            className="mx-auto animate-spin text-[#b88739]"
+            className="mx-auto animate-spin text-[#2a6670]"
           />
 
           <p className="mt-4 font-bold">
@@ -311,22 +311,22 @@ export default function TrainingCategoriesPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#f8f5ef] text-[#102f4c]"
+      className="min-h-screen bg-[#f2f7f6] text-[#1d3540]"
     >
       <div className="mx-auto max-w-[1450px] px-4 py-6 sm:px-6 lg:px-10">
         <Link
           href="/trainer"
-          className="mb-5 inline-flex items-center gap-2 text-sm font-bold text-[#a8752e]"
+          className="mb-5 inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
         >
           <ArrowRight size={17} />
 
           العودة إلى لوحة المدربة
         </Link>
 
-        <section className="mb-8 overflow-hidden rounded-3xl bg-[#123552] p-6 text-white shadow-sm sm:p-8">
+        <section className="mb-8 overflow-hidden rounded-3xl bg-[#22404c] p-6 text-white shadow-sm sm:p-8">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <p className="text-sm font-bold text-[#e8c98e]">
+              <p className="text-sm font-bold text-[#e3c27e]">
                 إعدادات الواجهة العامة
               </p>
 
@@ -341,7 +341,7 @@ export default function TrainingCategoriesPage() {
               </p>
             </div>
 
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/10 text-[#e8c98e]">
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/10 text-[#e3c27e]">
               <ImageIcon size={30} />
             </div>
           </div>
@@ -376,9 +376,9 @@ export default function TrainingCategoriesPage() {
           {categories.map((category) => (
             <article
               key={category.id}
-              className="overflow-hidden rounded-3xl border border-[#eee3d3] bg-white shadow-sm"
+              className="overflow-hidden rounded-3xl border border-[#cfe0dc] bg-white shadow-sm"
             >
-              <div className="relative aspect-[16/9] overflow-hidden bg-[#123552]">
+              <div className="relative aspect-[16/9] overflow-hidden bg-[#22404c]">
                 {category.image_url ? (
                   <img
                     src={category.image_url}
@@ -389,7 +389,7 @@ export default function TrainingCategoriesPage() {
                   <div className="flex h-full flex-col items-center justify-center text-white">
                     <ImageIcon
                       size={42}
-                      className="text-[#e8c98e]"
+                      className="text-[#e3c27e]"
                     />
 
                     <p className="mt-3 text-sm font-bold text-white/70">
@@ -406,7 +406,7 @@ export default function TrainingCategoriesPage() {
               </div>
 
               <div className="p-5">
-                <p className="text-xs font-bold text-[#b88739]">
+                <p className="text-xs font-bold text-[#2a6670]">
                   المجال {category.sort_order}
                 </p>
 
@@ -415,7 +415,7 @@ export default function TrainingCategoriesPage() {
                 </h2>
 
                 {category.description && (
-                  <p className="mt-3 min-h-[56px] text-sm leading-7 text-[#758397]">
+                  <p className="mt-3 min-h-[56px] text-sm leading-7 text-[#4a6470]">
                     {category.description}
                   </p>
                 )}
@@ -424,7 +424,7 @@ export default function TrainingCategoriesPage() {
                   className={`mt-5 flex cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold text-white ${
                     uploadingId === category.id
                       ? "cursor-not-allowed bg-[#7f8993]"
-                      : "bg-[#102f4c]"
+                      : "bg-[#1d3540]"
                   }`}
                 >
                   {uploadingId === category.id ? (
