@@ -16,7 +16,7 @@ export type SiteAd = {
   is_active: boolean;
 };
 
-export const MAX_AD_SLIDES = 7;
+export const MAX_AD_SLIDES = 12;
 
 export const AD_TRANSITIONS: { value: AdTransition; label: string }[] = [
   { value: "fade", label: "تلاشي" },
