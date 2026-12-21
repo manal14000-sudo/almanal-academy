@@ -30,6 +30,10 @@ export function AutoApproveCard({ onChanged }: { onChanged?: () => void }) {
   const [msg, setMsg] = useState("");
 
   const active = !!until && new Date(until).getTime() > Date.now();
+  // «دائم» = تفعيل لمدة طويلة جدًا (50 سنة) حتى تضغطي «إيقاف الآن»
+  const PERMANENT_HOURS = 24 * 365 * 50;
+  const permanent =
+    active && new Date(until as string).getTime() - Date.now() > 5 * 365 * 24 * 3600 * 1000;
 
   const call = useCallback(async (fn: string, body: object) => {
     const t = token();
@@ -73,7 +77,13 @@ export function AutoApproveCard({ onChanged }: { onChanged?: () => void }) {
     try {
       const res = await call("set_auto_approve", { p_hours: h });
       setUntil(res ?? null);
-      setMsg(h > 0 ? "تم تفعيل القبول التلقائي." : "تم إيقاف القبول التلقائي.");
+      setMsg(
+        h >= PERMANENT_HOURS
+          ? "تم تفعيل القبول التلقائي بشكل دائم."
+          : h > 0
+          ? "تم تفعيل القبول التلقائي."
+          : "تم إيقاف القبول التلقائي."
+      );
     } catch (e) {
       setMsg(e instanceof Error ? e.message : "حدث خطأ.");
     } finally {
@@ -106,10 +116,12 @@ export function AutoApproveCard({ onChanged }: { onChanged?: () => void }) {
       }`}
     >
       <p className="text-lg font-bold">
-        {active ? "القبول التلقائي مفعّل" : "القبول التلقائي متوقف"}
+        {permanent ? "القبول التلقائي مفعّل دائمًا" : active ? "القبول التلقائي مفعّل" : "القبول التلقائي متوقف"}
       </p>
       <p className="mt-1 text-sm leading-7 text-[#758397]">
-        {active && until
+        {permanent
+          ? "أي عضو جديد يدخل المنصة مباشرة، ويبقى ذلك حتى تضغطي «إيقاف الآن». التسجيل في البرامج وتأكيد الدفع يبقى بموافقتك."
+          : active && until
           ? `أي عضو جديد يدخل مباشرة حتى ${formatUntil(until)}، وبعدها يرجع القبول اليدوي تلقائيًا.`
           : "الأعضاء الجدد ينتظرون موافقتك. فعّلي القبول التلقائي لمدة محددة إذا توقعتِ تسجيلات كثيرة."}
       </p>
@@ -125,6 +137,9 @@ export function AutoApproveCard({ onChanged }: { onChanged?: () => void }) {
             </button>
             <button type="button" disabled={busy} onClick={() => setHours(168)} className={btn}>
               تفعيل أسبوع
+            </button>
+            <button type="button" disabled={busy} onClick={() => setHours(PERMANENT_HOURS)} className={btn}>
+              تفعيل دائم
             </button>
           </>
         )}
