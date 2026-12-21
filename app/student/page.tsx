@@ -28,6 +28,7 @@ import {
   Loader2,
   LogOut,
   Medal,
+  Sparkles,
   PlayCircle,
   Star,
   Target,
@@ -982,6 +983,22 @@ export default function StudentDashboardPage() {
             >
               <Gift size={17} />
               نقاطي ومكافآتي
+            </Link>
+
+            <Link
+              href="/calendar"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-[#53677b] transition hover:bg-[#faf6ef] hover:text-[#a8752e]"
+            >
+              <CalendarDays size={17} />
+              التقويم الدراسي
+            </Link>
+
+            <Link
+              href="/gifts"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-[#53677b] transition hover:bg-[#faf6ef] hover:text-[#a8752e]"
+            >
+              <Sparkles size={17} />
+              هديتي
             </Link>
 
             <Link

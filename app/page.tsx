@@ -323,6 +323,7 @@ export default function HomePage() {
             <button type="button" onClick={() => scrollTo("fields")}>المجالات التدريبية</button>
             <button type="button" onClick={() => scrollTo("training-programs")}>البرامج التدريبية</button>
             <Link href="/courses">جميع الدورات</Link>
+            <Link href="/calendar">التقويم الدراسي</Link>
           </nav>
 
           <div className="flex items-center gap-2">
@@ -560,6 +561,8 @@ export default function HomePage() {
             </div>
             <div className="flex flex-wrap gap-5 text-sm font-bold text-[var(--s4-mut)]">
               <Link href="/courses">الدورات</Link>
+              <Link href="/calendar">التقويم الدراسي</Link>
+              <Link href="/gifts">هديتي</Link>
               <Link href="/login">تسجيل الدخول</Link>
               <Link href="/register">إنشاء حساب</Link>
             </div>
