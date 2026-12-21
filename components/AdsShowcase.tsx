@@ -6,13 +6,12 @@ import { cleanSlides, safeAdLink, type SiteAd } from "@/lib/site-ads";
 
 export function AdCard({ ad }: { ad: SiteAd }) {
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
   const slides = ad.slides;
   const link = safeAdLink(ad.link_url);
   const count = slides.length;
 
   useEffect(() => {
-    if (count < 2 || paused) {
+    if (count < 2) {
       return;
     }
 
@@ -23,7 +22,7 @@ export function AdCard({ ad }: { ad: SiteAd }) {
     );
 
     return () => window.clearInterval(timer);
-  }, [count, paused, ad.interval_seconds]);
+  }, [count, ad.interval_seconds]);
 
   if (count === 0) {
     return null;
@@ -34,8 +33,6 @@ export function AdCard({ ad }: { ad: SiteAd }) {
   const frame = (
     <div
       className={`ad-frame ad-t-${ad.transition}`}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
     >
       <div className="relative aspect-[4/3] overflow-hidden">
         {slides.map((slide, i) => (
