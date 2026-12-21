@@ -467,7 +467,7 @@ export default function HomePage() {
                 onChange={(event) => setSearchText(event.target.value)}
                 placeholder="ابحث عن برنامج تدريبي..."
                 aria-label="ابحث عن برنامج تدريبي"
-                className="w-full rounded-full border border-transparent bg-[var(--card)] py-3 pl-4 pr-11 text-[var(--ink)] outline-none placeholder:text-[var(--mut)] focus:border-[var(--gold)]"
+                className="w-full rounded-full border border-[var(--line)] bg-[var(--card)] py-3 pl-4 pr-11 text-[var(--ink)] outline-none placeholder:text-[var(--mut)] focus:border-[var(--gold)]"
               />
             </div>
           </div>
