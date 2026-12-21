@@ -1,6 +1,7 @@
 "use client";
 
 import { BrandMark } from "@/components/brand-mark";
+import AdsShowcase from "@/components/AdsShowcase";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -523,6 +524,8 @@ export default function HomePage() {
           )}
         </div>
       </section>
+
+      <AdsShowcase />
 
       {/* ٥٠ م: كيف تبدأ + التذييل */}
       <section className="bg-[var(--s4)] text-[var(--s4-ink)]">

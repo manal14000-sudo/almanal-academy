@@ -20,6 +20,7 @@ import {
   Tag,
   Star,
   Megaphone,
+  Presentation,
   GraduationCap,
   Home,
   ImageIcon,
@@ -142,6 +143,11 @@ const menuItems = [
     label: "الاحتياج التدريبي",
     href: "/trainer/training-needs",
     icon: Target,
+  },
+  {
+    label: "الإعلانات",
+    href: "/trainer/ads",
+    icon: Presentation,
   },
   {
     label: "المجالات التدريبية",
