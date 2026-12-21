@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import Link from "next/link";
+import { BellRing, ChevronLeft, ChevronRight, Video } from "lucide-react";
+import { loadMyCourseEvents, reminderText, riyadhDay, timeLabel, type CourseEvent } from "@/lib/my-course-events";
 import SchoolHeader from "./SchoolHeader";
 import {
   FIRST_MONTH,
@@ -36,6 +38,7 @@ export default function CalendarView() {
   // «اليوم» يُحسب في المتصفح فقط، حتى يطابق تاريخ جهاز المتدربة
   const [today, setToday] = useState<Date | null>(null);
   const [month, setMonth] = useState<Date | null>(null);
+  const [mine, setMine] = useState<{ signedIn: boolean; trainer: boolean; events: CourseEvent[] } | null>(null);
 
   useEffect(() => {
     const t = new Date();
@@ -43,11 +46,16 @@ export default function CalendarView() {
     setToday(t);
     const m = new Date(t.getFullYear(), t.getMonth(), 1, 12);
     setMonth(m < FIRST_MONTH ? FIRST_MONTH : m > LAST_MONTH ? LAST_MONTH : m);
+    loadMyCourseEvents()
+      .then(setMine)
+      .catch(() => setMine({ signedIn: false, trainer: false, events: [] }));
   }, []);
+  const events = mine?.events || [];
 
   return (
     <main dir="rtl" className="aamaq-home school-page min-h-screen bg-[var(--s1)] text-[var(--ink)]">
       <SchoolHeader current="calendar" />
+      {events.length > 0 && <ReminderBanner events={events} />}
 
       <section className="bg-[var(--s3)] text-[var(--s3-ink)]">
         <div className="mx-auto grid max-w-[1240px] items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1.2fr_1fr] lg:px-10">
@@ -65,9 +73,12 @@ export default function CalendarView() {
       <div className="mx-auto grid max-w-[1240px] gap-6 px-4 py-8 sm:px-6 lg:px-10">
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
           <section className="rounded-[22px] border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5">
-            {month && today && <MonthGrid month={month} today={today} setMonth={setMonth} />}
+            {month && today && <MonthGrid month={month} today={today} setMonth={setMonth} events={events} />}
           </section>
-          {today && <Upcoming today={today} />}
+          <div className="grid gap-6">
+            {mine && <MyCourses mine={mine} />}
+            {today && <Upcoming today={today} />}
+          </div>
         </div>
 
         <section className="rounded-[22px] border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5">
@@ -133,7 +144,7 @@ function TodayCard({ today }: { today: Date }) {
   );
 }
 
-function MonthGrid({ month, today, setMonth }: { month: Date; today: Date; setMonth: (d: Date) => void }) {
+function MonthGrid({ month, today, setMonth, events }: { month: Date; today: Date; setMonth: (d: Date) => void; events: CourseEvent[] }) {
   const y = month.getFullYear();
   const m = month.getMonth();
   const { offset, days } = monthCells(y, m);
@@ -172,6 +183,7 @@ function MonthGrid({ month, today, setMonth }: { month: Date; today: Date; setMo
         {days.map((d) => {
           const i = dayInfo(d);
           const now = i.s === iso(today);
+          const mineToday = events.filter((e) => riyadhDay(e.starts) === i.s);
           return (
             <div key={i.s} className={`sc-day k-${i.kind}${now ? " now" : ""}`} title={i.kind ? KIND_LABEL[i.kind] : undefined}>
               <b>{d.getDate()}</b>
@@ -179,6 +191,11 @@ function MonthGrid({ month, today, setMonth }: { month: Date; today: Date; setMo
                 {i.h.d} {i.h.d === 1 || d.getDate() === 1 ? hijriMonthName(d) : ""}
               </small>
               {i.label && <em>{i.label}</em>}
+              {mineToday.map((e) => (
+                <span key={e.id} className="sc-course" title={`${e.course}: ${e.title}`}>
+                  {e.kind === "session" ? `${e.course} ${timeLabel(e.starts)}` : `${e.title}: ${e.course}`}
+                </span>
+              ))}
             </div>
           );
         })}
@@ -190,6 +207,14 @@ function MonthGrid({ month, today, setMonth }: { month: Date; today: Date; setMo
             {KIND_LABEL[k]}
           </span>
         ))}
+        {events.length > 0 && (
+          <span>
+            <span className="sc-course" aria-hidden>
+              دورة
+            </span>
+            مواعيد دوراتي
+          </span>
+        )}
       </div>
     </>
   );
@@ -219,6 +244,91 @@ function Upcoming({ today }: { today: Date }) {
           );
         })}
       </ol>
+    </aside>
+  );
+}
+
+/** شريط التذكير أعلى الصفحة: قبل 3 أيام، يوم، يوم اللقاء، ساعة، 5 دقائق، دقيقة، ووقت البدء */
+function ReminderBanner({ events }: { events: CourseEvent[] }) {
+  const [now, setNow] = useState(() => Date.now());
+  const items = events
+    .filter((e) => e.kind === "session")
+    .map((e) => ({ e, r: reminderText(e, now) }))
+    .filter((x): x is { e: CourseEvent; r: NonNullable<ReturnType<typeof reminderText>> } => !!x.r)
+    .sort((a, b) => a.e.starts.localeCompare(b.e.starts))
+    .slice(0, 2);
+  const fast = items.some((x) => x.r.urgent);
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), fast ? 1000 : 30000);
+    return () => clearInterval(id);
+  }, [fast]);
+  if (!items.length) return null;
+  return (
+    <div className="mx-auto grid max-w-[1240px] gap-2 px-4 pt-4 sm:px-6 lg:px-10" role="status">
+      {items.map(({ e, r }) => (
+        <div
+          key={e.id}
+          className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 ${
+            r.urgent ? "border-[#b8460e] bg-[#b8460e] text-white" : "border-[var(--line)] bg-[var(--chip)] text-[var(--chip-ink)]"
+          }`}
+        >
+          <span className="flex items-center gap-2 font-bold">
+            <BellRing size={18} aria-hidden />
+            <span>
+              {e.course}: {r.text}
+            </span>
+          </span>
+          {e.url && (r.urgent || r.live) ? (
+            <a href={e.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 font-bold text-[#7a2d06]">
+              <Video size={16} aria-hidden />
+              {e.joinText || "دخول القاعة"}
+            </a>
+          ) : null}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function MyCourses({ mine }: { mine: { signedIn: boolean; trainer: boolean; events: CourseEvent[] } }) {
+  if (!mine.signedIn)
+    return (
+      <aside className="rounded-[22px] border border-[var(--line)] bg-[var(--card)] p-4 text-[15px] sm:p-5">
+        <h2 className="dive-title mb-2 text-xl">مواعيد دوراتي</h2>
+        <p className="text-[var(--mut)]">
+          <Link href="/login" className="font-bold text-[var(--accent)] underline">سجّلي دخولك</Link> لتظهر لقاءات دوراتك في التقويم مع رابط الدخول والتذكيرات.
+        </p>
+      </aside>
+    );
+  const nowIso = new Date().toISOString();
+  const list = mine.events.filter((e) => (e.ends || e.starts) >= nowIso).sort((a, b) => a.starts.localeCompare(b.starts)).slice(0, 6);
+  return (
+    <aside className="rounded-[22px] border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5">
+      <h2 className="dive-title mb-3 text-xl">{mine.trainer ? "لقاءات دوراتك" : "مواعيد دوراتي"}</h2>
+      {list.length === 0 ? (
+        <p className="text-[15px] text-[var(--mut)]">ما فيه لقاءات قادمة في دوراتك الآن.</p>
+      ) : (
+        <ol className="grid gap-2.5">
+          {list.map((e) => {
+            return (
+              <li key={e.id} className="rounded-2xl bg-[var(--s1)] p-3">
+                <b className="block text-[15px]">{e.course}</b>
+                <span className="block text-[14px]">{e.title}</span>
+                <span className="block text-[13px] text-[var(--mut)]">
+                  {WEEKDAYS[new Date(riyadhDay(e.starts) + "T12:00:00").getDay()]} {gShort(at(riyadhDay(e.starts)))} · {hShort(at(riyadhDay(e.starts)))}
+                  {e.kind === "session" ? ` · ${timeLabel(e.starts)}` : ""}
+                </span>
+                {e.kind === "session" && e.url && (
+                  <a href={e.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--btn)] px-3 text-sm font-bold text-[var(--btn-ink)]">
+                    <Video size={15} aria-hidden />
+                    {e.joinText || "دخول القاعة"}
+                  </a>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      )}
     </aside>
   );
 }
