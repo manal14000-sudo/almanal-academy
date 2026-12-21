@@ -23,8 +23,8 @@ self.addEventListener("push", (event) => {
     Promise.all([
       self.registration.showNotification(d.title || "أعماق", {
         body: d.body || "لديك تنبيه جديد",
-        icon: "/icons/icon-192.png",
-        badge: "/icons/icon-192.png",
+        icon: "/icons/icon-192-v2.png",
+        badge: "/icons/icon-192-v2.png",
         dir: "rtl",
         lang: "ar",
         tag: d.tag || undefined,

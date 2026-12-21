@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description:
     "برامج تدريبية في التداول وتطوير الذات والتطوير المهني والتقنية والتعليم. حضوري وعن بُعد مباشر وغير متزامن.",
   applicationName: "أعماق",
-  icons: { apple: "/icons/apple-touch-icon.png" },
+  icons: { apple: "/icons/apple-touch-icon-v2.png" },
   appleWebApp: { capable: true, title: "أعماق", statusBarStyle: "default" },
 };
 
