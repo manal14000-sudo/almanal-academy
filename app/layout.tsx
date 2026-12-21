@@ -3,6 +3,7 @@ import "./globals.css";
 import { UiEffects } from "@/components/ui-effects";
 import PwaRegister from "@/components/PwaRegister";
 import ThemeToggle from "@/components/ThemeToggle";
+import UpdateNotice from "@/components/UpdateNotice";
 
 export const metadata: Metadata = {
   title: "أعماق للتدريب والتطوير",
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <UiEffects />
         <PwaRegister />
         <ThemeToggle />
+        <UpdateNotice />
       </body>
     </html>
   );
