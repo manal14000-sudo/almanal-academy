@@ -2,6 +2,7 @@
 
 import { BrandMark } from "@/components/brand-mark";
 import AdsShowcase from "@/components/AdsShowcase";
+import ServicesSection from "@/components/ServicesSection";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -524,6 +525,8 @@ export default function HomePage() {
           )}
         </div>
       </section>
+
+      <ServicesSection />
 
       <AdsShowcase />
 
