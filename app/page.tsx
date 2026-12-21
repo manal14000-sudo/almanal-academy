@@ -347,7 +347,7 @@ export default function HomePage() {
       <section className="relative overflow-hidden">
         <div className="relative mx-auto flex max-w-[1240px] flex-wrap items-end justify-between gap-10 px-4 pb-24 pt-16 sm:px-6 lg:px-10 lg:pt-24">
           <div className="min-w-0 flex-[1_1_520px]">
-            <span className="dive-depth">السطح ٠ م</span>
+            <span className="dive-depth">تعلّم • طوّر • انطلق</span>
             <h1 className="dive-title mt-3 text-4xl leading-[1.35] sm:text-5xl lg:text-6xl">
               كلما تعمّقت
               <br />
@@ -387,8 +387,8 @@ export default function HomePage() {
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-10">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <span className="dive-depth">١٠ م — اختر مجالك</span>
-              <h2 className="dive-title mt-2 text-3xl sm:text-4xl">المجالات التدريبية</h2>
+              <span className="dive-depth">مجالاتنا التدريبية</span>
+              <h2 className="dive-title mt-2 text-3xl sm:text-4xl">اختر المجال الذي يناسبك</h2>
             </div>
             <button
               type="button"
@@ -454,8 +454,8 @@ export default function HomePage() {
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-10">
           <div className="mb-7 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <span className="dive-depth text-[var(--s3-mut)]">٣٠ م — البرامج القادمة</span>
-              <h2 className="dive-title mt-2 text-3xl sm:text-4xl">البرامج والدورات</h2>
+              <span className="dive-depth text-[var(--s3-mut)]">البرامج التدريبية</span>
+              <h2 className="dive-title mt-2 text-3xl sm:text-4xl">البرامج والدورات القادمة</h2>
               <p className="mt-3 text-[var(--s3-mut)]">
                 افتح البرنامج لتطّلع على الأهداف والمحاور والمواعيد والرسوم.
               </p>
@@ -527,7 +527,7 @@ export default function HomePage() {
       {/* ٥٠ م: كيف تبدأ + التذييل */}
       <section className="bg-[var(--s4)] text-[var(--s4-ink)]">
         <div className="mx-auto max-w-[1240px] px-4 pb-10 pt-14 sm:px-6 sm:pt-16 lg:px-10">
-          <span className="dive-depth text-[var(--s4-mut)]">٥٠ م — اللؤلؤة</span>
+          <span className="dive-depth text-[var(--s4-mut)]">التسجيل سهل</span>
           <div className="mt-4 grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:items-center">
             <div>
               <h2 className="dive-title text-3xl leading-[1.4]">
