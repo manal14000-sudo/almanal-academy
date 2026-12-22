@@ -98,17 +98,16 @@ export default function PushSetup() {
     }
     void clearBadgeAndMarkRead();
 
-    const onBip = (e: Event) => {
-      e.preventDefault();
-      setInstallEvt(e as BIPEvent);
-    };
-    window.addEventListener("beforeinstallprompt", onBip);
+    const w = window as Window & { __aamaqBip?: BIPEvent | null };
+    const onBip = () => setInstallEvt(w.__aamaqBip || null);
+    onBip();
+    window.addEventListener("aamaq-bip", onBip);
     const onVis = () => {
       if (document.visibilityState === "visible") void clearBadgeAndMarkRead();
     };
     document.addEventListener("visibilitychange", onVis);
     return () => {
-      window.removeEventListener("beforeinstallprompt", onBip);
+      window.removeEventListener("aamaq-bip", onBip);
       document.removeEventListener("visibilitychange", onVis);
     };
   }, []);

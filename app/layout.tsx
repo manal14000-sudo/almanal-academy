@@ -32,7 +32,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script
           dangerouslySetInnerHTML={{
             __html:
-              'try{if(localStorage.getItem("academy_theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}',
+              'try{if(localStorage.getItem("academy_theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}' +
+              'window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__aamaqBip=e;window.dispatchEvent(new Event("aamaq-bip"))});' +
+              'window.addEventListener("appinstalled",function(){window.__aamaqBip=null;window.dispatchEvent(new Event("aamaq-bip"))});',
           }}
         />
       </head>
