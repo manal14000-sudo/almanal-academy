@@ -287,8 +287,19 @@ const SHEETS: Record<string, SheetDef> = {
             <Box key={x} t={`الهدف ${x}`} hl><Lines n={4} /></Box>
           ))}
         </div>
-        <div className="fill">
-          <Table head={["العادة", ...Array.from({ length: 30 }, (_, i) => i + 1)]} rows={8} widths={[19, ...Array(30).fill(2.7)]} />
+        <div className="habits" aria-label="متابعة العادات لثلاثين يومًا">
+          <b className="hh">العادة</b>
+          {Array.from({ length: 30 }, (_, i) => (
+            <b key={i} className="hd">{i + 1}</b>
+          ))}
+          {Array.from({ length: 8 }, (_, r) => (
+            <div key={r} className="hr8">
+              <span className="hn" />
+              {Array.from({ length: 30 }, (_, i) => (
+                <span key={i} className="hc" />
+              ))}
+            </div>
+          ))}
         </div>
       </Sheet>
     ),

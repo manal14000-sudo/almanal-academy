@@ -140,3 +140,12 @@ html.dark .gp { filter: none; }
 .sc-course { display: block; margin-top: 3px; border-radius: 6px; padding: 1px 5px; background: var(--btn); color: var(--btn-ink); font-size: 11px; font-weight: 700; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sc-key .sc-course { display: inline-block; margin: 0; }
 @media (max-width: 900px) { .sc-day .sc-course { font-size: 0; height: 6px; padding: 0; } }
+
+/* جدول متابعة العادات: شبكة ثابتة، كل خانة بحجمها، ما تتراكب في المعاينة ولا في الطباعة */
+.gp .habits { flex: 1; min-height: 0; display: grid; grid-template-columns: 200px repeat(30, minmax(0, 1fr)); grid-template-rows: 34px repeat(8, minmax(0, 1fr)); border: 1.5px solid var(--b); border-radius: 14px; overflow: hidden; background: #fff; }
+.gp .habits .hh, .gp .habits .hd { background: var(--b); color: #fff; display: flex; align-items: center; justify-content: center; font: 700 13px Arial, sans-serif; border-inline-start: 1px solid rgba(255,255,255,.35); }
+.gp .habits .hh { font-size: 15px; border-inline-start: 0; }
+.gp .habits .hr8 { display: contents; }
+.gp .habits .hn, .gp .habits .hc { border-top: 1px solid #c3ccd4; border-inline-start: 1px solid #e1e6ea; }
+.gp .habits .hn { border-inline-start: 0; }
+.gp .habits .hr8:nth-child(even) .hn, .gp .habits .hr8:nth-child(even) .hc { background: var(--s); }
