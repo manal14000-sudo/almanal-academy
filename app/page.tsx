@@ -551,7 +551,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <footer className="mt-14 flex flex-col gap-6 border-t border-[var(--s4-line)] pt-8 sm:flex-row sm:items-center sm:justify-between">
+          <footer className="mt-14 flex flex-col flex-wrap gap-6 border-t border-[var(--s4-line)] pt-8 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
               <BrandMark size={44} />
               <div>
@@ -564,8 +564,8 @@ export default function HomePage() {
               <Link href="/login">تسجيل الدخول</Link>
               <Link href="/register">إنشاء حساب</Link>
             </div>
+            <SiteCredit className="w-full text-center text-[var(--s4-mut)] sm:order-last sm:basis-full" />
           </footer>
-          <SiteCredit className="mt-6 text-center text-[var(--s4-mut)]" />
         </div>
       </section>
     </main>
