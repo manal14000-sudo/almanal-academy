@@ -3,6 +3,7 @@
 import { BrandMark } from "@/components/brand-mark";
 import AdsShowcase from "@/components/AdsShowcase";
 import Link from "next/link";
+import SiteCredit from "@/components/SiteCredit";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowDown,
@@ -564,6 +565,7 @@ export default function HomePage() {
               <Link href="/register">إنشاء حساب</Link>
             </div>
           </footer>
+          <SiteCredit className="mt-6 text-center text-[var(--s4-mut)]" />
         </div>
       </section>
     </main>
