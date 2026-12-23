@@ -3,6 +3,7 @@
 import { BrandMark } from "@/components/brand-mark";
 import { ServicesPanel } from "@/components/AdsShowcase";
 import Link from "next/link";
+import SiteCredit from "@/components/SiteCredit";
 import {
   FormEvent,
   useEffect,
@@ -835,6 +836,7 @@ export default function LoginPage() {
                 </Link>
               </p>
             </form>
+            <SiteCredit className="mt-8 text-center text-[var(--mut)]" />
           </div>
         </section>
       </div>

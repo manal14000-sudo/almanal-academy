@@ -2,6 +2,7 @@
 
 import PushSetup from "@/components/PushSetup";
 import Link from "next/link";
+import SiteCredit from "@/components/SiteCredit";
 import { BrandMark } from "@/components/brand-mark";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -565,6 +566,7 @@ export default function TrainerPage() {
               </button>
             </div>
           </div>
+          <SiteCredit className="px-5 pb-5 text-center text-[#5b6b78]" />
         </aside>
 
         {/* محتوى الصفحة */}
