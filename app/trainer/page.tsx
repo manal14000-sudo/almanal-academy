@@ -2,6 +2,7 @@
 
 import PushSetup from "@/components/PushSetup";
 import Link from "next/link";
+import CalendarPopButton from "@/components/CalendarPopButton";
 import SiteCredit from "@/components/SiteCredit";
 import { BrandMark } from "@/components/brand-mark";
 import { useEffect, useRef, useState } from "react";
@@ -604,6 +605,7 @@ export default function TrainerPage() {
             </div>
 
             <div className="flex items-center gap-3">
+              <CalendarPopButton />
               <div className="relative">
                 <button
                   onClick={() => setBellOpen((o) => !o)}

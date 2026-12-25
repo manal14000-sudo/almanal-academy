@@ -3,6 +3,7 @@
 import { MarketingConsentCard } from "@/components/MarketingConsent";
 
 import Link from "next/link";
+import CalendarPopButton from "@/components/CalendarPopButton";
 import { BrandMark } from "@/components/brand-mark";
 import { formatDateRangeDual } from "@/lib/dates";
 import CourseCountdown from "@/components/CourseCountdown";
@@ -904,6 +905,7 @@ export default function StudentDashboardPage() {
           </Link>
 
           <div className="flex items-center gap-2">
+            <CalendarPopButton shape="square" />
             <Link
               href="/student"
               className="relative flex h-11 w-11 items-center justify-center rounded-xl border border-[#e7ddd0] bg-white"
