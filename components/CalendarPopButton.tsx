@@ -16,8 +16,8 @@ const COLORS: Record<Exclude<DayKind, "">, [string, string]> = {
 };
 const KEY: Exclude<DayKind, "">[] = ["study", "holiday", "exam", "start"];
 const WD = new Intl.DateTimeFormat("ar-EG", { weekday: "long" });
-let shone = false; // لمعتان على الأيقونة مرة واحدة كلما فُتحت المنصة
-const SHINE_CSS = `.cal-shine{position:relative;overflow:hidden;animation:calGlow 1.6s ease-in-out .8s 2}.cal-shine::after{content:"";position:absolute;top:-40%;bottom:-40%;left:-80%;width:55%;transform:skewX(-22deg);background:linear-gradient(90deg,transparent,rgba(255,236,180,.95),transparent);animation:calSweep 1.6s ease-in-out .8s 2 both;pointer-events:none}@keyframes calSweep{from{left:-80%}to{left:140%}}@keyframes calGlow{0%,100%{box-shadow:none}50%{box-shadow:0 0 16px rgba(227,194,126,.9)}}@media(prefers-reduced-motion:reduce){.cal-shine,.cal-shine::after{animation:none}}`;
+let shone = false; // أربع لمعات على الأيقونة كلما فُتحت المنصة
+const SHINE_CSS = `.cal-shine{position:relative;overflow:hidden;animation:calGlow 1.6s ease-in-out .8s 4}.cal-shine::after{content:"";position:absolute;top:-40%;bottom:-40%;left:-80%;width:55%;transform:skewX(-22deg);background:linear-gradient(90deg,transparent,rgba(255,236,180,.95),transparent);animation:calSweep 1.6s ease-in-out .8s 4 both;pointer-events:none}@keyframes calSweep{from{left:-80%}to{left:140%}}@keyframes calGlow{0%,100%{box-shadow:none}50%{box-shadow:0 0 16px rgba(227,194,126,.9)}}@media(prefers-reduced-motion:reduce){.cal-shine,.cal-shine::after{animation:none}}`;
 
 export default function CalendarPopButton({ shape = "round" }: { shape?: "round" | "square" }) {
   const [open, setOpen] = useState(false);
@@ -32,7 +32,7 @@ export default function CalendarPopButton({ shape = "round" }: { shape?: "round"
     if (shone) return;
     shone = true;
     setShine(true);
-    const t = setTimeout(() => setShine(false), 5000);
+    const t = setTimeout(() => setShine(false), 8000);
     return () => clearTimeout(t);
   }, []);
 
