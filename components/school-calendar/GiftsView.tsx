@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { Gift, Printer, X } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
 import SchoolHeader from "./SchoolHeader";
+import { useGiftsAccess, canSeeGifts } from "@/components/useGiftsAccess";
 import {
   KIND_LABEL,
   SCHOOL_MONTHS,
@@ -373,7 +374,48 @@ async function loadName(): Promise<string> {
   }
 }
 
+// مفتاح تشغيل هديتي للمتدربات (يظهر للمدربة فقط)
+function VisibilityBar({ initial }: { initial: boolean }) {
+  const [on, setOn] = useState(initial);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  async function toggle() {
+    setBusy(true);
+    setErr("");
+    try {
+      const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+      const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+      const token = localStorage.getItem("academy_access_token") || sessionStorage.getItem("academy_access_token");
+      if (!url || !key || !token) throw new Error("x");
+      const r = await fetch(`${url}/rest/v1/rpc/set_gifts_visible`, {
+        method: "POST",
+        headers: { apikey: key, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_on: !on }),
+      });
+      if (!r.ok) throw new Error("x");
+      setOn(!on);
+    } catch {
+      setErr("تعذر الحفظ، أعيدي المحاولة.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="mx-auto mt-6 flex max-w-[1240px] flex-wrap items-center justify-between gap-3 rounded-[22px] border border-[var(--line)] bg-[var(--card)] px-5 py-4">
+      <div>
+        <b className="block">ظهور هديتي للمتدربات: {on ? "ظاهرة" : "مخفية"}</b>
+        <span className="text-sm text-[var(--mut)]">هذا الشريط يظهر لك فقط. الصفحة مرئية لك دائمًا.</span>
+        {err && <span className="block text-sm text-red-600">{err}</span>}
+      </div>
+      <button type="button" disabled={busy} onClick={toggle} className="min-h-11 rounded-xl bg-[var(--btn)] px-5 font-bold text-[var(--btn-ink)] disabled:opacity-50">
+        {on ? "إخفاؤها عن المتدربات" : "إظهارها للمتدربات"}
+      </button>
+    </div>
+  );
+}
+
 export default function GiftsView() {
+  const access = useGiftsAccess();
   const [name, setName] = useState("");
   const [theme, setTheme] = useState("dive");
   const [month, setMonth] = useState("2026-12");
@@ -430,9 +472,23 @@ export default function GiftsView() {
     setOpen(null);
   };
 
+  if (!access.ready) return null;
+  if (!canSeeGifts(access)) {
+    return (
+      <main dir="rtl" className="aamaq-home school-page min-h-screen bg-[var(--s1)] text-[var(--ink)]">
+        <SchoolHeader current="gifts" />
+        <div className="mx-auto max-w-[640px] px-4 py-24 text-center">
+          <h1 className="dive-title text-3xl">هديتي</h1>
+          <p className="mt-4 text-[var(--mut)]">هذه الخدمة ستتاح قريبًا بإذن الله.</p>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main dir="rtl" className="aamaq-home school-page min-h-screen bg-[var(--s1)] text-[var(--ink)]">
       <SchoolHeader current="gifts" />
+      {access.admin && <VisibilityBar initial={access.visible} />}
 
       <section className="bg-[var(--s3)] text-[var(--s3-ink)]">
         <div className="mx-auto max-w-[1240px] px-4 py-10 sm:px-6 lg:px-10">
