@@ -2,6 +2,7 @@
 
 import { BrandMark } from "@/components/brand-mark";
 import AdsShowcase from "@/components/AdsShowcase";
+import GoldenTradingPromo from "@/components/GoldenTradingPromo";
 import Link from "next/link";
 import SiteCredit from "@/components/SiteCredit";
 import { useEffect, useMemo, useState } from "react";
@@ -528,6 +529,8 @@ export default function HomePage() {
       </section>
 
       <AdsShowcase />
+
+      <GoldenTradingPromo />
 
       {/* ٥٠ م: كيف تبدأ + التذييل */}
       <section className="bg-[var(--s4)] text-[var(--s4-ink)]">
