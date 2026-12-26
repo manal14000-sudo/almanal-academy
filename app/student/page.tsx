@@ -1085,17 +1085,6 @@ export default function StudentDashboardPage() {
         {/* الترحيب */}
         <section className="relative overflow-hidden rounded-3xl bg-[linear-gradient(110deg,#0a2f5c_0%,#0a4f8f_55%,#0b8a8f_100%)] p-6 text-white shadow-sm sm:p-8 lg:p-10">
           <div className="absolute -left-16 -top-20 h-72 w-72 rounded-full border-[45px] border-white/5" />
-          <svg
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-32 w-full"
-            viewBox="0 0 1200 120"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path d="M0 62 C150 14 300 112 450 62 S750 14 900 62 S1100 104 1200 52 V120 H0Z" fill="#8fd3f4" fillOpacity="0.28" />
-            <path d="M0 78 C150 34 300 120 450 78 S750 34 900 82 S1100 118 1200 72 V120 H0Z" fill="#2fb59a" fillOpacity="0.55" />
-            <path d="M0 94 C150 56 300 124 450 94 S750 56 900 96 S1100 122 1200 90 V120 H0Z" fill="#0a7bd0" fillOpacity="0.6" />
-            <path d="M0 108 C150 80 300 126 450 108 S750 80 900 110 S1100 124 1200 104 V120 H0Z" fill="#0a2f5c" fillOpacity="0.8" />
-          </svg>
 
           <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div>
