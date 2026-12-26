@@ -117,5 +117,3 @@ html.dark .school-page{--k-study-bg:#1b3354 !important;--k-study-ink:#d6e6f7 !im
 [class*="text-[#34825d]"]{color:#0b6b5c !important}
 /* ألوان الشعار: أزرق ملكي + سماوي + تركوازي فاتح */
 :root{--tile-1:#0060b0 !important;--tile-2:#0090b0 !important;--tile-3:#b9861f !important;--tile-4:#2fb59a !important;--tile-5:#3aa8c8 !important;--tile-6:#0b3a73 !important;}
-/* أزرار وأشرطة بدرجات الشعار */
-.aamaq-home .dive-title,.aamaq-home h1{color:#0a3366}
