@@ -70,15 +70,15 @@ function Guide({ platform }: { platform: Platform }) {
     return (
       <ol className="space-y-3">
         <Step n={1}>
-          افتحي أعماق من متصفح <b>Safari</b>. وإذا فتحتِ الرابط من داخل تليجرام، فافتحيه في Safari أولًا.
+          فتح أعماق في متصفح <b>Safari</b> (من داخل تليجرام: فتح الرابط في Safari أولًا).
         </Step>
         <Step n={2}>
-          اضغطي زر المشاركة <Key><Share size={16} /></Key> أسفل الشاشة (وفي الآيباد أعلاها).
+          الضغط على زر المشاركة <Key><Share size={16} /></Key> أسفل الشاشة (وفي الآيباد أعلاها).
         </Step>
         <Step n={3}>
-          انزلي واختاري <Key><PlusSquare size={16} /> إضافة إلى الشاشة الرئيسية</Key>
+          النزول للأسفل ثم اختيار <Key><PlusSquare size={16} /> إضافة إلى الشاشة الرئيسية</Key>
         </Step>
-        <Step n={4}>اضغطي <Key>إضافة</Key> وتطلع أيقونة أعماق على شاشتك.</Step>
+        <Step n={4}>الضغط على <Key>إضافة</Key> وتطلع أيقونة أعماق على شاشتك.</Step>
       </ol>
     );
   }
@@ -87,12 +87,12 @@ function Guide({ platform }: { platform: Platform }) {
     return (
       <ol className="space-y-3">
         <Step n={1}>
-          اضغطي على النقاط الثلاث <Key><MoreVertical size={16} /></Key> أعلى المتصفح.
+          الضغط على النقاط الثلاث <Key><MoreVertical size={16} /></Key> أعلى المتصفح.
         </Step>
         <Step n={2}>
-          اختاري <Key>تثبيت التطبيق</Key> أو <Key>إضافة إلى الشاشة الرئيسية</Key>
+          اختيار <Key>تثبيت التطبيق</Key> أو <Key>إضافة إلى الشاشة الرئيسية</Key>
         </Step>
-        <Step n={3}>اضغطي <Key>تثبيت</Key> وتطلع أيقونة أعماق مع تطبيقاتك.</Step>
+        <Step n={3}>الضغط على <Key>تثبيت</Key> وتطلع أيقونة أعماق مع تطبيقاتك.</Step>
       </ol>
     );
   }
@@ -101,14 +101,14 @@ function Guide({ platform }: { platform: Platform }) {
     return (
       <ol className="space-y-3">
         <Step n={1}>
-          اضغطي على النقاط الثلاث <Key><MoreHorizontal size={16} /></Key> أعلى يمين المتصفح.
+          الضغط على النقاط الثلاث <Key><MoreHorizontal size={16} /></Key> أعلى يمين المتصفح.
         </Step>
         <Step n={2}>
-          اختاري <Key>التطبيقات</Key> ثم <Key>تثبيت هذا الموقع كتطبيق</Key>
+          اختيار <Key>التطبيقات</Key> ثم <Key>تثبيت هذا الموقع كتطبيق</Key>
         </Step>
-        <Step n={3}>اضغطي <Key>تثبيت</Key>، وتفتح أعماق في نافذة لحالها.</Step>
+        <Step n={3}>الضغط على <Key>تثبيت</Key>، وتفتح أعماق في نافذة لحالها.</Step>
         <Step n={4}>
-          للتثبيت في شريط المهام: اضغطي على أيقونة أعماق في شريط المهام بالزر الأيمن واختاري
+          للتثبيت في شريط المهام: الضغط على أيقونة أعماق في شريط المهام بالزر الأيمن واختيار
           <Key>تثبيت في شريط المهام</Key>
         </Step>
       </ol>
@@ -118,21 +118,21 @@ function Guide({ platform }: { platform: Platform }) {
   return (
     <ol className="space-y-3">
       <Step n={1}>
-        اضغطي على النقاط الثلاث <Key><MoreVertical size={16} /></Key> أعلى يمين المتصفح.
+        الضغط على النقاط الثلاث <Key><MoreVertical size={16} /></Key> أعلى يمين المتصفح.
       </Step>
       <Step n={2}>
-        اختاري <Key>حفظ ومشاركة</Key> ثم <Key>تثبيت الصفحة كتطبيق</Key>
+        اختيار <Key>حفظ ومشاركة</Key> ثم <Key>تثبيت الصفحة كتطبيق</Key>
       </Step>
-      <Step n={3}>اضغطي <Key>تثبيت</Key>، وتفتح أعماق في نافذة لحالها.</Step>
+      <Step n={3}>الضغط على <Key>تثبيت</Key>، وتفتح أعماق في نافذة لحالها.</Step>
       <Step n={4}>
-        للتثبيت في شريط المهام: اضغطي على أيقونة أعماق في شريط المهام بالزر الأيمن واختاري
+        للتثبيت في شريط المهام: الضغط على أيقونة أعماق في شريط المهام بالزر الأيمن واختيار
         <Key>تثبيت في شريط المهام</Key>
       </Step>
     </ol>
   );
 }
 
-/* زر عائم يثبّت أعماق كتطبيق: بنقرة إذا سمح المتصفح، وإلا يعرض خطوات مصورة بسيطة */
+/* زر عائم يتثبيت أعماق كتطبيق: بنقرة إذا سمح المتصفح، وإلا يعرض خطوات مصورة بسيطة */
 export default function InstallAppButton() {
   const [visible, setVisible] = useState(false);
   const [evt, setEvt] = useState<BIPEvent | null>(null);
@@ -209,7 +209,7 @@ export default function InstallAppButton() {
         className="keep-colors fixed bottom-24 left-4 right-4 z-[55] max-w-sm rounded-3xl bg-[#1d3540] p-4 text-white shadow-[0_14px_30px_-12px_rgba(29,53,64,0.7)]"
       >
         <div className="flex items-center justify-between gap-2">
-          <b className="text-[#e3c27e]">للتثبيت: افتحي الرابط في المتصفح أولًا</b>
+          <b className="text-[#e3c27e]">للتثبيت: فتح الرابط في المتصفح أولًا</b>
           <button
             type="button"
             onClick={hide}
@@ -220,14 +220,14 @@ export default function InstallAppButton() {
           </button>
         </div>
         <p className="mb-3 text-sm leading-7">
-          أعماق مفتوحة الآن من داخل تطبيق آخر، ولا يمكن التثبيت منه. اضغطي قائمة ⋯ أو ⋮ أعلى الشاشة واختاري «فتح في {browser}»، أو انسخي الرابط والصقيه في {browser}.
+          أعماق مفتوحة الآن من داخل تطبيق آخر، ولا يمكن التثبيت منه. من قائمة ⋯ أو ⋮ أعلى الشاشة يتم اختيار «فتح في {browser}»، أو نسخ الرابط ولصقه في {browser}.
         </p>
         <button
           type="button"
           onClick={copyLink}
           className="min-h-11 w-full rounded-full bg-[#e3c27e] px-4 py-2 text-sm font-bold text-[#1d3540] transition hover:bg-[#d6b06a]"
         >
-          {copied ? "نُسخ الرابط ✓" : "انسخي الرابط"}
+          {copied ? "نُسخ الرابط ✓" : "نسخ الرابط"}
         </button>
       </div>
     );
@@ -242,7 +242,7 @@ export default function InstallAppButton() {
           className="inline-flex items-center gap-2 rounded-full bg-[#e3c27e] px-4 py-2 text-sm font-bold text-[#1d3540] transition hover:bg-[#d6b06a]"
         >
           <Download size={16} />
-          ثبّت أعماق كتطبيق
+          تثبيت أعماق كتطبيق
         </button>
         <button
           type="button"
@@ -265,7 +265,7 @@ export default function InstallAppButton() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-xl font-bold">ثبّتي أعماق كتطبيق</h2>
+              <h2 className="text-xl font-bold">تثبيت أعماق كتطبيق</h2>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
