@@ -49,7 +49,7 @@ function isInAppBrowser() {
 function Step({ n, children }: { n: number; children: React.ReactNode }) {
   return (
     <li className="flex items-start gap-3">
-      <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#e3c27e] text-sm font-bold text-[#1d3540]">
+      <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#a9d6f5] text-sm font-bold text-[#0f2548]">
         {n}
       </span>
       <span className="leading-7">{children}</span>
@@ -59,7 +59,7 @@ function Step({ n, children }: { n: number; children: React.ReactNode }) {
 
 function Key({ children }: { children: React.ReactNode }) {
   return (
-    <span className="mx-1 inline-flex items-center gap-1 rounded-lg border border-[#cfe0dc] bg-[#f2f7f6] px-2 py-0.5 align-middle text-sm font-bold">
+    <span className="mx-1 inline-flex items-center gap-1 rounded-lg border border-[#c9dbef] bg-[#eef4fb] px-2 py-0.5 align-middle text-sm font-bold">
       {children}
     </span>
   );
@@ -214,10 +214,10 @@ export default function InstallAppButton() {
         dir="rtl"
         role="region"
         aria-label="فتح أعماق في المتصفح"
-        className="keep-colors fixed bottom-24 left-4 right-4 z-[55] max-w-sm rounded-3xl bg-[#1d3540] p-4 text-white shadow-[0_14px_30px_-12px_rgba(29,53,64,0.7)]"
+        className="keep-colors fixed bottom-24 left-4 right-4 z-[55] max-w-sm rounded-3xl bg-[#0f2548] p-4 text-white shadow-[0_14px_30px_-12px_rgba(15,37,72,0.7)]"
       >
         <div className="flex items-center justify-between gap-2">
-          <b className="text-[#e3c27e]">للتثبيت: فتح الرابط في المتصفح أولًا</b>
+          <b className="text-[#a9d6f5]">للتثبيت: فتح الرابط في المتصفح أولًا</b>
           <button
             type="button"
             onClick={hide}
@@ -233,7 +233,7 @@ export default function InstallAppButton() {
         <button
           type="button"
           onClick={copyLink}
-          className="min-h-11 w-full rounded-full bg-[#e3c27e] px-4 py-2 text-sm font-bold text-[#1d3540] transition hover:bg-[#d6b06a]"
+          className="min-h-11 w-full rounded-full bg-[#a9d6f5] px-4 py-2 text-sm font-bold text-[#0f2548] transition hover:bg-[#d6b06a]"
         >
           {copied ? "نُسخ الرابط ✓" : "نسخ الرابط"}
         </button>
@@ -243,11 +243,11 @@ export default function InstallAppButton() {
 
   return (
     <>
-      <div className="keep-colors fixed bottom-24 left-5 z-[55] flex items-center gap-1 rounded-full bg-[#1d3540] p-1 pl-2 text-white shadow-[0_14px_30px_-12px_rgba(29,53,64,0.7)]">
+      <div className="keep-colors fixed bottom-24 left-5 z-[55] flex items-center gap-1 rounded-full bg-[#0f2548] p-1 pl-2 text-white shadow-[0_14px_30px_-12px_rgba(15,37,72,0.7)]">
         <button
           type="button"
           onClick={install}
-          className="inline-flex items-center gap-2 rounded-full bg-[#e3c27e] px-4 py-2 text-sm font-bold text-[#1d3540] transition hover:bg-[#d6b06a]"
+          className="inline-flex items-center gap-2 rounded-full bg-[#a9d6f5] px-4 py-2 text-sm font-bold text-[#0f2548] transition hover:bg-[#d6b06a]"
         >
           <Download size={16} />
           تثبيت أعماق كتطبيق
@@ -269,7 +269,7 @@ export default function InstallAppButton() {
         >
           <div
             dir="rtl"
-            className="w-full max-w-md rounded-3xl bg-white p-6 text-[#1d3540] shadow-2xl"
+            className="w-full max-w-md rounded-3xl bg-white p-6 text-[#0f2548] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between">
@@ -278,7 +278,7 @@ export default function InstallAppButton() {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="إغلاق"
-                className="rounded-full p-1.5 hover:bg-[#f2f7f6]"
+                className="rounded-full p-1.5 hover:bg-[#eef4fb]"
               >
                 <X size={18} />
               </button>
@@ -287,7 +287,7 @@ export default function InstallAppButton() {
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="mt-6 w-full rounded-xl bg-[#1d3540] py-3 font-bold text-white"
+              className="mt-6 w-full rounded-xl bg-[#0f2548] py-3 font-bold text-white"
             >
               تمام
             </button>
