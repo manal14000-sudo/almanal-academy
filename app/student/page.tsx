@@ -37,7 +37,8 @@ import {
   Target,
   UserRound,
   Video,
-  Vote,
+  Vote,,
+  GraduationCap,
 } from "lucide-react";
 
 type Profile = {
@@ -996,6 +997,14 @@ export default function StudentDashboardPage() {
             </Link>
 
             <Link
+              href="/courses"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#e3c27e] px-4 py-2.5 text-sm font-bold text-[#142949] transition hover:bg-[#d6b06a]"
+            >
+              <GraduationCap size={17} />
+              الدورات المتاحة للتسجيل
+            </Link>
+
+            <Link
               href="/student/training-needs"
               className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-[#4a6470] transition hover:bg-[#f2f7f6] hover:text-[#2a6670]"
             >
@@ -1258,21 +1267,6 @@ export default function StudentDashboardPage() {
             </div>
           </div>
         </section>
-
-        {/* الدورات المتاحة للتسجيل */}
-        <Link
-          href="/courses"
-          className="group flex items-center gap-4 rounded-3xl bg-[#142949] p-5 text-white shadow-sm transition hover:-translate-y-0.5 sm:p-6"
-        >
-          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#e3c27e] text-[#142949]">
-            <Gift size={30} />
-          </span>
-          <span className="flex-1">
-            <span className="block text-xl font-bold">الدورات المتاحة للتسجيل</span>
-            <span className="mt-1 block text-sm text-[#a9d6f5]">تصفّحي البرامج الحالية وسجّلي في المناسب لك.</span>
-          </span>
-          <ChevronLeft size={22} className="text-[#a9d6f5]" />
-        </Link>
 
         {/* دوراتي */}
         <section
