@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./dark.css";
+import "./navy.css";
 import { UiEffects } from "@/components/ui-effects";
 import PwaRegister from "@/components/PwaRegister";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0f4a57",
+  themeColor: "#142949",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
