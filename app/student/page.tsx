@@ -3,6 +3,8 @@
 import { MarketingConsentCard } from "@/components/MarketingConsent";
 
 import Link from "next/link";
+import CourseCover from "@/components/CourseCover";
+import { useGiftsAccess, canSeeGifts } from "@/components/useGiftsAccess";
 import CalendarPopButton from "@/components/CalendarPopButton";
 import { BrandMark } from "@/components/brand-mark";
 import { formatDateRangeDual } from "@/lib/dates";
@@ -145,6 +147,17 @@ type LoyaltySummary = {
   reward_eligible: boolean;
   points_to_next_star: number;
   points_to_reward: number;
+};
+
+type OpenCourse = {
+  id: string;
+  title: string;
+  short_description: string | null;
+  training_type: string;
+  price: number | string | null;
+  image_url: string | null;
+  start_at: string | null;
+  training_hours: number | string | null;
 };
 
 type StudentCourse = {
@@ -319,6 +332,8 @@ function calculateCourseProgress(
 }
 
 export default function StudentDashboardPage() {
+  const giftsAccess = useGiftsAccess();
+  const [openCourses, setOpenCourses] = useState<OpenCourse[]>([]);
   const router =
     useRouter();
 
@@ -459,6 +474,19 @@ export default function StudentDashboardPage() {
 
       const userId =
         user.id as string;
+
+      /* البرامج المنشورة المفتوحة للتسجيل (تظهر لكل متدربة) */
+      try {
+        const openResponse = await fetch(
+          `${supabaseUrl}/rest/v1/courses?status=eq.published&is_visible=eq.true&registration_open=eq.true&select=id,title,short_description,training_type,price,image_url,start_at,training_hours&order=start_at.asc.nullslast`,
+          { headers, cache: "no-store" }
+        );
+        if (openResponse.ok) {
+          setOpenCourses(await openResponse.json());
+        }
+      } catch {
+        /* لا نوقف اللوحة بسبب هذا القسم */
+      }
 
       /*
         2 ـ الملف الشخصي
@@ -995,6 +1023,8 @@ export default function StudentDashboardPage() {
               التقويم الدراسي
             </Link>
 
+            {canSeeGifts(giftsAccess) && (
+
             <Link
               href="/gifts"
               className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-[#53677b] transition hover:bg-[#faf6ef] hover:text-[#a8752e]"
@@ -1002,6 +1032,8 @@ export default function StudentDashboardPage() {
               <Sparkles size={17} />
               هديتي
             </Link>
+
+            )}
 
             <Link
               href="/student#training-record"
@@ -1222,6 +1254,54 @@ export default function StudentDashboardPage() {
             </div>
           </div>
         </section>
+
+                {/* البرامج المتاحة للتسجيل */}
+        {(() => {
+          const registeredIds = new Set(registrations.map((r) => r.course_id));
+          const available = openCourses.filter((c) => !registeredIds.has(c.id));
+          if (!available.length) return null;
+          return (
+            <section id="open-courses" className="mt-8 scroll-mt-28">
+              <div className="mb-5">
+                <h2 className="text-2xl font-bold">البرامج المتاحة للتسجيل</h2>
+                <p className="mt-1 text-sm text-[#758397]">اختاري البرنامج المناسب لك وسجّلي فيه.</p>
+              </div>
+
+              <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                {available.map((c) => {
+                  const priceNum = Number(c.price ?? 0);
+                  return (
+                    <Link
+                      key={c.id}
+                      href={`/courses/${c.id}`}
+                      className="group overflow-hidden rounded-3xl border border-[#eee3d3] bg-white shadow-sm"
+                    >
+                      <div className="h-40 w-full overflow-hidden">
+                        <CourseCover src={c.image_url} title={c.title} />
+                      </div>
+                      <div className="p-5">
+                        <p className="text-xs font-bold text-[#b88739]">
+                          {getTrainingTypeLabel(c.training_type as Course["training_type"])}
+                        </p>
+                        <h3 className="mt-2 text-lg font-bold text-[#102f4c]">{c.title}</h3>
+                        {c.short_description && (
+                          <p className="mt-2 line-clamp-2 text-sm leading-7 text-[#758397]">{c.short_description}</p>
+                        )}
+                        <div className="mt-4 flex items-center justify-between text-sm">
+                          <span className="font-bold text-[#a8752e]">{priceNum > 0 ? `${priceNum} ريال` : "مجاني"}</span>
+                          <span className="inline-flex items-center gap-1 font-bold text-[#102f4c]">
+                            التفاصيل والتسجيل
+                            <ChevronLeft size={16} />
+                          </span>
+                        </div>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })()}
 
         {/* دوراتي */}
         <section
