@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./dark.css";
 import { UiEffects } from "@/components/ui-effects";
 import PwaRegister from "@/components/PwaRegister";
 import ThemeToggle from "@/components/ThemeToggle";
