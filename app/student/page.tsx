@@ -1259,69 +1259,20 @@ export default function StudentDashboardPage() {
           </div>
         </section>
 
-                {/* البرامج المتاحة للتسجيل */}
-        {(() => {
-          const registeredIds = new Set(registrations.map((r) => r.course_id));
-          const available = openCourses.filter((c) => !registeredIds.has(c.id));
-          if (!available.length) return null;
-          const shown = available.filter((c) => (c.category || "التطوير المهني") === openCat);
-          return (
-            <section id="open-courses" className="mt-8 scroll-mt-28">
-              <div className="mb-5">
-                <h2 className="text-2xl font-bold">البرامج المتاحة للتسجيل</h2>
-                <p className="mt-1 text-sm text-[#758397]">اختاري التصنيف الذي يهمّك لتظهر لك برامجه.</p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {OPEN_CATS.map((cat) => (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => setOpenCat(cat)}
-                      className={`rounded-full border px-5 py-2 text-sm font-bold transition ${openCat === cat ? "border-[#0f4a57] bg-[#0f4a57] text-white" : "border-[#d6e3e1] bg-white text-[#0f4a57] hover:bg-[#f2f7f6]"}`}
-                    >
-                      {cat}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-                {shown.length === 0 && (
-                  <p className="col-span-full rounded-2xl border border-dashed border-[#d6e3e1] p-8 text-center text-sm text-[#758397]">لا توجد برامج متاحة في هذا التصنيف حاليًا، ستُضاف قريبًا بإذن الله.</p>
-                )}
-                {shown.map((c) => {
-                  const priceNum = Number(c.price ?? 0);
-                  return (
-                    <Link
-                      key={c.id}
-                      href={`/courses/${c.id}`}
-                      className="group overflow-hidden rounded-3xl border border-[#eee3d3] bg-white shadow-sm"
-                    >
-                      <div className="h-40 w-full overflow-hidden">
-                        <CourseCover src={c.image_url} title={c.title} />
-                      </div>
-                      <div className="p-5">
-                        <p className="text-xs font-bold text-[#b88739]">
-                          {getTrainingTypeLabel(c.training_type as Course["training_type"])}
-                        </p>
-                        <h3 className="mt-2 text-lg font-bold text-[#102f4c]">{c.title}</h3>
-                        {c.short_description && (
-                          <p className="mt-2 line-clamp-2 text-sm leading-7 text-[#758397]">{c.short_description}</p>
-                        )}
-                        <div className="mt-4 flex items-center justify-between text-sm">
-                          <span className="font-bold text-[#a8752e]">{priceNum > 0 ? `${priceNum} ريال` : "مجاني"}</span>
-                          <span className="inline-flex items-center gap-1 font-bold text-[#102f4c]">
-                            التفاصيل والتسجيل
-                            <ChevronLeft size={16} />
-                          </span>
-                        </div>
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            </section>
-          );
-        })()}
+        {/* الدورات المتاحة للتسجيل */}
+        <Link
+          href="/courses"
+          className="group flex items-center gap-4 rounded-3xl bg-[#142949] p-5 text-white shadow-sm transition hover:-translate-y-0.5 sm:p-6"
+        >
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#e3c27e] text-[#142949]">
+            <Gift size={30} />
+          </span>
+          <span className="flex-1">
+            <span className="block text-xl font-bold">الدورات المتاحة للتسجيل</span>
+            <span className="mt-1 block text-sm text-[#a9d6f5]">تصفّحي البرامج الحالية وسجّلي في المناسب لك.</span>
+          </span>
+          <ChevronLeft size={22} className="text-[#a9d6f5]" />
+        </Link>
 
         {/* دوراتي */}
         <section
