@@ -37,7 +37,7 @@ import {
   Target,
   UserRound,
   Video,
-  Vote,,
+  Vote,
   GraduationCap,
 } from "lucide-react";
 
