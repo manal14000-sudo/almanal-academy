@@ -107,3 +107,6 @@ html.dark:not(:has(.aamaq-home)) .text-blue-700{color:rgb(128,171,232) !importan
 html.dark:not(:has(.aamaq-home)) .group:hover .group-hover\:text-\[\#2a6670\]{color:rgb(128,171,232) !important}
 html.dark:not(:has(.aamaq-home)) .hover\:bg-\[\#e3efec\]:hover{background-color:rgba(71,143,225,0.16) !important}
 html.dark:not(:has(.aamaq-home)) .hover\:text-\[\#2a6670\]:hover{color:rgb(128,171,232) !important}
+
+/* ألوان البلاطات: درجات الأزرق والسماوي والذهبي فقط */
+:root{--tile-1:#1e467c !important;--tile-2:#2f6fb0 !important;--tile-3:#b9861f !important;--tile-4:#183157 !important;--tile-5:#4a78b5 !important;--tile-6:#3a8fc0 !important;}
