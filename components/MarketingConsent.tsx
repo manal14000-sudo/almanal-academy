@@ -108,7 +108,7 @@ export function MarketingConsentCard() {
           <p className="mt-1 text-sm leading-7 text-[#4a6470]">
             {value
               ? "اشتراكك مفعّل لوصول أحدث البرامج والعروض عبر الواتساب والبريد."
-              : "لن تصلك رسائل دعائية. يُرجى تفعيلها يوصل لك أحدث البرامج والعروض."}
+              : "لن تصلك رسائل دعائية. تفعيلها يوصل لك أحدث البرامج والعروض."}
           </p>
           {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
         </div>
