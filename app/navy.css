@@ -108,5 +108,10 @@ html.dark:not(:has(.aamaq-home)) .group:hover .group-hover\:text-\[\#2a6670\]{co
 html.dark:not(:has(.aamaq-home)) .hover\:bg-\[\#e3efec\]:hover{background-color:rgba(71,143,225,0.16) !important}
 html.dark:not(:has(.aamaq-home)) .hover\:text-\[\#2a6670\]:hover{color:rgb(128,171,232) !important}
 
-/* ألوان البلاطات: درجات الأزرق والسماوي والذهبي فقط */
-:root{--tile-1:#1e467c !important;--tile-2:#2f6fb0 !important;--tile-3:#b9861f !important;--tile-4:#183157 !important;--tile-5:#4a78b5 !important;--tile-6:#3a8fc0 !important;}
+/* التقويم الدراسي: درجات الأزرق والسماوي والذهبي */
+.school-page,html.dark .school-page{--k-holiday-bg:#2f78b8 !important;--k-holiday-ink:#fff !important;--k-exam-bg:#b9861f !important;--k-exam-ink:#fff !important}
+.school-page{--k-study-bg:#e3ebf6 !important;--k-study-ink:#142949 !important;--k-off-bg:#eef1f6 !important;--k-off-ink:#4a5d78 !important}
+html.dark .school-page{--k-study-bg:#1b3354 !important;--k-study-ink:#d6e6f7 !important;--k-off-bg:#16263f !important;--k-off-ink:#9db3cf !important}
+/* شارة التسجيل مفتوح */
+[class*="bg-[#eaf6ef]"]{background-color:#e3ebf6 !important}
+[class*="text-[#34825d]"]{color:#1e467c !important}
