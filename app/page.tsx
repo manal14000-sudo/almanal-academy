@@ -428,7 +428,7 @@ export default function HomePage() {
                       <img
                         src={category.image_url}
                         alt={category.title}
-                        className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                        className="h-full w-full object-contain transition duration-500 group-hover:scale-[1.02]"
                       />
                     ) : (
                       <div className="flex h-full items-center justify-center text-[var(--gold)]">
@@ -647,7 +647,7 @@ function CourseCard({ course }: { course: Course }) {
             <img
               src={course.image_url}
               alt={course.title}
-              className="h-full min-h-[220px] w-full object-cover transition duration-500 group-hover:scale-105"
+              className="h-full min-h-[220px] w-full object-contain transition duration-500 group-hover:scale-[1.02]"
             />
           ) : (
             <div className="flex h-full min-h-[220px] items-center justify-center text-[var(--gold)]">
