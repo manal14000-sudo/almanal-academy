@@ -423,18 +423,11 @@ export default function HomePage() {
                   onClick={() => chooseCategory(category.slug)}
                   className="dive-card group overflow-hidden rounded-[22px] bg-[var(--card)] text-right"
                 >
-                  <div className="relative aspect-[16/10] overflow-hidden bg-[var(--s3)]">
-                    {category.image_url ? (
-                      <img
-                        src={category.image_url}
-                        alt={category.title}
-                        className="h-full w-full object-contain transition duration-500 group-hover:scale-[1.02]"
-                      />
-                    ) : (
-                      <div className="flex h-full items-center justify-center text-[var(--gold)]">
-                        <GraduationCap size={40} />
-                      </div>
-                    )}
+                  <div
+                    className="relative flex aspect-[16/10] items-center justify-center overflow-hidden"
+                    style={{ backgroundColor: ["#0a4f8f", "#2fb59a", "#0060b0", "#0a7bd0", "#2f9ccf"][Math.max(0, categories.findIndex((c) => c.id === category.id)) % 5] }}
+                  >
+                    <span className="text-6xl" aria-hidden="true">{["📈", "🌱", "💼", "💻", "📚"][Math.max(0, categories.findIndex((c) => c.id === category.id)) % 5]}</span>
                   </div>
                   <div className="p-5">
                     <h3 className="min-h-[56px] text-lg font-bold leading-7">{category.title}</h3>
