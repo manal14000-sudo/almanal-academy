@@ -1603,7 +1603,7 @@ function StudentCourseCard({
 }) {
   return (
     <article className="overflow-hidden rounded-3xl border border-[#cfe0dc] bg-white shadow-sm">
-      <div className="relative aspect-[16/9] bg-[#e6efed]">
+      <div className="relative aspect-[16/9] bg-[#0f2548]">
         {course.image_url ? (
           <img
             src={
@@ -1612,7 +1612,7 @@ function StudentCourseCard({
             alt={
               course.title
             }
-            className="h-full w-full object-cover"
+            className="h-full w-full object-contain"
           />
         ) : (
           <div className="flex h-full items-center justify-center">
