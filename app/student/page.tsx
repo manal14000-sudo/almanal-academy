@@ -158,7 +158,10 @@ type OpenCourse = {
   image_url: string | null;
   start_at: string | null;
   training_hours: number | string | null;
+  category: string | null;
 };
+
+const OPEN_CATS = ["التطوير المهني", "تطوير الذات", "التداول والأسواق المالية"];
 
 type StudentCourse = {
   registration: Registration;
@@ -334,6 +337,7 @@ function calculateCourseProgress(
 export default function StudentDashboardPage() {
   const giftsAccess = useGiftsAccess();
   const [openCourses, setOpenCourses] = useState<OpenCourse[]>([]);
+  const [openCat, setOpenCat] = useState<string>(OPEN_CATS[0]);
   const router =
     useRouter();
 
@@ -478,7 +482,7 @@ export default function StudentDashboardPage() {
       /* البرامج المنشورة المفتوحة للتسجيل (تظهر لكل متدربة) */
       try {
         const openResponse = await fetch(
-          `${supabaseUrl}/rest/v1/courses?status=eq.published&is_visible=eq.true&registration_open=eq.true&select=id,title,short_description,training_type,price,image_url,start_at,training_hours&order=start_at.asc.nullslast`,
+          `${supabaseUrl}/rest/v1/courses?status=eq.published&is_visible=eq.true&registration_open=eq.true&select=id,title,short_description,training_type,price,image_url,start_at,training_hours,category&order=start_at.asc.nullslast`,
           { headers, cache: "no-store" }
         );
         if (openResponse.ok) {
@@ -1260,15 +1264,31 @@ export default function StudentDashboardPage() {
           const registeredIds = new Set(registrations.map((r) => r.course_id));
           const available = openCourses.filter((c) => !registeredIds.has(c.id));
           if (!available.length) return null;
+          const shown = available.filter((c) => (c.category || "التطوير المهني") === openCat);
           return (
             <section id="open-courses" className="mt-8 scroll-mt-28">
               <div className="mb-5">
                 <h2 className="text-2xl font-bold">البرامج المتاحة للتسجيل</h2>
-                <p className="mt-1 text-sm text-[#758397]">اختاري البرنامج المناسب لك وسجّلي فيه.</p>
+                <p className="mt-1 text-sm text-[#758397]">اختاري التصنيف الذي يهمّك لتظهر لك برامجه.</p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {OPEN_CATS.map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setOpenCat(cat)}
+                      className={`rounded-full border px-5 py-2 text-sm font-bold transition ${openCat === cat ? "border-[#0f4a57] bg-[#0f4a57] text-white" : "border-[#d6e3e1] bg-white text-[#0f4a57] hover:bg-[#f2f7f6]"}`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-                {available.map((c) => {
+                {shown.length === 0 && (
+                  <p className="col-span-full rounded-2xl border border-dashed border-[#d6e3e1] p-8 text-center text-sm text-[#758397]">لا توجد برامج متاحة في هذا التصنيف حاليًا، ستُضاف قريبًا بإذن الله.</p>
+                )}
+                {shown.map((c) => {
                   const priceNum = Number(c.price ?? 0);
                   return (
                     <Link
