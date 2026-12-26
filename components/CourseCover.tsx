@@ -12,12 +12,23 @@ export default function CourseCover({
 }) {
   if (src) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={src}
-        alt={title}
-        className={`h-full w-full object-cover ${className}`}
-      />
+      <div className={`relative h-full w-full overflow-hidden bg-[#0f2548] ${className}`}>
+        {/* خلفية ضبابية بنفس ألوان الصورة، تملأ أي فراغ جانبي */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={src}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full scale-110 object-cover opacity-70 blur-xl"
+        />
+        {/* الصورة كاملة بدون أي قص */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={src}
+          alt={title}
+          className="relative z-10 h-full w-full object-contain"
+        />
+      </div>
     );
   }
 
