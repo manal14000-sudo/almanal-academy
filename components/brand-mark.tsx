@@ -37,9 +37,10 @@ export function BrandMark({
         </radialGradient>
       </defs>
       <rect x="2" y="2" width="116" height="116" rx="30" fill={`url(#${gid}d)`} />
-      <path d={wave(32)} fill="none" stroke="#b8d4f5" strokeWidth="6.5" strokeLinecap="round" />
-      <path d={wave(48)} fill="none" stroke="#73a3dd" strokeWidth="6.5" strokeLinecap="round" opacity="0.85" />
-      <path d={wave(64)} fill="none" stroke="#1f5aaa" strokeWidth="6.5" strokeLinecap="round" opacity="0.9" />
+      <path d={wave(20)} fill="none" stroke="#e6f6ff" strokeWidth="5.5" strokeLinecap="round" />
+      <path d={wave(35)} fill="none" stroke="#8fd3f4" strokeWidth="5.5" strokeLinecap="round" />
+      <path d={wave(50)} fill="none" stroke="#2fb59a" strokeWidth="5.5" strokeLinecap="round" />
+      <path d={wave(65)} fill="none" stroke="#0a7bd0" strokeWidth="5.5" strokeLinecap="round" />
       <circle className="brand-glow" cx="60" cy="90" r="24" fill={`url(#${gid}g)`} />
       <circle cx="60" cy="90" r="13" fill={`url(#${gid})`} />
       <ellipse cx="55.5" cy="85" rx="4" ry="2.6" fill="#fff" transform="rotate(-30 55.5 85)" />
