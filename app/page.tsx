@@ -456,75 +456,24 @@ export default function HomePage() {
       {/* ٣٠ م: البرامج */}
       <section id="training-programs" className="scroll-mt-24 bg-[var(--s3)] py-14 text-[var(--s3-ink)] sm:py-16">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-10">
-          <div className="mb-7 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <span className="dive-depth text-[var(--s3-mut)]">البرامج التدريبية</span>
-              <h2 className="dive-title mt-2 text-3xl sm:text-4xl">البرامج والدورات القادمة</h2>
-              <p className="mt-3 text-[var(--s3-mut)]">
-                فتح البرنامج للاطلاع على الأهداف والمحاور والمواعيد والرسوم.
-              </p>
-            </div>
-            <div className="relative w-full lg:max-w-sm">
-              <Search size={18} className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--mut)]" />
-              <input
-                value={searchText}
-                onChange={(event) => setSearchText(event.target.value)}
-                placeholder="البحث عن برنامج تدريبي..."
-                aria-label="البحث عن برنامج تدريبي"
-                className="w-full rounded-full border border-[var(--line)] bg-[var(--card)] py-3 pl-4 pr-11 text-[var(--ink)] outline-none placeholder:text-[var(--mut)] focus:border-[var(--gold)]"
-              />
-            </div>
-          </div>
-
-          <div className="mb-8 flex gap-2 overflow-x-auto pb-2">
-            {[{ id: "all", slug: "all", title: "جميع البرامج" }, ...categories].map((category) => (
-              <button
-                type="button"
-                key={category.id}
-                onClick={() => setSelectedCategory(category.slug)}
-                className={`whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-bold transition ${
-                  selectedCategory === category.slug
-                    ? "bg-[var(--gold)] text-[var(--gold-ink)]"
-                    : "border border-[var(--s3-line)] text-[var(--s3-ink)]"
-                }`}
-              >
-                {category.title}
-              </button>
-            ))}
-          </div>
-
-          {loading ? (
-            <div className="flex min-h-[260px] items-center justify-center">
-              <div className="text-center">
-                <Loader2 size={34} className="mx-auto animate-spin text-[var(--gold)]" />
-                <p className="mt-4 font-bold">جاري تحميل البرامج...</p>
-              </div>
-            </div>
-          ) : featuredCourses.length === 0 ? (
-            <div className="rounded-3xl border border-dashed border-[var(--s3-line)] px-6 py-16 text-center">
-              <BookOpen size={44} className="mx-auto text-[var(--gold)]" />
-              <h3 className="mt-5 text-xl font-bold">لا توجد برامج منشورة في هذا المجال حاليًا</h3>
-              <p className="mt-2 text-sm leading-7 text-[var(--s3-mut)]">ستظهر هنا البرامج التي يتم نشرها من لوحة المدربة.</p>
-            </div>
-          ) : (
-            <div className="grid gap-6 lg:grid-cols-2">
-              {featuredCourses.map((course) => (
-                <CourseCard key={course.id} course={course} />
-              ))}
-            </div>
-          )}
-
-          {filteredCourses.length > 6 && (
-            <div className="mt-10 text-center">
-              <Link
-                href="/courses"
-                className="inline-flex items-center gap-2 rounded-full bg-[var(--gold)] px-6 py-3.5 font-bold text-[var(--gold-ink)]"
-              >
-                عرض جميع الدورات
-                <ArrowLeft size={17} />
-              </Link>
-            </div>
-          )}
+          <Link
+            href="/courses"
+            className="group flex flex-col items-center gap-5 rounded-[28px] bg-[var(--s4-card)] p-8 text-center transition hover:-translate-y-1 sm:flex-row sm:gap-8 sm:p-10 sm:text-right"
+          >
+            <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-[var(--gold)] text-[var(--gold-ink)]">
+              <GraduationCap size={40} />
+            </span>
+            <span className="flex-1">
+              <span className="dive-depth block">سجّلي الآن</span>
+              <span className="dive-title mt-2 block text-3xl sm:text-4xl">الدورات المتاحة للتسجيل</span>
+              <span className="mt-3 block text-base leading-8 text-[var(--s3-mut)]">
+                تعرّفي على البرامج المتاحة حاليًا وسجّلي في البرنامج المناسب لك.
+              </span>
+            </span>
+            <span className="inline-flex items-center gap-2 rounded-full bg-[var(--gold)] px-7 py-3 text-lg font-bold text-[var(--gold-ink)]">
+              عرض الدورات <ArrowLeft size={18} />
+            </span>
+          </Link>
         </div>
       </section>
 
