@@ -90,7 +90,7 @@ export default function ReportsPage() {
             cache: "no-store",
           }),
         ]);
-        if (r.status === 401) throw new Error("انتهت الجلسة. سجلي الدخول مرة أخرى.");
+        if (r.status === 401) throw new Error("انتهت الجلسة. يُرجى تسجيل الدخول مرة أخرى.");
         if (!r.ok || !c.ok) throw new Error("تعذر تحميل التقارير.");
         setRegs(await r.json());
         setCourses(await c.json());
@@ -218,7 +218,7 @@ export default function ReportsPage() {
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="ابحثي باسم الدورة"
+              placeholder="البحث باسم الدورة"
               className="w-full rounded-xl border border-[#cfe0dc] py-2.5 pr-9 pl-3 text-sm outline-none"
             />
           </div>

@@ -1207,7 +1207,7 @@ export default function StudentDashboardPage() {
                       0}{" "}
                     نقطة
                   </strong>
-                  . تابعي تقدمك في النجوم والمكافآت ونتائج السحوبات.
+                  . متابعة تقدمك في النجوم والمكافآت ونتائج السحوبات.
                 </p>
 
                 <Link
@@ -1726,7 +1726,7 @@ function LiveFloatingBadge({ courses }: { courses: Course[] }) {
                   isLive ? "bg-red-600" : "bg-[#2a6670]"
                 }`}
               >
-                🔴 انضمي للقاعة الآن
+                🔴 الانضمام للقاعة الآن
               </a>
             ) : (
               <p className="mt-3 text-xs text-[#4a6470]">

@@ -54,11 +54,11 @@ function toWhatsappNumber(phone: string | null) {
 const DEFAULT_MESSAGE =
   "السلام عليكم ورحمة الله وبركاته 🌸\n" +
   "أهلًا {الاسم}، يسعدنا إعلامك بدورتنا الجديدة:\n" +
-  "📌 اكتبي هنا اسم الدورة وموعدها\n\n" +
+  "📌 اسم الدورة هنا وموعدها\n\n" +
   "التفاصيل والتسجيل:\n" +
   "https://aamaq-academy.vercel.app/courses\n\n" +
   "منال النمري\nأعماق للتدريب والتطوير\n" +
-  "لإيقاف وصول الرسائل: ردّي بكلمة «إيقاف».";
+  "لإيقاف وصول الرسائل: الرد بكلمة «إيقاف».";
 
 export default function CampaignsPage() {
   const [profiles, setProfiles] = useState<Profile[]>([]);
@@ -239,7 +239,7 @@ export default function CampaignsPage() {
           <div>
             <h1 className="text-2xl font-extrabold">الجمهور والحملات</h1>
             <p className="text-sm text-[#4a6470]">
-              أرسلي أحدث البرامج للمتدربات اللاتي وافقن على استقبال العروض فقط.
+              إرسال أحدث البرامج للمتدربين الموافقين على استقبال العروض فقط.
             </p>
           </div>
         </div>
@@ -330,13 +330,13 @@ export default function CampaignsPage() {
                 />
                 <span>
                   <b>رسالة لمتدربات البرنامج المختار</b> (تشمل كل المسجّلات حتى من لم توافق على
-                  العروض). اختاري البرنامج من القائمة أعلاه أولًا.
+                  العروض). يُرجى اختيار البرنامج من القائمة أعلاه أولًا.
                 </span>
               </label>
               <label className="mb-2 block text-sm font-bold">
                 نص الحملة{" "}
                 <span className="text-xs font-normal text-[#4a6470]">
-                  (استخدمي {"{الاسم}"} ليُستبدل باسم كل متدربة)
+                  (استخدام {"{الاسم}"} ليُستبدل باسم كل متدربة)
                 </span>
               </label>
               <textarea
@@ -409,7 +409,7 @@ export default function CampaignsPage() {
                 )}
               </div>
               <p className="mt-3 text-xs leading-6 text-[#4a6470]">
-                عند إرسال البريد الجماعي ضعي الإيميلات في خانة «نسخة مخفية (Bcc)» حتى لا ترى
+                عند إرسال البريد الجماعي توضع الإيميلات في خانة «نسخة مخفية (Bcc)» حتى لا ترى
                 المتدربات عناوين بعضهن.
               </p>
             </div>

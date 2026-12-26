@@ -1003,7 +1003,7 @@ export default function CourseExportsPage() {
             </h1>
 
             <p className="mt-3 max-w-3xl text-sm leading-7 text-[#4a6470]">
-              اختاري المجموعة، ثم حمّلي ملف Excel مستقل لكل باقة. لن تختلط بيانات الباقات أو المجموعات مع بعضها.
+              اختيار المجموعة، ثم تحميل ملف Excel مستقل لكل باقة. لن تختلط بيانات الباقات أو المجموعات مع بعضها.
             </p>
           </div>
 
@@ -1049,7 +1049,7 @@ export default function CourseExportsPage() {
 
             <div>
               <h2 className="font-bold">
-                اختر المجموعة
+                اختيار المجموعة
               </h2>
 
               <p className="mt-1 text-xs text-[#4a6470]">
@@ -1198,7 +1198,7 @@ export default function CourseExportsPage() {
               />
 
               <p className="mt-4 font-bold">
-                اختاري مجموعة أولًا
+                اختيار مجموعة أولًا
               </p>
             </div>
           ) : packages.length ===

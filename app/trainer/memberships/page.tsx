@@ -212,7 +212,7 @@ export default function MembershipsPage() {
       !accessToken
     ) {
       setError(
-        "انتهت جلسة الدخول. فضلاً سجلي الدخول مرة أخرى."
+        "انتهت جلسة الدخول. يُرجى تسجيل الدخول مرة أخرى."
       );
 
       return;
@@ -390,7 +390,7 @@ export default function MembershipsPage() {
                 onChange={(event) =>
                   setSearch(event.target.value)
                 }
-                placeholder="ابحث بالاسم أو البريد أو رقم الجوال..."
+                placeholder="البحث بالاسم أو البريد أو رقم الجوال..."
                 className="input-style pr-12"
               />
             </div>

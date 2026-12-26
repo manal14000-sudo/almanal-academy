@@ -561,7 +561,7 @@ export default function CoursePackagesPage() {
 
     if (!packageName) {
       setError(
-        "اكتبي اسم الباقة."
+        "كتابة اسم الباقة."
       );
 
       return;
@@ -946,7 +946,7 @@ export default function CoursePackagesPage() {
               </h1>
 
               <p className="mt-2 text-sm leading-7 text-[#4a6470]">
-                اختاري اسم الباقة ثم حددي السعر والمزايا المناسبة لهذا البرنامج.
+                اختيار اسم الباقة ثم تحديد السعر والمزايا المناسبة لهذا البرنامج.
               </p>
             </div>
 
@@ -1275,7 +1275,7 @@ export default function CoursePackagesPage() {
                     />
 
                     <p className="mt-2 text-xs leading-6 text-[#4a6470]">
-                      اتركيه فارغًا إذا لم يكن هناك حد زمني.
+                      تركه فارغًا إذا لم يكن هناك حد زمني.
                     </p>
                   </Field>
                 )}
@@ -1350,7 +1350,7 @@ export default function CoursePackagesPage() {
                 </h2>
 
                 <p className="mt-2 text-sm leading-7 text-[#4a6470]">
-                  أضيفي أول باقة وحددي سعرها ومزاياها لهذا البرنامج.
+                  إضافة أول باقة وتحديد سعرها ومزاياها لهذا البرنامج.
                 </p>
               </div>
             ) : (

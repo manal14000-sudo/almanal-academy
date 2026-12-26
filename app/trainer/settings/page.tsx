@@ -875,7 +875,7 @@ export default function SettingsPage() {
                 }
                 rows={5}
                 className="input-style resize-none"
-                placeholder="اكتبي تعليمات التحويل..."
+                placeholder="كتابة تعليمات التحويل..."
               />
             </SettingsCard>
           </section>

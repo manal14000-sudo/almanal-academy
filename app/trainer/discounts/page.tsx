@@ -72,7 +72,7 @@ export default function DiscountsPage() {
         const body = await res.json().catch(() => null);
         const msg: string = body?.message || "تعذر تنفيذ العملية.";
         if (msg.includes("duplicate") || msg.includes("discount_codes_code_uq")) {
-          throw new Error("هذا الكود مستخدم مسبقًا، اختاري كودًا آخر.");
+          throw new Error("هذا الكود مستخدم مسبقًا، يُرجى اختيار كود آخر.");
         }
         throw new Error(msg);
       }
@@ -119,8 +119,8 @@ export default function DiscountsPage() {
     setMessage("");
     const cleaned = code.trim().toUpperCase();
     const amt = Number(amount);
-    if (!cleaned) return setError("أدخلي الكود.");
-    if (!amt || amt <= 0) return setError("أدخلي مبلغ الخصم بالريال.");
+    if (!cleaned) return setError("إدخال الكود.");
+    if (!amt || amt <= 0) return setError("إدخال مبلغ الخصم بالريال.");
     setSaving(true);
     try {
       await api("discount_codes", {
@@ -202,7 +202,7 @@ export default function DiscountsPage() {
           <div>
             <h1 className="text-2xl font-extrabold">أكواد الخصم</h1>
             <p className="text-sm text-[#4a6470]">
-              حددي مبلغ الخصم وعدد المتدربات المستفيدات (مثل أول 30 متدربة) لتحفيز التسجيل المبكر.
+              تحديد مبلغ الخصم وعدد المتدربين المستفيدين (مثل أول 30 متدربًا) لتحفيز التسجيل المبكر.
             </p>
           </div>
         </div>
@@ -272,7 +272,7 @@ export default function DiscountsPage() {
 
           <div>
             <label className="mb-2 block text-sm font-bold">
-              عدد المتدربات المستفيدات (اتركيه فارغًا لغير محدود)
+              عدد المتدربين المستفيدين (تركه فارغًا لغير محدود)
             </label>
             <input
               type="number"

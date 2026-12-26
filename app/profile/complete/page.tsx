@@ -622,7 +622,7 @@ export default function CompleteProfilePage() {
       !lastName.trim()
     ) {
       setError(
-        "فضلاً أدخل الاسم الأول والثاني والثالث والأخير (اللقب)."
+        "يُرجى إدخال الاسم الأول والثاني والثالث والأخير (اللقب)."
       );
 
       return;
@@ -632,7 +632,7 @@ export default function CompleteProfilePage() {
       !nationalId.trim()
     ) {
       setError(
-        "فضلاً أدخل رقم الهوية / السجل المدني."
+        "يُرجى إدخال رقم الهوية / السجل المدني."
       );
 
       return;
@@ -642,7 +642,7 @@ export default function CompleteProfilePage() {
       !phone.trim()
     ) {
       setError(
-        "فضلاً أدخل رقم الجوال."
+        "يُرجى إدخال رقم الجوال."
       );
 
       return;
@@ -650,7 +650,7 @@ export default function CompleteProfilePage() {
 
     if (!birthDate) {
       setError(
-        "فضلاً اختر تاريخ الميلاد."
+        "يُرجى اختيار تاريخ الميلاد."
       );
 
       return;
@@ -658,14 +658,14 @@ export default function CompleteProfilePage() {
 
     if (!gender) {
       setError(
-        "فضلاً اختر النوع."
+        "يُرجى اختيار النوع."
       );
 
       return;
     }
 
     if (!nationality) {
-      setError("فضلاً اختر الجنسية.");
+      setError("يُرجى اختيار الجنسية.");
 
       return;
     }
@@ -674,7 +674,7 @@ export default function CompleteProfilePage() {
       !qualification
     ) {
       setError(
-        "فضلاً اختر المؤهل العلمي."
+        "يُرجى اختيار المؤهل العلمي."
       );
 
       return;
@@ -1104,7 +1104,7 @@ export default function CompleteProfilePage() {
                         .value
                     )
                   }
-                  placeholder="أدخل رقم الهوية"
+                  placeholder="إدخال رقم الهوية"
                   className="input-style pr-12"
                   required
                   inputMode="numeric"
@@ -1201,7 +1201,7 @@ export default function CompleteProfilePage() {
                 className="input-style"
                 required
               >
-                <option value="">اختر الجنسية</option>
+                <option value="">اختيار الجنسية</option>
 
                 {NATIONALITIES.map((item) => (
                   <option key={item} value={item}>
@@ -1237,7 +1237,7 @@ export default function CompleteProfilePage() {
                   required
                 >
                   <option value="">
-                    اختر المؤهل العلمي
+                    اختيار المؤهل العلمي
                   </option>
 
                   {qualificationOptions.map(

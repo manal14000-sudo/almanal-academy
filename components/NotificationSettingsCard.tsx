@@ -82,7 +82,7 @@ export default function NotificationSettingsCard() {
       if (!r.ok) throw new Error();
       setMsg("تم حفظ إعدادات التنبيهات.");
     } catch {
-      setErr("تعذر الحفظ. حاولي مرة أخرى.");
+      setErr("تعذر الحفظ. يُرجى المحاولة مرة أخرى.");
     } finally {
       setSaving(false);
     }
@@ -120,7 +120,7 @@ export default function NotificationSettingsCard() {
               className="mt-1 w-full rounded-xl border border-[#cfe0dc] px-3 py-2.5 text-sm outline-none focus:border-[#2a6670]"
             />
             <span className="mt-1 block text-xs font-normal text-[#4a6470]">
-              تقدرين تغيّرينه في أي وقت. اتركيه فارغًا لإيقاف كل التنبيهات.
+              يمكن تغييره في أي وقت. يُرجى تركه فارغًا لإيقاف كل التنبيهات.
             </span>
           </label>
 

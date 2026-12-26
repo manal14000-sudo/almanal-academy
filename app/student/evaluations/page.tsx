@@ -68,7 +68,7 @@ function EvalForm({ item, onDone }: { item: Item; onDone: () => void }) {
 
   async function submit() {
     if (!overall) {
-      setErr("اختاري تقييمك العام للدورة أولًا.");
+      setErr("اختيار تقييمك العام للدورة أولًا.");
       return;
     }
     setBusy(true);
@@ -105,7 +105,7 @@ function EvalForm({ item, onDone }: { item: Item; onDone: () => void }) {
   return (
     <div className="mt-4 grid gap-3 border-t border-[#f0e8da] pt-4">
       <p className="text-xs leading-6 text-[#4a6470]">
-        قيّمي كل بند من 1 إلى 5 نجوم. اتركي البند بدون تقييم إذا لا ينطبق عليك.
+        تقييم كل بند من 1 إلى 5 نجوم. يُرجى ترك البند بدون تقييم إذا لا ينطبق عليك.
       </p>
 
       {sections.map((sec) => (
@@ -131,7 +131,7 @@ function EvalForm({ item, onDone }: { item: Item; onDone: () => void }) {
       </div>
 
       <div className="flex items-center justify-between gap-3">
-        <span className="text-sm font-bold">هل ترشّحين الدورة لغيرك؟</span>
+        <span className="text-sm font-bold">هل الدورة تستحق الترشيح لغيرك؟</span>
         <div className="flex gap-2">
           {[
             [true, "نعم"],
@@ -157,7 +157,7 @@ function EvalForm({ item, onDone }: { item: Item; onDone: () => void }) {
         value={comment}
         onChange={(e) => setComment(e.target.value)}
         rows={4}
-        placeholder="ما الذي أعجبك؟ وما الذي تقترحين تحسينه؟ (اختياري)"
+        placeholder="ما الذي أعجبك؟ وما اقتراحاتك للتحسين؟ (اختياري)"
         className="input-style w-full leading-7"
       />
 
@@ -241,7 +241,7 @@ export default function StudentEvaluationsPage() {
           </div>
         ) : items.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-[#cfe0dc] bg-white p-8 text-center leading-8 text-[#4a6470]">
-            لا توجد دورات متاحة للتقييم الآن. يفتح التقييم بعد انتهاء الدورة التي سجّلتِ فيها.
+            لا توجد دورات متاحة للتقييم الآن. يفتح التقييم بعد انتهاء الدورة المسجّلة لك.
           </div>
         ) : (
           <div className="grid gap-3">
@@ -261,7 +261,7 @@ export default function StudentEvaluationsPage() {
                     onClick={() => setOpen(open === it.course_id ? null : it.course_id)}
                     className="rounded-xl border border-[#2a6670] px-4 py-2 text-sm font-bold text-[#2a6670]"
                   >
-                    {open === it.course_id ? "إغلاق" : it.evaluated ? "تعديل تقييمي" : "قيّمي الدورة"}
+                    {open === it.course_id ? "إغلاق" : it.evaluated ? "تعديل تقييمي" : "تقييم الدورة"}
                   </button>
                 </div>
                 {open === it.course_id && (

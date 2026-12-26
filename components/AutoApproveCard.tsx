@@ -37,7 +37,7 @@ export function AutoApproveCard({ onChanged }: { onChanged?: () => void }) {
 
   const call = useCallback(async (fn: string, body: object) => {
     const t = token();
-    if (!supabaseUrl || !supabaseKey || !t) throw new Error("انتهت الجلسة، سجّلي الدخول من جديد.");
+    if (!supabaseUrl || !supabaseKey || !t) throw new Error("انتهت الجلسة، يُرجى تسجيل الدخول من جديد.");
     const r = await fetch(`${supabaseUrl}/rest/v1/rpc/${fn}`, {
       method: "POST",
       headers: {
@@ -123,7 +123,7 @@ export function AutoApproveCard({ onChanged }: { onChanged?: () => void }) {
           ? "أي عضو جديد يدخل المنصة مباشرة، ويبقى ذلك حتى تضغطي «إيقاف الآن». التسجيل في البرامج وتأكيد الدفع يبقى بموافقتك."
           : active && until
           ? `أي عضو جديد يدخل مباشرة حتى ${formatUntil(until)}، وبعدها يرجع القبول اليدوي تلقائيًا.`
-          : "الأعضاء الجدد ينتظرون موافقتك. فعّلي القبول التلقائي لمدة محددة إذا توقعتِ تسجيلات كثيرة."}
+          : "الأعضاء الجدد ينتظرون موافقتك. يُرجى تفعيل القبول التلقائي لمدة محددة عند توقع تسجيلات كثيرة."}
       </p>
 
       <div className="mt-4 flex flex-wrap gap-2">

@@ -22,14 +22,14 @@ const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 function signupErrorMessage(code: string, msg: string) {
   const m = `${code} ${msg}`.toLowerCase();
   if (m.includes("rate_limit") || m.includes("rate limit") || m.includes("security purposes"))
-    return "المحاولات كثيرة الآن، انتظري دقيقة ثم أعيدي المحاولة.";
+    return "المحاولات كثيرة الآن، يُرجى الانتظار دقيقة ثم إعادة المحاولة.";
   if (m.includes("weak_password") || m.includes("password"))
-    return "كلمة المرور ضعيفة. استخدمي 8 خانات على الأقل مع حروف وأرقام.";
+    return "كلمة المرور ضعيفة. يُرجى استخدام 8 خانات على الأقل مع حروف وأرقام.";
   if (m.includes("already") || m.includes("registered"))
-    return "هذا البريد مسجّل مسبقًا. سجّلي الدخول أو استخدمي «نسيت كلمة المرور».";
+    return "هذا البريد مسجّل مسبقًا. يُرجى تسجيل الدخول أو استخدام «نسيت كلمة المرور».";
   if (m.includes("email") && m.includes("invalid"))
     return "البريد الإلكتروني غير صحيح.";
-  return "تعذّر إنشاء الحساب. تأكدي من البيانات وأعيدي المحاولة.";
+  return "تعذّر إنشاء الحساب. يُرجى التأكد من البيانات وإعادة المحاولة.";
 }
 
 function getSafeNextPath() {
@@ -192,7 +192,7 @@ export default function RegisterPage() {
         result.user.identities.length === 0
       ) {
         throw new Error(
-          "هذا البريد مسجّل مسبقًا. سجّلي الدخول أو استخدمي «نسيت كلمة المرور»."
+          "هذا البريد مسجّل مسبقًا. يُرجى تسجيل الدخول أو استخدام «نسيت كلمة المرور»."
         );
       }
 
@@ -264,12 +264,12 @@ export default function RegisterPage() {
           <p className="mt-3 leading-8 text-[var(--mut)]">
             شكرًا لك. تم إنشاء حسابك.
             {needsConfirm &&
-              " أرسلنا لك رسالة على بريدك الإلكتروني، افتحيها واضغطي رابط التأكيد أولًا (وراجعي البريد غير الهام)."}
+              " أرسلنا لك رسالة على بريدك الإلكتروني، يُرجى فتحها والضغط على رابط التأكيد أولًا (مع مراجعة البريد غير الهام)."}
             {" "}
             إذا كانت عضويتك بانتظار موافقة
             الإدارة فسيظهر لك ذلك عند تسجيل
-            الدخول، وبعد الموافقة تدخلين
-            وتستكملين بياناتك الشخصية.
+            الدخول، وبعد الموافقة يتم الدخول
+            واستكمال بياناتك الشخصية.
           </p>
 
           {nextPath && (
@@ -281,7 +281,7 @@ export default function RegisterPage() {
               <p className="mt-2 text-sm leading-7 text-[var(--chip-ink)]">
                 بعد اعتماد العضوية وتسجيل
                 الدخول سنعيدك إلى البرنامج
-                الذي اخترته حتى تكمل
+                الذي اخترته حتى إكمال
                 التسجيل.
               </p>
             </div>
@@ -336,11 +336,11 @@ export default function RegisterPage() {
             </div>
 
             <h2 className="max-w-xl text-4xl font-bold leading-[1.4]">
-              ابدأ رحلتك التدريبية معنا
+              بدء رحلتك التدريبية معنا
             </h2>
 
             <p className="mt-5 max-w-xl text-lg leading-8 text-white/75">
-              سجّل طلب العضوية الآن، وبعد
+              تسجيل طلب العضوية الآن، وبعد
               اعتماد الطلب يمكنك استكمال
               بياناتك والدخول إلى الدورات
               التدريبية المتاحة.
@@ -388,7 +388,7 @@ export default function RegisterPage() {
               </h1>
 
               <p className="mt-3 leading-7 text-[var(--mut)]">
-                أدخل بيانات التواصل الأساسية،
+                إدخال بيانات التواصل الأساسية،
                 وسيتم إرسال الطلب إلى الإدارة
                 للمراجعة والاعتماد.
               </p>
@@ -568,7 +568,7 @@ export default function RegisterPage() {
                   type="password"
                   value={password2}
                   onChange={(e) => setPassword2(e.target.value)}
-                  placeholder="أعيدي كتابة كلمة المرور"
+                  placeholder="إعادة كتابة كلمة المرور"
                   id="register-password-confirm"
                   name="confirm-password"
                   className="input-style"

@@ -555,7 +555,7 @@ export default function TrainerPage() {
             {/* المساعدة */}
             <div className="m-5 rounded-2xl bg-[#1d3540] p-5 text-white">
               <div className="mb-2 text-lg font-bold">
-                تحتاجين إلى مساعدة؟
+                هل تلزم مساعدة؟
               </div>
 
               <p className="mb-4 text-sm leading-6 text-white/70">
@@ -563,7 +563,7 @@ export default function TrainerPage() {
               </p>
 
               <button className="w-full rounded-xl bg-[#2a6670] px-4 py-2.5 font-semibold transition hover:bg-[#a9782f]">
-                تواصلي معنا
+                التواصل معنا
               </button>
             </div>
           </div>

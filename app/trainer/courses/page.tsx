@@ -532,7 +532,7 @@ export default function CoursesPage() {
             </h2>
 
             <p className="mt-2 text-sm text-[#4a6470]">
-              جرّبي تغيير البحث أو
+              تجربة تغيير البحث أو
               التصفية.
             </p>
           </div>

@@ -650,7 +650,7 @@ export default function WinnerShow({
               onClick={start}
               className="mt-8 rounded-3xl bg-[#e3c27e] px-14 py-6 text-2xl font-bold text-[#1d3540] shadow-xl transition hover:scale-105"
             >
-              🎁 ابدئي الكشف عن الفائزات
+              🎁 بدء الكشف عن الفائزات
             </button>
 
             <div className="mt-6">

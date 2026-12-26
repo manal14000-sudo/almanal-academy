@@ -72,7 +72,7 @@ export default function TrainerAdsPage() {
     const token = getAccessToken();
 
     if (!supabaseUrl || !supabaseKey || !token) {
-      throw new Error("انتهت جلسة تسجيل الدخول. سجّلي الدخول مرة أخرى.");
+      throw new Error("انتهت جلسة تسجيل الدخول. يُرجى تسجيل الدخول مرة أخرى.");
     }
 
     return {
@@ -199,7 +199,7 @@ export default function TrainerAdsPage() {
           `أضفت أول ${room} صور فقط، لأن الحد ${MAX_AD_SLIDES} شرائح لكل إعلان.`
         );
       } else {
-        setSuccess("تم رفع الصور. اضغطي «حفظ الإعلان» لتظهر في الموقع.");
+        setSuccess("تم رفع الصور. يُرجى الضغط على «حفظ الإعلان» لتظهر في الموقع.");
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : "تعذر رفع الصورة.");
@@ -216,12 +216,12 @@ export default function TrainerAdsPage() {
     const link = safeAdLink(linkText);
 
     if (linkText && !link) {
-      setError("الرابط غير صحيح. اكتبيه مثل example.com أو https://example.com");
+      setError("الرابط غير صحيح. يُرجى مثاله example.com أو https://example.com");
       return;
     }
 
     if (ad.is_active && ad.slides.length === 0) {
-      setError("أضيفي صورة واحدة على الأقل قبل تفعيل الإعلان.");
+      setError("إضافة صورة واحدة على الأقل قبل تفعيل الإعلان.");
       return;
     }
 
@@ -260,7 +260,7 @@ export default function TrainerAdsPage() {
       setSuccess(
         ad.is_active
           ? `تم حفظ الإعلان ${ad.slot}، وهو ظاهر الآن في الصفحة الرئيسية.`
-          : `تم حفظ الإعلان ${ad.slot}، وهو مخفي حتى تفعّليه.`
+          : `تم حفظ الإعلان ${ad.slot}، وهو مخفي حتى تفعيله.`
       );
     } catch (e) {
       setError(e instanceof Error ? e.message : "تعذر حفظ الإعلان.");
@@ -367,7 +367,7 @@ export default function TrainerAdsPage() {
                       className="input-style"
                     />
                     <span className="text-xs font-medium text-[#4a6470]">
-                      إذا تركتيه فارغًا تظهر الصور فقط بدون نقر.
+                      عند تركه فارغًا تظهر الصور فقط بدون نقر.
                     </span>
                   </label>
 
@@ -488,7 +488,7 @@ export default function TrainerAdsPage() {
                         ) : (
                           <ImagePlus size={18} />
                         )}
-                        إضافة صور (تقدرين تختارين أكثر من صورة)
+                        إضافة صور (يمكن اختيار أكثر من صورة)
                         <input
                           type="file"
                           accept="image/*"

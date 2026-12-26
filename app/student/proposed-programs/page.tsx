@@ -718,7 +718,7 @@ export default function StudentProposedProgramsPage() {
               </h1>
 
               <p className="mt-3 max-w-3xl text-sm leading-7 text-white/80">
-                استعرض البرامج التدريبية المقترحة وحدد درجة اهتمامك بها، ونوع التدريب والوقت المناسب لك.
+                استعراض البرامج التدريبية المقترحة وتحديد درجة اهتمامك بها، ونوع التدريب والوقت المناسب لك.
               </p>
             </div>
 
@@ -1061,7 +1061,7 @@ export default function StudentProposedProgramsPage() {
                             className="input-style"
                           >
                             <option value="">
-                              اختر الوقت
+                              اختيار الوقت
                             </option>
 
                             <option value="صباحي">
@@ -1097,7 +1097,7 @@ export default function StudentProposedProgramsPage() {
                               }
                             )
                           }
-                          placeholder="اختياري — اكتب أي ملاحظة عن البرنامج أو المحتوى..."
+                          placeholder="اختياري — كتابة أي ملاحظة عن البرنامج أو المحتوى..."
                           className="input-style resize-none"
                         />
                       </div>

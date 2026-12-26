@@ -802,7 +802,7 @@ export default function RegistrationDetailsPage() {
 
     const confirmed =
       window.confirm(
-        "هل تريد اعتماد السداد وتفعيل تسجيل المتدرب في البرنامج؟"
+        "تأكيد اعتماد السداد وتفعيل تسجيل المتدرب في البرنامج؟"
       );
 
     if (!confirmed) {
@@ -823,7 +823,7 @@ export default function RegistrationDetailsPage() {
 
     const confirmed =
       window.confirm(
-        "هل تريد رفض السداد؟ سيتمكن المتدرب بعد ذلك من رفع إيصال جديد."
+        "تأكيد رفض السداد؟ سيتمكن المتدرب بعد ذلك من رفع إيصال جديد."
       );
 
     if (!confirmed) {
@@ -1602,7 +1602,7 @@ function StatusBanner({
         </p>
 
         <p className="mt-1 text-sm leading-7 text-[#2a6670]">
-          راجعي بيانات التسجيل وإيصال السداد قبل اتخاذ قرار الاعتماد أو الرفض.
+          مراجعة بيانات التسجيل وإيصال السداد قبل اتخاذ قرار الاعتماد أو الرفض.
         </p>
       </div>
     </div>

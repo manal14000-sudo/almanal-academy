@@ -20,7 +20,7 @@ function toHtml(text: string, unsubUrl: string, courseMode: boolean) {
 <p style="font-size:12px;color:#8a96a5">${
     courseMode
       ? "وصلتك هذه الرسالة لأنك مسجّلة في أحد برامج أعماق."
-      : `وصلتك هذه الرسالة لأنك وافقتِ على استقبال برامجنا وعروضنا. 
+      : `وصلتك هذه الرسالة لموافقتك على استقبال برامجنا وعروضنا. 
 <a href="${unsubUrl}" style="color:#9d6d2a">إيقاف استقبال الرسائل</a>`
   }</p></div>`;
 }
@@ -70,11 +70,11 @@ export async function POST(req: Request) {
     test?: boolean;
   };
   if (!subject?.trim() || !message?.trim()) {
-    return NextResponse.json({ error: "اكتبي العنوان والنص." }, { status: 400 });
+    return NextResponse.json({ error: "كتابة العنوان والنص." }, { status: 400 });
   }
 
   if (courseMode && !test && !ids?.length) {
-    return NextResponse.json({ error: "حددي المستلمات أولًا." }, { status: 400 });
+    return NextResponse.json({ error: "تحديد المستلمات أولًا." }, { status: 400 });
   }
 
   // المستلمات: فقط من وافقت، ومن الأسماء المحددة في الفلاتر

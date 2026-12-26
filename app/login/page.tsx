@@ -203,7 +203,7 @@ export default function LoginPage() {
       !email.trim()
     ) {
       setError(
-        "فضلاً اكتبي البريد الإلكتروني."
+        "يُرجى كتابة البريد الإلكتروني."
       );
 
       return;
@@ -211,7 +211,7 @@ export default function LoginPage() {
 
     if (!password) {
       setError(
-        "فضلاً اكتبي كلمة المرور."
+        "يُرجى كتابة كلمة المرور."
       );
 
       return;
@@ -588,7 +588,7 @@ export default function LoginPage() {
             </h2>
 
             <p className="mt-5 max-w-xl text-lg leading-8 text-white/75">
-              سجّل الدخول للوصول إلى
+              تسجيل الدخول للوصول إلى
               الدورات التدريبية والملفات
               والمحتوى المتاح في حسابك.
             </p>
@@ -635,7 +635,7 @@ export default function LoginPage() {
               </h1>
 
               <p className="mt-3 leading-7 text-[var(--mut)]">
-                أدخل البريد الإلكتروني وكلمة
+                إدخال البريد الإلكتروني وكلمة
                 المرور للدخول إلى الأكاديمية.
               </p>
 
@@ -735,7 +735,7 @@ export default function LoginPage() {
                           .value
                       )
                     }
-                    placeholder="أدخل كلمة المرور"
+                    placeholder="إدخال كلمة المرور"
                     className="input-style px-12"
                     disabled={
                       loading

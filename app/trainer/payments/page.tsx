@@ -72,7 +72,7 @@ export default function TrainerPaymentsPage() {
             cache: "no-store",
           }),
         ]);
-        if (r.status === 401) throw new Error("انتهت الجلسة. سجلي الدخول مرة أخرى.");
+        if (r.status === 401) throw new Error("انتهت الجلسة. يُرجى تسجيل الدخول مرة أخرى.");
         if (!r.ok) throw new Error("تعذر تحميل المدفوعات.");
         setRegs(await r.json());
         setCourses(c.ok ? await c.json() : []);
@@ -129,7 +129,7 @@ export default function TrainerPaymentsPage() {
           <div>
             <h1 className="text-2xl font-extrabold">المدفوعات</h1>
             <p className="text-sm text-[#4a6470]">
-              كل عمليات السداد من التسجيلات. افتحي أي صف لمراجعة الإيصال واعتماده.
+              كل عمليات السداد من التسجيلات. يُرجى فتح أي صف لمراجعة الإيصال واعتماده.
             </p>
           </div>
         </div>
@@ -163,7 +163,7 @@ export default function TrainerPaymentsPage() {
                 <input
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
-                  placeholder="ابحثي بالاسم أو الجوال"
+                  placeholder="البحث بالاسم أو الجوال"
                   className="w-full rounded-xl border border-[#cfe0dc] py-2.5 pr-9 pl-3 text-sm outline-none"
                 />
               </div>

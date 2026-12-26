@@ -68,7 +68,7 @@ export default function UpdateNotice() {
       className="keep-colors fixed bottom-5 left-1/2 z-[60] inline-flex -translate-x-1/2 items-center gap-2 rounded-full bg-[#e3c27e] px-5 py-3 text-sm font-bold text-[#1d3540] shadow-[0_14px_30px_-10px_rgba(29,53,64,0.55)] transition hover:bg-[#d6b06a]"
     >
       <RefreshCw size={17} className="animate-spin [animation-duration:3s]" />
-      يوجد تحديث جديد للموقع، اضغط للتحديث
+      يوجد تحديث جديد للموقع، الضغط هنا للتحديث
     </button>
   );
 }

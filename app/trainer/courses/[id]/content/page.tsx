@@ -1477,7 +1477,7 @@ export default function CourseContentPage() {
   ) {
     const confirmed =
       window.confirm(
-        `هل تريدين حذف "${item.title}"؟`
+        `تأكيد حذف "${item.title}"؟`
       );
 
     if (!confirmed) {
@@ -1650,7 +1650,7 @@ export default function CourseContentPage() {
             </h1>
 
             <p className="mt-2 max-w-3xl text-sm leading-7 text-[#4a6470]">
-              أضيفي الحقيبة التدريبية وملفات كل محاضرة أو الروابط الخارجية، وحددي ما إذا كان المحتوى يسمح بالتحميل أم للمشاهدة فقط.
+              إضافة الحقيبة التدريبية وملفات كل محاضرة أو الروابط الخارجية، وتحديد ما إذا كان المحتوى يسمح بالتحميل أم للمشاهدة فقط.
             </p>
           </div>
 
@@ -1949,7 +1949,7 @@ export default function CourseContentPage() {
                           </p>
 
                           <p className="mt-1 text-xs text-[#2a6670]">
-                            اختاري ملفًا جديدًا فقط إذا أردتِ استبداله.
+                            اختيار ملف جديد فقط عند الرغبة في استبداله.
                           </p>
                         </div>
                       )}
@@ -1978,7 +1978,7 @@ export default function CourseContentPage() {
                   />
 
                   <div className="mt-3 rounded-xl bg-[#fff8e9] px-4 py-3 text-xs font-bold leading-7 text-[#8a6226]">
-                    روابط الفيديو التي تُشغَّل داخل الموقع (بدون خروج المتدربة منه):
+                    روابط الفيديو التي تُشغَّل داخل الموقع (بدون الخروج منه):
                     YouTube (يُفضَّل «غير مدرج») وVimeo وGoogle Drive.
                     تظهر عليها علامة مائية باسم المتدربة وتنتقل بين الفيديوهات بحرية.
                     الروابط الأخرى تُفتح في صفحة جديدة.
@@ -2108,7 +2108,7 @@ export default function CourseContentPage() {
             </h2>
 
             <p className="mt-2 text-sm text-[#4a6470]">
-              أضيفي الحقيبة التدريبية أو ملفات المحاضرات أو الروابط.
+              إضافة الحقيبة التدريبية أو ملفات المحاضرات أو الروابط.
             </p>
           </div>
         ) : (

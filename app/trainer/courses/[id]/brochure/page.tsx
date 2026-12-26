@@ -710,7 +710,7 @@ export default function CourseBrochurePage() {
 
     const confirmed =
       window.confirm(
-        "هل تريدين حذف بروشور هذه الدورة؟"
+        "تأكيد حذف بروشور هذه الدورة؟"
       );
 
     if (!confirmed) return;
@@ -867,7 +867,7 @@ export default function CourseBrochurePage() {
           </h1>
 
           <p className="mt-2 max-w-3xl text-sm leading-7 text-[#4a6470]">
-            ارفعي صورة عالية الجودة أو ملف PDF ليظهر للزوار
+            رفع صورة عالية الجودة أو ملف PDF ليظهر للزوار
             والمتدربين ضمن تفاصيل الدورة.
           </p>
         </div>
@@ -1082,7 +1082,7 @@ export default function CourseBrochurePage() {
                 </h3>
 
                 <p className="mt-2 text-sm text-[#4a6470]">
-                  ارفعي صورة أو PDF لمعاينته هنا.
+                  رفع صورة أو PDF لمعاينته هنا.
                 </p>
               </div>
             ) : previewType ===
@@ -1161,7 +1161,7 @@ export default function CourseBrochurePage() {
             ملاحظة:
           </strong>{" "}
           نحفظ البروشور بجودته الأصلية العالية. في بطاقة الدورة
-          سنعرضه بحجم مناسب للشاشة، وعند الضغط عليه يستطيع
+          سنعرضه بحجم مناسب للشاشة، وعند الضغط على عليه يستطيع
           الزائر تكبيره ومشاهدته بوضوح.
         </div>
 

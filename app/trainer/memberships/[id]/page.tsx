@@ -191,7 +191,7 @@ export default function MembershipRequestPage() {
       !accessToken
     ) {
       setError(
-        "انتهت جلسة الدخول. فضلاً سجلي الدخول مرة أخرى."
+        "انتهت جلسة الدخول. يُرجى تسجيل الدخول مرة أخرى."
       );
       return;
     }
@@ -296,7 +296,7 @@ export default function MembershipRequestPage() {
       !accessToken
     ) {
       setError(
-        "انتهت جلسة الدخول. فضلاً سجلي الدخول مرة أخرى."
+        "انتهت جلسة الدخول. يُرجى تسجيل الدخول مرة أخرى."
       );
       return;
     }
@@ -642,7 +642,7 @@ export default function MembershipRequestPage() {
                     event.target.value
                   )
                 }
-                placeholder="اكتبي ملاحظة داخلية عن طلب العضوية..."
+                placeholder="كتابة ملاحظة داخلية عن طلب العضوية..."
                 className="input-style mt-6 resize-none"
               />
 

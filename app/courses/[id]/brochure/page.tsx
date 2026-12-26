@@ -337,7 +337,7 @@ export default function StudentCourseBrochurePage() {
                 </p>
 
                 <p className="mt-1 text-sm leading-7 text-[#4a6470]">
-                  اضغط على البروشور أو زر
+                  الضغط على البروشور أو زر
                   التكبير لمشاهدته بصورة
                   أوضح.
                 </p>

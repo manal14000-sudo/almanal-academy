@@ -1232,7 +1232,7 @@ export default function NewCoursePage() {
           <p className="mt-2 max-w-3xl text-sm leading-7 text-[#4a6470] sm:text-base">
             {proposalId
               ? "تم نقل البيانات الأساسية من البرنامج المقترح، ويمكنك إكمال بقية بيانات الدورة قبل الحفظ."
-              : "أدخلي بيانات الدورة التدريبية، ويمكنك حفظها كمسودة قبل نشرها."}
+              : "إدخال بيانات الدورة التدريبية، ويمكنك حفظها كمسودة قبل نشرها."}
           </p>
 
           {proposalCode && (
@@ -1544,7 +1544,7 @@ export default function NewCoursePage() {
                     }
                     rows={3}
                     className="input-style resize-none"
-                    placeholder="اكتبي وصفًا مختصرًا يظهر في بطاقة الدورة..."
+                    placeholder="كتابة وصف مختصر يظهر في بطاقة الدورة..."
                   />
                 </FieldGroup>
               </div>
@@ -1596,7 +1596,7 @@ export default function NewCoursePage() {
                     }
                     rows={6}
                     className="input-style resize-none"
-                    placeholder="اكتبي أهداف الدورة..."
+                    placeholder="كتابة أهداف الدورة..."
                   />
                 </FieldGroup>
 
@@ -1636,7 +1636,7 @@ export default function NewCoursePage() {
                     }
                     rows={7}
                     className="input-style resize-none"
-                    placeholder="اكتبي محاور الدورة..."
+                    placeholder="كتابة محاور الدورة..."
                   />
                 </FieldGroup>
               </div>
@@ -1715,7 +1715,7 @@ export default function NewCoursePage() {
                     onChange={(event) =>
                       setGuestTrainer(event.target.value)
                     }
-                    placeholder="اتركيه فارغًا إذا كنتِ المدربة"
+                    placeholder="تركه فارغًا إذا كان التقديم من صاحبة الحساب"
                     className="input-style"
                   />
                 </FieldGroup>
@@ -1787,7 +1787,7 @@ export default function NewCoursePage() {
                 />
               }
               title="نوع التدريب"
-              description="اختاري طريقة تقديم الدورة"
+              description="اختيار طريقة تقديم الدورة"
             >
               <div className="grid gap-4 md:grid-cols-3">
                 <TrainingOption
@@ -1892,7 +1892,7 @@ export default function NewCoursePage() {
                         )
                       }
                       className="input-style pr-11"
-                      placeholder="اتركيه فارغًا إذا كان العدد مفتوحًا"
+                      placeholder="تركه فارغًا إذا كان العدد مفتوحًا"
                     />
                   </div>
                 </FieldGroup>

@@ -350,7 +350,7 @@ export default function HomePage() {
       <section className="relative overflow-hidden">
         <div className="relative mx-auto flex max-w-[1240px] flex-wrap items-end justify-between gap-10 px-4 pb-24 pt-16 sm:px-6 lg:px-10 lg:pt-24">
           <div className="min-w-0 flex-[1_1_520px]">
-            <span className="dive-depth">تعلّم • طوّر • انطلق</span>
+            <span className="dive-depth">تعلّم • تطوير • انطلاق</span>
             <h1 className="dive-title mt-3 text-4xl leading-[1.35] sm:text-5xl lg:text-6xl">
               كلما تعمّقت
               <br />
@@ -358,7 +358,7 @@ export default function HomePage() {
             </h1>
             <p className="mt-6 max-w-xl text-base leading-8 text-[var(--mut)] sm:text-lg">
               برامج تدريبية حضورية وعن بُعد في التعليم والتقنية والتطوير
-              المهني وتطوير الذات. انزل معنا خطوة بخطوة: من فكرة إلى مهارة،
+              المهني وتطوير الذات. ننزل معًا خطوة بخطوة: من فكرة إلى مهارة،
               ومن مهارة إلى أثر.
             </p>
           </div>
@@ -368,7 +368,7 @@ export default function HomePage() {
               onClick={() => scrollTo("training-programs")}
               className="inline-flex items-center gap-3 rounded-full bg-[var(--gold)] px-7 py-4 text-lg font-bold text-[var(--gold-ink)]"
             >
-              ابدأ الغوص
+              بدء الغوص
               <ArrowDown size={20} />
             </button>
             <button
@@ -391,7 +391,7 @@ export default function HomePage() {
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
               <span className="dive-depth">مجالاتنا التدريبية</span>
-              <h2 className="dive-title mt-2 text-3xl sm:text-4xl">اختر المجال الذي يناسبك</h2>
+              <h2 className="dive-title mt-2 text-3xl sm:text-4xl">اختيار المجال الذي يناسبك</h2>
             </div>
             <button
               type="button"
@@ -411,7 +411,7 @@ export default function HomePage() {
             <div className="rounded-3xl border border-dashed border-[var(--line)] bg-[var(--card)] px-6 py-14 text-center">
               <GraduationCap size={42} className="mx-auto text-[var(--accent)]" />
               <h3 className="mt-4 text-xl font-bold">تعذر تحميل المجالات التدريبية</h3>
-              <p className="mt-2 text-sm text-[var(--mut)]">تحققي من إعدادات المجالات في لوحة المدربة.</p>
+              <p className="mt-2 text-sm text-[var(--mut)]">التحقق من إعدادات المجالات في لوحة المدربة.</p>
             </div>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
@@ -441,7 +441,7 @@ export default function HomePage() {
                       <p className="mt-2 line-clamp-3 text-sm leading-6 text-[var(--mut)]">{category.description}</p>
                     )}
                     <div className="mt-4 flex items-center gap-2 text-sm font-bold text-[var(--accent)]">
-                      استعرض البرامج
+                      استعراض البرامج
                       <ArrowLeft size={16} className="transition group-hover:-translate-x-1" />
                     </div>
                   </div>
@@ -460,7 +460,7 @@ export default function HomePage() {
               <span className="dive-depth text-[var(--s3-mut)]">البرامج التدريبية</span>
               <h2 className="dive-title mt-2 text-3xl sm:text-4xl">البرامج والدورات القادمة</h2>
               <p className="mt-3 text-[var(--s3-mut)]">
-                افتح البرنامج لتطّلع على الأهداف والمحاور والمواعيد والرسوم.
+                فتح البرنامج للاطلاع على الأهداف والمحاور والمواعيد والرسوم.
               </p>
             </div>
             <div className="relative w-full lg:max-w-sm">
@@ -468,8 +468,8 @@ export default function HomePage() {
               <input
                 value={searchText}
                 onChange={(event) => setSearchText(event.target.value)}
-                placeholder="ابحث عن برنامج تدريبي..."
-                aria-label="ابحث عن برنامج تدريبي"
+                placeholder="البحث عن برنامج تدريبي..."
+                aria-label="البحث عن برنامج تدريبي"
                 className="w-full rounded-full border border-[var(--line)] bg-[var(--card)] py-3 pl-4 pr-11 text-[var(--ink)] outline-none placeholder:text-[var(--mut)] focus:border-[var(--gold)]"
               />
             </div>
@@ -538,17 +538,17 @@ export default function HomePage() {
               <h2 className="dive-title text-3xl leading-[1.4]">
                 استكشف أولًا،
                 <br />
-                وسجّل عندما تجد برنامجك
+                والتسجيل عند العثور على البرنامج المناسب
               </h2>
               <p className="mt-4 max-w-xl leading-8 text-[var(--s4-mut)]">
                 لا تحتاج إلى حساب لمشاهدة البرامج وتفاصيلها. التسجيل مطلوب فقط
-                عندما ترغب في الالتحاق ببرنامج.
+                عند الرغبة في الالتحاق ببرنامج.
               </p>
             </div>
             <div className="grid gap-4 sm:grid-cols-3">
-              <StepCard number="1" title="استكشف" description="اختر المجال والبرنامج المناسب." />
+              <StepCard number="1" title="استكشف" description="اختيار المجال والبرنامج المناسب." />
               <StepCard number="2" title="اطّلع على التفاصيل" description="الأهداف والمحاور والتاريخ والرسوم." />
-              <StepCard number="3" title="سجّل" description="أنشئ حسابك وأكمل تسجيلك في البرنامج." />
+              <StepCard number="3" title="تسجيل" description="إنشاء حسابك وإكمال تسجيلك في البرنامج." />
             </div>
           </div>
 

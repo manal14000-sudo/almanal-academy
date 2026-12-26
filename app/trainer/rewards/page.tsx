@@ -479,7 +479,7 @@ export default function TrainerRewardsPage() {
       points <= 0
     ) {
       setError(
-        "أدخلي عدد نقاط أكبر من صفر."
+        "إدخال عدد نقاط أكبر من صفر."
       );
 
       return;
@@ -489,7 +489,7 @@ export default function TrainerRewardsPage() {
       !adjustment.note.trim()
     ) {
       setError(
-        "اكتبي سبب إضافة أو خصم النقاط."
+        "كتابة سبب إضافة أو خصم النقاط."
       );
 
       return;
@@ -768,7 +768,7 @@ export default function TrainerRewardsPage() {
                   event.target.value
                 )
               }
-              placeholder="ابحثي بالاسم أو رقم السجل التدريبي أو الجوال أو البريد..."
+              placeholder="البحث بالاسم أو رقم السجل التدريبي أو الجوال أو البريد..."
               className="w-full rounded-2xl border border-[#e8dfd2] bg-[#faf9f7] py-3.5 pr-12 pl-4 outline-none transition focus:border-[#2a6670]"
             />
           </div>

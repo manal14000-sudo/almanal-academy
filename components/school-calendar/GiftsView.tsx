@@ -63,7 +63,7 @@ function Sheet({ c, title, sub, land, children }: { c: Ctx; title: string; sub: 
       <div className="gb">{children}</div>
       <div className="gf">
         <span>أعماق للتدريب والتطوير</span>
-        <span>تعلّمي • طوّري • انطلقي</span>
+        <span>تعلّم • تطوير • انطلاق</span>
       </div>
     </div>
   );
@@ -308,7 +308,7 @@ const SHEETS: Record<string, SheetDef> = {
     title: "قائمة المهام",
     sub: "المهمة وموعدها وإنجازها",
     render: (c) => (
-      <Sheet c={c} title="قائمة المهام" sub="ابدئي بالأهم">
+      <Sheet c={c} title="قائمة المهام" sub="البدء بالأهم">
         <div className="fill">
           <Table head={["تم", "المهمة", "الموعد", "ملاحظة"]} rows={20} widths={[8, 52, 16, 24]} first={() => <i className="sq" />} />
         </div>
@@ -423,7 +423,7 @@ export default function GiftsView() {
           <span className="text-sm font-bold text-[var(--s3-mut)]">هدية من أعماق</span>
           <h1 className="dive-title mt-2 text-4xl sm:text-5xl">هديتي</h1>
           <p className="mt-4 max-w-[60ch] text-[var(--s3-mut)]">
-            مفكرات وتقاويم أنيقة عليها اسمك، جاهزة للطباعة على ورق A4. اكتبي اسمك واختاري اللون، ثم اطبعي الورقة التي تحتاجينها أو المفكرة كاملة.
+            مفكرات وتقاويم أنيقة عليها اسمك، جاهزة للطباعة على ورق A4. يُرجى كتابة اسمك واختيار اللون، ثم طباعة الورقة المطلوبة أو المفكرة كاملة.
           </p>
         </div>
       </section>
@@ -440,7 +440,7 @@ export default function GiftsView() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 maxLength={60}
-                placeholder="اكتبي اسمك"
+                placeholder="كتابة اسمك"
                 className="min-h-12 rounded-xl border border-[var(--line)] bg-[var(--s1)] px-3 text-base font-normal"
               />
             </label>
@@ -527,7 +527,7 @@ export default function GiftsView() {
             </div>
             <p className="px-4 py-3 text-sm text-[var(--mut)]">
               {open.sheets.length > 1 ? `تظهر هنا أول ورقة، وتُطبع ${open.sheets.length} ورقة. ` : ""}
-              اختاري «حفظ بصيغة PDF» في نافذة الطباعة إذا تبغين ملفًا.
+              اختيار «حفظ بصيغة PDF» في نافذة الطباعة للحصول على ملف.
             </p>
           </>
         )}

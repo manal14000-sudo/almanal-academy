@@ -1000,7 +1000,7 @@ export default function ProposedProgramsPage() {
   ) {
     const confirmed =
       window.confirm(
-        `هل تريدين حذف البرنامج المقترح "${program.title}"؟`
+        `تأكيد حذف البرنامج المقترح "${program.title}"؟`
       );
 
     if (!confirmed) {
@@ -1206,7 +1206,7 @@ export default function ProposedProgramsPage() {
               </h1>
 
               <p className="mt-3 max-w-3xl text-sm leading-7 text-white/75">
-                أنشئي برامج تدريبية مقترحة، وافتحي التصويت للمتدربين، ثم تابعي مستوى الاهتمام قبل اعتماد البرنامج وتحويله إلى دورة فعلية.
+                إنشاء برامج تدريبية مقترحة، وفتح التصويت للمتدربين، ثم متابعة مستوى الاهتمام قبل اعتماد البرنامج وتحويله إلى دورة فعلية.
               </p>
             </div>
 
@@ -1303,7 +1303,7 @@ export default function ProposedProgramsPage() {
                 </h2>
 
                 <p className="mt-1 text-sm text-[#4a6470]">
-                  أضيفي برنامجًا يدويًا أو اربطيه باحتياج تدريبي سابق.
+                  إضافة برنامج يدويًا أو ربطه باحتياج تدريبي سابق.
                 </p>
               </div>
             </div>
@@ -1418,7 +1418,7 @@ export default function ProposedProgramsPage() {
                       className="input-style"
                     >
                       <option value="">
-                        اختر الاحتياج
+                        اختيار الاحتياج
                       </option>
 
                       {needsCatalog.map(
@@ -1716,7 +1716,7 @@ export default function ProposedProgramsPage() {
             </h3>
 
             <p className="mt-2 text-sm text-[#4a6470]">
-              أضيفي أول برنامج مقترح ثم افتحي التصويت للمتدربين.
+              إضافة أول برنامج مقترح ثم فتح التصويت للمتدربين.
             </p>
           </div>
         ) : (

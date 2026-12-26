@@ -167,7 +167,7 @@ export default function PushSetup() {
           <Smartphone size={22} />
         </div>
         <div className="min-w-[200px] flex-1">
-          <p className="font-bold text-[#1d3540]">حوّلي الموقع إلى تطبيق واستقبلي الإشعارات</p>
+          <p className="font-bold text-[#1d3540]">تحويل الموقع إلى تطبيق واستقبال الإشعارات</p>
           <p className="text-xs text-[#4a6470]">
             تنبيه بموعد اللقاء المباشر، واعتماد تسجيلك، وجديد البرامج — يصلك حتى والموقع مغلق،
             مع رقم على أيقونة التطبيق.
@@ -195,8 +195,8 @@ export default function PushSetup() {
       </div>
       {isIos && !standalone && (
         <p className="mt-3 rounded-xl bg-[#f2f7f6] p-3 text-xs leading-6 text-[#4a6470]">
-          على الآيفون أو الآيباد: افتحي الموقع من Safari، ثم اضغطي زر المشاركة ثم «إضافة إلى
-          الشاشة الرئيسية»، وبعدها افتحي التطبيق من الأيقونة وفعّلي الإشعارات.
+          على الآيفون أو الآيباد: فتح الموقع من Safari، ثم الضغط على زر المشاركة ثم «إضافة إلى
+          الشاشة الرئيسية»، وبعدها فتح التطبيق من الأيقونة وتفعيل الإشعارات.
         </p>
       )}
       {!supported && !isIos && (
@@ -204,7 +204,7 @@ export default function PushSetup() {
       )}
       {perm === "denied" && (
         <p className="mt-3 text-xs text-[#b4413a]">
-          الإشعارات محظورة لهذا الموقع. فعّليها من إعدادات المتصفح ثم أعيدي تحميل الصفحة.
+          الإشعارات محظورة لهذا الموقع. يُرجى تفعيلها من إعدادات المتصفح ثم إعادة تحميل الصفحة.
         </p>
       )}
       {msg && <p className="mt-2 text-xs font-bold text-[#1d3540]">{msg}</p>}

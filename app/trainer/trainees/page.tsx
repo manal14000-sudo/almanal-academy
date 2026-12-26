@@ -284,7 +284,7 @@ export default function TraineesPage() {
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="ابحثي بالاسم أو الجوال أو الهوية أو رقم السجل..."
+                placeholder="البحث بالاسم أو الجوال أو الهوية أو رقم السجل..."
                 className="input-style pr-12"
               />
             </div>

@@ -881,7 +881,7 @@ export default function CourseSessionsPage() {
   ) {
     const confirmed =
       window.confirm(
-        `هل تريدين حذف اللقاء "${session.title}"؟`
+        `تأكيد حذف اللقاء "${session.title}"؟`
       );
 
     if (!confirmed) {
@@ -995,7 +995,7 @@ export default function CourseSessionsPage() {
             </h1>
 
             <p className="mt-2 text-sm leading-7 text-[#4a6470]">
-              أضيفي اللقاءات وحددي مواعيدها وروابط الدخول وكلمة مرور القاعة والتنبيهات والتسجيلات.
+              إضافة اللقاءات وتحديد مواعيدها وروابط الدخول وكلمة مرور القاعة والتنبيهات والتسجيلات.
             </p>
           </div>
 
@@ -1050,7 +1050,7 @@ export default function CourseSessionsPage() {
                 </h2>
 
                 <p className="mt-1 text-sm text-[#4a6470]">
-                  حددي الموعد ورابط الدخول وكلمة مرور القاعة والتنبيهات.
+                  تحديد الموعد ورابط الدخول وكلمة مرور القاعة والتنبيهات.
                 </p>
               </div>
 
@@ -1135,7 +1135,7 @@ export default function CourseSessionsPage() {
                   </h3>
 
                   <p className="mt-1 text-sm text-[#4a6470]">
-                    اختاري متى تصل التذكيرات للمسجلين.
+                    اختيار متى تصل التذكيرات للمسجلين.
                   </p>
                 </div>
 
@@ -1313,7 +1313,7 @@ export default function CourseSessionsPage() {
             </h2>
 
             <p className="mt-2 text-sm text-[#4a6470]">
-              أضيفي أول لقاء للدورة وحددي موعده ورابط الدخول.
+              إضافة أول لقاء للدورة وتحديد موعده ورابط الدخول.
             </p>
           </div>
         ) : (

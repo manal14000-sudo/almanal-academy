@@ -1044,7 +1044,7 @@ export default function RewardWinnersPage() {
                   event.target.value
                 )
               }
-              placeholder="ابحثي باسم السحب أو البرنامج أو الجائزة..."
+              placeholder="البحث باسم السحب أو البرنامج أو الجائزة..."
               className="w-full rounded-2xl border border-[#e8dfd2] bg-[#faf9f7] py-3.5 pr-12 pl-4 outline-none focus:border-[#2a6670]"
             />
           </div>

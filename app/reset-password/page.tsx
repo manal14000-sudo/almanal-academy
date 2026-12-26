@@ -34,7 +34,7 @@ export default function ResetPasswordPage() {
     setSuccess(false);
 
     if (!password) {
-      setError("فضلاً أدخلي كلمة المرور الجديدة.");
+      setError("يُرجى إدخال كلمة المرور الجديدة.");
       return;
     }
 
@@ -199,7 +199,7 @@ export default function ResetPasswordPage() {
             </h2>
 
             <p className="mt-5 max-w-xl text-lg leading-8 text-white/75">
-              اختاري كلمة مرور جديدة وآمنة لحسابك
+              اختيار كلمة مرور جديدة وآمنة لحسابك
               في الأكاديمية.
             </p>
           </div>
@@ -245,7 +245,7 @@ export default function ResetPasswordPage() {
               </h1>
 
               <p className="mt-3 leading-7 text-[var(--mut)]">
-                أدخلي كلمة المرور الجديدة ثم أعيدي
+                إدخال كلمة المرور الجديدة ثم إعادة
                 كتابتها للتأكيد.
               </p>
             </div>
@@ -285,7 +285,7 @@ export default function ResetPasswordPage() {
                     onChange={(event) =>
                       setPassword(event.target.value)
                     }
-                    placeholder="أدخلي كلمة المرور الجديدة"
+                    placeholder="إدخال كلمة المرور الجديدة"
                     name="new-password"
                     autoComplete="new-password"
                     className="input-style px-12"
@@ -343,7 +343,7 @@ export default function ResetPasswordPage() {
                         event.target.value
                       )
                     }
-                    placeholder="أعيدي كتابة كلمة المرور"
+                    placeholder="إعادة كتابة كلمة المرور"
                     name="confirm-password"
                     autoComplete="new-password"
                     className="input-style px-12"

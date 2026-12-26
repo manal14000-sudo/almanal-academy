@@ -5,7 +5,7 @@ export default function TrainerMaterialsPage() {
     <TrainerContentList
       filesOnly
       title="المواد التدريبية"
-      subtitle="الملفات فقط (PDF وWord وعروض وملفات مضغوطة). للرفع أو الحذف افتحي إدارة محتوى الدورة."
+      subtitle="الملفات فقط (PDF وWord وعروض وملفات مضغوطة). للرفع أو الحذف: فتح إدارة محتوى الدورة."
     />
   );
 }

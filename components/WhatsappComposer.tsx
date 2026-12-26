@@ -179,7 +179,7 @@ export default function WhatsappComposer({
           <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-6 text-amber-800">
             حذفت من الرسالة الأسطر التي ينقصها: {filled.missing.join("، ")}.
             {filled.missing.includes("رابط_الزوم") &&
-              " أضيفي رابط اللقاء من تعديل الدورة."}
+              " إضافة رابط اللقاء من تعديل الدورة."}
           </div>
         )}
 
@@ -227,7 +227,7 @@ export default function WhatsappComposer({
         ) : (
           <div>
             <label className="mb-1 block text-xs font-bold text-[#4a6470]">
-              الرسالة (تقدرين تعدّلينها قبل الإرسال)
+              الرسالة (يمكن تعديلها قبل الإرسال)
             </label>
             <textarea
               value={message}
@@ -239,7 +239,7 @@ export default function WhatsappComposer({
               className="input-style w-full leading-7"
             />
             <p className="mt-2 text-xs leading-6 text-[#4a6470]">
-              اضغطي «نسخ الرسالة وفتح المحادثة» ثم الصقي بـ Ctrl+V في الواتساب وأرسلي، فتصل الإيموجي سليمة.
+              الضغط على «نسخ الرسالة وفتح المحادثة» ثم اللصق بـ Ctrl+V في الواتساب والإرسال، فتصل الإيموجي سليمة.
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <button
@@ -262,7 +262,7 @@ export default function WhatsappComposer({
               </button>
               {dirty && (
                 <span className="text-xs text-[#4a6470]">
-                  عدّلتِ الرسالة لهذه المرة فقط
+                  تعديل الرسالة لهذه المرة فقط
                 </span>
               )}
             </div>

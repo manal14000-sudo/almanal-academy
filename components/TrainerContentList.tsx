@@ -87,7 +87,7 @@ export default function TrainerContentList({
             cache: "no-store",
           }),
         ]);
-        if (i.status === 401) throw new Error("انتهت الجلسة. سجلي الدخول مرة أخرى.");
+        if (i.status === 401) throw new Error("انتهت الجلسة. يُرجى تسجيل الدخول مرة أخرى.");
         if (!i.ok) throw new Error("تعذر تحميل البيانات.");
         setItems(await i.json());
         setCourses(c.ok ? await c.json() : []);
@@ -140,7 +140,7 @@ export default function TrainerContentList({
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="ابحثي بالعنوان أو اسم الملف"
+              placeholder="البحث بالعنوان أو اسم الملف"
               className="w-full rounded-xl border border-[#cfe0dc] py-2.5 pr-9 pl-3 text-sm outline-none"
             />
           </div>
@@ -178,7 +178,7 @@ export default function TrainerContentList({
           <p className="rounded-2xl bg-rose-50 p-4 text-rose-700">{error}</p>
         ) : rows.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-[#cfe0dc] bg-white p-10 text-center text-[#4a6470]">
-            لا يوجد محتوى مطابق. تضيفين المحتوى من داخل الدورة: صفحة الدورة ← محتوى الدورة.
+            لا يوجد محتوى مطابق. إضافة المحتوى من داخل الدورة: صفحة الدورة ← محتوى الدورة.
           </div>
         ) : (
           <div className="overflow-x-auto rounded-2xl border border-[#cfe0dc] bg-white shadow-sm">

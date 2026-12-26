@@ -897,7 +897,7 @@ export default function TrainingNeedsPage() {
               </h1>
 
               <p className="mt-3 max-w-2xl text-sm leading-7 text-white/80">
-                اختر البرامج أو المهارات أو المعارف التي ترغب في تطويرها، وحدد درجة احتياجك لها. وإذا لم تجد ما تبحث عنه يمكنك إضافة اقتراح جديد.
+                اختيار البرامج أو المهارات أو المعارف المطلوب تطويرها، وتحديد درجة احتياجك لها. وعند عدم وجود المطلوب يمكنك إضافة اقتراح جديد.
               </p>
             </div>
 
@@ -1074,7 +1074,7 @@ export default function TrainingNeedsPage() {
                 </h3>
 
                 <p className="mt-1 text-sm text-[#4a6470]">
-                  حدّد مستوى حاجتك لكل بند بشكل مستقل.
+                  تحديد مستوى حاجتك لكل بند بشكل مستقل.
                 </p>
               </div>
 
@@ -1293,7 +1293,7 @@ export default function TrainingNeedsPage() {
                                 }
                               )
                             }
-                            placeholder="اختياري — اكتب ما تريد تطويره أو تعلمه..."
+                            placeholder="اختياري — كتابة المطلوب تطويره أو تعلمه..."
                             className="input-style resize-none"
                           />
                         </div>
@@ -1360,11 +1360,11 @@ export default function TrainingNeedsPage() {
 
                 <div>
                   <h3 className="text-lg font-bold">
-                    لم تجد احتياجك؟
+                    احتياجك غير موجود؟
                   </h3>
 
                   <p className="mt-1 text-sm leading-7 text-[#4a6470]">
-                    اقترح برنامجًا أو مهارة أو معرفة ترغب في تعلمها.
+                    اقتراح برنامج أو مهارة أو معرفة مطلوب تعلمها.
                   </p>
                 </div>
               </div>
@@ -1584,7 +1584,7 @@ export default function TrainingNeedsPage() {
                           .value
                       )
                     }
-                    placeholder="اكتب ما ترغب في تعلمه أو الهدف من هذا الاحتياج..."
+                    placeholder="كتابة المطلوب تعلمه أو الهدف من هذا الاحتياج..."
                     className="input-style resize-none"
                   />
                 </div>
@@ -1631,7 +1631,7 @@ export default function TrainingNeedsPage() {
           </section>
 
           <div className="mt-7 rounded-2xl bg-[#f2f7f6] p-4 text-sm leading-7 text-[#4a6470]">
-            اختر ما تحتاجه فقط. يمكنك العودة لاحقًا وإضافة احتياجات أخرى إذا ظهرت برامج أو مهارات جديدة.
+            اختيار المطلوب فقط. يمكنك العودة لاحقًا وإضافة احتياجات أخرى إذا ظهرت برامج أو مهارات جديدة.
           </div>
 
           <button

@@ -348,9 +348,9 @@ export default function CoursesPage() {
             </h1>
 
             <p className="mt-4 leading-8 text-white/75">
-              استعرضي البرامج التدريبية
-              المتاحة حاليًا، واطلعي على
-              تفاصيل كل دورة ثم سجلي في
+              استعراض البرامج التدريبية
+              المتاحة حاليًا، والاطلاع على
+              تفاصيل كل دورة ثم تسجيل في
               البرنامج المناسب لك.
             </p>
           </div>
@@ -372,7 +372,7 @@ export default function CoursesPage() {
                     event.target.value
                   )
                 }
-                placeholder="ابحثي باسم الدورة..."
+                placeholder="البحث باسم الدورة..."
                 className="input-style pr-12"
               />
             </div>
@@ -481,7 +481,7 @@ function CourseCard({
     >
       {registered && (
         <div className="bg-[#34825d] px-4 py-2 text-center text-sm font-bold text-white">
-          ✓ أنتِ مسجّلة في هذا البرنامج
+          ✓ التسجيل في هذا البرنامج مكتمل
           {approved ? "" : " (بانتظار الاعتماد)"}
         </div>
       )}

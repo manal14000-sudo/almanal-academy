@@ -654,7 +654,7 @@ export default function RewardDrawsPage() {
       !form.title.trim()
     ) {
       setError(
-        "اكتبي عنوان السحب."
+        "كتابة عنوان السحب."
       );
 
       return;
@@ -664,7 +664,7 @@ export default function RewardDrawsPage() {
       !form.courseId
     ) {
       setError(
-        "اختاري البرنامج."
+        "اختيار البرنامج."
       );
 
       return;
@@ -675,7 +675,7 @@ export default function RewardDrawsPage() {
       0
     ) {
       setError(
-        "اختاري مجموعة واحدة على الأقل."
+        "اختيار مجموعة واحدة على الأقل."
       );
 
       return;
@@ -714,7 +714,7 @@ export default function RewardDrawsPage() {
       !form.prizeName.trim()
     ) {
       setError(
-        "اكتبي اسم الجائزة."
+        "كتابة اسم الجائزة."
       );
 
       return;
@@ -886,7 +886,7 @@ export default function RewardDrawsPage() {
   ) {
     const confirmed =
       window.confirm(
-        `سيتم اختيار ${draw.winners_count} فائز من ${draw.total_eligible} مشارك بدون تكرار. هل تريدين بدء السحب؟`
+        `سيتم اختيار ${draw.winners_count} فائز من ${draw.total_eligible} مشارك بدون تكرار. تأكيد بدء السحب؟`
       );
 
     if (!confirmed) {
@@ -1091,7 +1091,7 @@ export default function RewardDrawsPage() {
             </h1>
 
             <p className="mt-3 max-w-3xl text-sm leading-7 text-[#4a6470]">
-              اختاري البرنامج والمجموعات المشاركة، ثم حددي عدد الفائزين والجائزة وابدئي السحب أمام المتدربين.
+              اختيار البرنامج والمجموعات المشاركة، ثم تحديد عدد الفائزين والجائزة وبدء السحب أمام المتدربين.
             </p>
           </div>
 
@@ -1152,7 +1152,7 @@ export default function RewardDrawsPage() {
               </h2>
 
               <p className="mt-1 text-sm text-[#4a6470]">
-                اختاري من يدخل السحب قبل تثبيت القائمة.
+                اختيار من يدخل السحب قبل تثبيت القائمة.
               </p>
             </div>
           </div>
@@ -1205,7 +1205,7 @@ export default function RewardDrawsPage() {
                 className="input-style"
               >
                 <option value="">
-                  اختاري البرنامج
+                  اختيار البرنامج
                 </option>
 
                 {courses.map(
@@ -1428,7 +1428,7 @@ export default function RewardDrawsPage() {
                       })
                     )
                   }
-                  placeholder={`اتركيه فارغًا لاستخدام ${rewardThreshold}`}
+                  placeholder={`تركه فارغًا لاستخدام ${rewardThreshold}`}
                   className="input-style"
                 />
               </Field>

@@ -251,7 +251,7 @@ export default function RegistrationsPage() {
         401
       ) {
         throw new Error(
-          "انتهت جلسة تسجيل الدخول. سجلي الدخول مرة أخرى."
+          "انتهت جلسة تسجيل الدخول. يُرجى تسجيل الدخول مرة أخرى."
         );
       }
 
@@ -694,7 +694,7 @@ export default function RegistrationsPage() {
                       .value
                   )
                 }
-                placeholder="ابحث بالاسم أو البريد أو الجوال أو اسم الدورة..."
+                placeholder="البحث بالاسم أو البريد أو الجوال أو اسم الدورة..."
                 className="input-style pr-12"
               />
             </div>

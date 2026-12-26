@@ -133,7 +133,7 @@ export default function CourseAccessPage() {
       ]);
 
       if (courseRes.status === 401 || regsRes.status === 401) {
-        throw new Error("انتهت جلسة تسجيل الدخول. سجلي الدخول مرة أخرى.");
+        throw new Error("انتهت جلسة تسجيل الدخول. يُرجى تسجيل الدخول مرة أخرى.");
       }
 
       if (!courseRes.ok || !regsRes.ok) {
@@ -504,7 +504,7 @@ export default function CourseAccessPage() {
                   <label className="mb-1 block text-xs font-bold text-[#4a6470]">
                     {audience === "first"
                       ? "من أي باقة؟ (اختياري)"
-                      : "اختاري الباقة"}
+                      : "اختيار الباقة"}
                   </label>
                   <select
                     value={packageId}
@@ -515,7 +515,7 @@ export default function CourseAccessPage() {
                     className="w-full rounded-xl border border-[#e5d9c6] bg-[#fbf9f5] px-4 py-3 text-sm outline-none"
                   >
                     <option value="">
-                      {audience === "first" ? "كل الباقات" : "— اختاري —"}
+                      {audience === "first" ? "كل الباقات" : "— اختيار —"}
                     </option>
                     {packages.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -543,9 +543,9 @@ export default function CourseAccessPage() {
 
           <div className="mt-6 rounded-2xl bg-[#f2f7f6] p-4 text-sm leading-7">
             {nothingChosen ? (
-              "اختاري التسجيلات أو الحقيبة أولًا."
+              "اختيار التسجيلات أو الحقيبة أولًا."
             ) : audience === "package" && !packageId ? (
-              "اختاري الباقة أولًا."
+              "اختيار الباقة أولًا."
             ) : (
               <>
                 سيتم{" "}
@@ -584,7 +584,7 @@ export default function CourseAccessPage() {
                 className="inline-flex items-center gap-2 rounded-xl bg-[#1d3540] px-4 py-2 font-bold text-white disabled:opacity-50"
               >
                 {busy && <Loader2 className="animate-spin" size={15} />}
-                نعم، نفّذي
+                نعم، يُرجى تنفيذ
               </button>
               <button
                 type="button"

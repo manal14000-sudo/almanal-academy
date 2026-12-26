@@ -113,7 +113,7 @@ export default function AccountPage() {
       return;
     }
     if (!birthDate) {
-      setErr("أدخلي تاريخ الميلاد.");
+      setErr("إدخال تاريخ الميلاد.");
       return;
     }
     const em = email.trim().toLowerCase();
@@ -154,7 +154,7 @@ export default function AccountPage() {
           );
         }
         note =
-          "تم حفظ بياناتك. أرسلنا رسالة تأكيد إلى البريد الجديد، افتحيها واضغطي الرابط ليتغير البريد.";
+          "تم حفظ بياناتك. أرسلنا رسالة تأكيد إلى البريد الجديد، يُرجى فتحها والضغط على الرابط ليتغير البريد.";
         setEmail(authEmail);
       }
       setMsg(note);
@@ -182,7 +182,7 @@ export default function AccountPage() {
           <div>
             <h1 className="text-2xl font-extrabold">بياناتي</h1>
             <p className="text-sm text-[#4a6470]">
-              حدّثي جوالك وبريدك وبياناتك الشخصية متى احتجتِ.
+              تحديث جوالك وبريدك وبياناتك الشخصية عند الحاجة.
             </p>
           </div>
         </div>
@@ -214,7 +214,7 @@ export default function AccountPage() {
                 </div>
                 <p className="text-xs leading-6 text-[#4a6470] sm:col-span-2">
                   الاسم ورقم الهوية لا يتغيران من هنا. للتصحيح
-                  تواصلي مع المدربة.
+                  التواصل مع المدربة.
                 </p>
               </div>
 
@@ -262,7 +262,7 @@ export default function AccountPage() {
                     onChange={(e) => setQualification(e.target.value)}
                     className="input-style w-full"
                   >
-                    <option value="">اختاري</option>
+                    <option value="">اختيار</option>
                     {qualifications.map(([v, l]) => (
                       <option key={v} value={v}>
                         {l}

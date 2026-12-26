@@ -1612,7 +1612,7 @@ export default function StudentCourseContentPage() {
           "الدورة"
         }
         heading="أنت غير مسجل في هذه الدورة"
-        message="سجّل في الدورة أولًا للوصول إلى محتواها التدريبي."
+        message="التسجيل في الدورة أولًا للوصول إلى محتواها التدريبي."
         buttonText="التسجيل في الدورة"
         buttonHref={`/courses/${courseId}/register`}
       />
@@ -2450,7 +2450,7 @@ function StudentLiveSessionCard({
 
         {recordingLocked && (
           <div className="mt-5 rounded-2xl bg-[#fbf3e4] p-4 text-sm leading-7 text-[#8a6320]">
-            تسجيل هذا اللقاء متاح لمشتركات الباقة التي تشمل التسجيلات، أو عند فتحه لك من المدربة.
+            تسجيل هذا اللقاء متاح لمشتركي الباقة التي تشمل التسجيلات، أو عند فتحه لك من المدربة.
           </div>
         )}
 

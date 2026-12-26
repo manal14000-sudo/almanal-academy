@@ -1362,7 +1362,7 @@ export default function EditCoursePage() {
   async function handleDeleteCourse() {
     const confirmed =
       window.confirm(
-        "هل أنتِ متأكدة من حذف هذه الدورة؟ لا تستخدمي الحذف إذا كانت الدورة تحتوي على تسجيلات أو بيانات مهمة."
+        "تأكيد حذف هذه الدورة؟ لا يُنصح بالحذف إذا كانت الدورة تحتوي على تسجيلات أو بيانات مهمة."
       );
 
     if (!confirmed) {
@@ -1371,7 +1371,7 @@ export default function EditCoursePage() {
 
     const secondConfirm =
       window.confirm(
-        `سيتم حذف الدورة "${title}". هل تريدين المتابعة؟`
+        `سيتم حذف الدورة "${title}". متابعة الحذف؟`
       );
 
     if (
@@ -2090,7 +2090,7 @@ export default function EditCoursePage() {
                     onChange={(event) =>
                       setGuestTrainer(event.target.value)
                     }
-                    placeholder="اتركيه فارغًا إذا كنتِ المدربة"
+                    placeholder="تركه فارغًا إذا كان التقديم من صاحبة الحساب"
                     className="input-style"
                   />
                 </FieldGroup>

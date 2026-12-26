@@ -335,7 +335,7 @@ export default function TrainingCategoriesPage() {
               </h1>
 
               <p className="mt-3 max-w-3xl text-sm leading-7 text-white/75">
-                ارفعي صورة إنفوغرافيك مستقلة لكل مجال،
+                رفع صورة إنفوغرافيك مستقلة لكل مجال،
                 وستستخدم لاحقًا في بطاقات الصفحة
                 الرئيسية.
               </p>

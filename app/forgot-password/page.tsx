@@ -26,7 +26,7 @@ export default function ForgotPasswordPage() {
     setSent(false);
 
     if (!email.trim()) {
-      setError("فضلاً اكتبي البريد الإلكتروني.");
+      setError("يُرجى كتابة البريد الإلكتروني.");
       return;
     }
 
@@ -187,7 +187,7 @@ export default function ForgotPasswordPage() {
             </h2>
 
             <p className="mt-5 max-w-xl text-lg leading-8 text-white/75">
-              أدخلي البريد الإلكتروني المرتبط
+              إدخال البريد الإلكتروني المرتبط
               بحسابك وسنرسل لك رابطًا آمنًا لتعيين
               كلمة مرور جديدة.
             </p>
@@ -195,8 +195,8 @@ export default function ForgotPasswordPage() {
 
           <div className="relative z-10 rounded-2xl border border-white/10 bg-white/5 p-5">
             <p className="text-sm leading-7 text-white/80">
-              افتحي الرابط المرسل إلى بريدك ثم
-              اختاري كلمة مرور جديدة لحسابك.
+              فتح الرابط المرسل إلى بريدك ثم
+              اختيار كلمة مرور جديدة لحسابك.
             </p>
           </div>
         </section>
@@ -226,7 +226,7 @@ export default function ForgotPasswordPage() {
               </h1>
 
               <p className="mt-3 leading-7 text-[var(--mut)]">
-                أدخلي البريد الإلكتروني المسجل في
+                إدخال البريد الإلكتروني المسجل في
                 الأكاديمية وسيتم إرسال رابط استعادة
                 كلمة المرور.
               </p>

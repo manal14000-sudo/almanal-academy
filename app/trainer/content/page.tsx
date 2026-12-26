@@ -4,7 +4,7 @@ export default function TrainerContentPage() {
   return (
     <TrainerContentList
       title="المحتوى التدريبي"
-      subtitle="كل محتوى الدورات: تسجيلات وملفات وروابط. للإضافة أو التعديل افتحي إدارة محتوى الدورة."
+      subtitle="كل محتوى الدورات: تسجيلات وملفات وروابط. للإضافة أو التعديل: فتح إدارة محتوى الدورة."
     />
   );
 }

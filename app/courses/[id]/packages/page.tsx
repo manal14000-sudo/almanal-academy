@@ -436,7 +436,7 @@ export default function CoursePackagesPage() {
 
     if (!packageName) {
       setError(
-        "اكتبي اسم الباقة."
+        "كتابة اسم الباقة."
       );
       return;
     }
@@ -801,7 +801,7 @@ export default function CoursePackagesPage() {
               </h1>
 
               <p className="mt-2 text-sm leading-7 text-[#4a6470]">
-                أضيفي الباقات وحددي السعر وما تشمله كل باقة للمتدرب.
+                إضافة الباقات وتحديد السعر وما تشمله كل باقة للمتدرب.
               </p>
             </div>
 
@@ -865,8 +865,8 @@ export default function CoursePackagesPage() {
 
                   <p className="mt-1 text-xs text-[#4a6470]">
                     {editingId
-                      ? "عدّلي البيانات ثم احفظي التغييرات"
-                      : "أنشئي باقة جديدة للدورة"}
+                      ? "تعديل البيانات ثم حفظ التغييرات"
+                      : "إنشاء باقة جديدة للدورة"}
                   </p>
                 </div>
               </div>
@@ -1144,7 +1144,7 @@ export default function CoursePackagesPage() {
                 </h2>
 
                 <p className="mt-2 text-sm leading-7 text-[#4a6470]">
-                  أضيفي أول باقة من النموذج الموجود بجانبك.
+                  إضافة أول باقة من النموذج الموجود بجانبك.
                 </p>
               </div>
             ) : (

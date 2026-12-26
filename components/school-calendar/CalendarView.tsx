@@ -296,7 +296,7 @@ function MyCourses({ mine }: { mine: { signedIn: boolean; trainer: boolean; even
       <aside className="rounded-[22px] border border-[var(--line)] bg-[var(--card)] p-4 text-[15px] sm:p-5">
         <h2 className="dive-title mb-2 text-xl">مواعيد دوراتي</h2>
         <p className="text-[var(--mut)]">
-          <Link href="/login" className="font-bold text-[var(--accent)] underline">سجّلي دخولك</Link> لتظهر لقاءات دوراتك في التقويم مع رابط الدخول والتذكيرات.
+          <Link href="/login" className="font-bold text-[var(--accent)] underline">تسجيل دخولك</Link> لتظهر لقاءات دوراتك في التقويم مع رابط الدخول والتذكيرات.
         </p>
       </aside>
     );

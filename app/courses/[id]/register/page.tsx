@@ -1455,7 +1455,7 @@ export default function CourseRegistrationPage() {
               subtitle={
                 registrationLocked
                   ? "الباقة المرتبطة بطلب التسجيل الحالي"
-                  : "اختر الباقة المناسبة لك"
+                  : "اختيار الباقة المناسبة لك"
               }
             >
               {packages.length ===
@@ -1594,7 +1594,7 @@ export default function CourseRegistrationPage() {
                       <p className="mt-2 text-sm leading-7 text-green-800/80">
                         لا تحتاج إلى تحويل
                         بنكي أو رفع إيصال.
-                        اضغط الزر أدناه لإتمام
+                        الضغط على الزر أدناه لإتمام
                         التسجيل مباشرة.
                       </p>
                     </div>
@@ -1643,7 +1643,7 @@ export default function CourseRegistrationPage() {
                       />
                     }
                     title="بيانات التحويل البنكي"
-                    subtitle="حوّل قيمة الباقة ثم ارفع الإيصال"
+                    subtitle="تحويل قيمة الباقة ثم رفع الإيصال"
                   >
                     {bankAccount ? (
                       <div className="space-y-4">
@@ -1754,7 +1754,7 @@ export default function CourseRegistrationPage() {
                       />
                     }
                     title="رفع إيصال السداد"
-                    subtitle="بعد التحويل ارفع صورة الإيصال أو PDF"
+                    subtitle="بعد التحويل: رفع صورة الإيصال أو PDF"
                   >
                     <div className="grid gap-5 md:grid-cols-2">
                       <div>
@@ -2018,7 +2018,7 @@ export default function CourseRegistrationPage() {
                 </div>
               ) : (
                 <p className="mt-5 text-sm text-[#4a6470]">
-                  اختر إحدى الباقات.
+                  اختيار إحدى الباقات.
                 </p>
               )}
             </div>

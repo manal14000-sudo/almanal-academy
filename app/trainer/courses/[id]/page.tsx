@@ -444,7 +444,7 @@ export default function TrainerCourseDashboardPage() {
                 </p>
 
                 <p className="mt-1 text-sm text-red-100">
-                  اضغطي لإدارة اللقاء وإنهائه
+                  الضغط على لإدارة اللقاء وإنهائه
                 </p>
               </div>
             </div>
@@ -590,7 +590,7 @@ export default function TrainerCourseDashboardPage() {
               href={`/courses/${courseId}`}
               icon={<GraduationCap size={25} />}
               title="معاينة صفحة المتدرب"
-              description="شاهدي الدورة بالطريقة التي ستظهر بها للمتدرب."
+              description="مشاهدة الدورة بالطريقة التي ستظهر بها للمتدرب."
               badge="معاينة"
             />
           </div>
@@ -610,7 +610,7 @@ export default function TrainerCourseDashboardPage() {
               </h2>
 
               <p className="mt-2 text-sm leading-7 text-[#4a6470]">
-                جهزي بيانات الدورة والبروشور، ثم أضيفي اللقاءات
+                تجهيز بيانات الدورة والبروشور، ثم إضافة اللقاءات
                 والمحتوى والباقات. بعد فتح التسجيل ستظهر الطلبات
                 والإيصالات هنا، وبعد اعتماد السداد يتم تفعيل
                 الدورة للمتدرب.

@@ -129,7 +129,7 @@ export default function ExtraBrochures({ courseId }: { courseId: string }) {
     <section dir="rtl" className="mt-8 rounded-3xl border border-[#cfe0dc] bg-white p-5 shadow-sm">
       <h2 className="text-lg font-bold text-[#1d3540]">بروشورات إضافية</h2>
       <p className="mt-1 text-sm text-[#4a6470]">
-        تقدرين تضيفين بروشورين آخرين بجانب البروشور الأساسي (الإجمالي 3). تظهر كلها للزوار في صفحة
+        يمكن إضافة بروشورين آخرين بجانب البروشور الأساسي (الإجمالي 3). تظهر كلها للزوار في صفحة
         البروشور.
       </p>
 
