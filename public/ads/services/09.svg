@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
 <defs>
-<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f4a57"/><stop offset="1" stop-color="#0a2233"/></linearGradient>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#042b62"/><stop offset="1" stop-color="#041939"/></linearGradient>
 <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#b9861f" stop-opacity="0.75"/><stop offset="1" stop-color="#b9861f" stop-opacity="0"/></radialGradient>
-<radialGradient id="pearl" cx="0.38" cy="0.35" r="0.7"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#eef6f5"/><stop offset="1" stop-color="#b9d3d0"/></radialGradient>
+<radialGradient id="pearl" cx="0.38" cy="0.35" r="0.7"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#edf2f7"/><stop offset="1" stop-color="#b5c4d7"/></radialGradient>
 </defs>
 <rect width="800" height="600" fill="url(#bg)"/>
 <circle cx="400" cy="185" r="230" fill="url(#glow)"/>
@@ -14,15 +14,15 @@
 <path d="M400 112 l8 16 l17 3 l-12 12 l3 17 l-16 -8 l-16 8 l3 -17 l-12 -12 l17 -3 z" fill="#fff6cf"/>
 <rect x="180" y="110" width="120" height="56" rx="14" fill="#ffffff"/><text x="240" y="147" text-anchor="middle" font-family="Arial" font-size="26" font-weight="700" fill="#2f6fb0">A ✓</text>
 <rect x="500" y="170" width="120" height="56" rx="14" fill="#ffffff"/><text x="560" y="207" text-anchor="middle" font-family="Arial" font-size="26" font-weight="700" fill="#c0533d">B ?</text>
-<g><rect x="270" y="70" width="10" height="16" fill="#e05a47" transform="rotate(25 275 78)"/><rect x="520" y="80" width="10" height="16" fill="#7fd1c7" transform="rotate(-30 525 88)"/><rect x="560" y="120" width="10" height="16" fill="#e3c27e" transform="rotate(15 565 128)"/><rect x="230" y="200" width="10" height="16" fill="#6b4fa0" transform="rotate(-20 235 208)"/><circle cx="310" cy="210" r="5" fill="#2f6fb0"/><circle cx="500" cy="130" r="5" fill="#e05a47"/></g></g>
+<g><rect x="270" y="70" width="10" height="16" fill="#e05a47" transform="rotate(25 275 78)"/><rect x="520" y="80" width="10" height="16" fill="#73a3dd" transform="rotate(-30 525 88)"/><rect x="560" y="120" width="10" height="16" fill="#e3c27e" transform="rotate(15 565 128)"/><rect x="230" y="200" width="10" height="16" fill="#6b4fa0" transform="rotate(-20 235 208)"/><circle cx="310" cy="210" r="5" fill="#2f6fb0"/><circle cx="500" cy="130" r="5" fill="#e05a47"/></g></g>
 <rect x="345" y="338" width="110" height="34" rx="17" fill="#e3c27e"/>
-<text x="400" y="361" text-anchor="middle" direction="rtl" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" fill="#1d3540">خدماتنا</text>
+<text x="400" y="361" text-anchor="middle" direction="rtl" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" fill="#182a45">خدماتنا</text>
 <text x="400" y="425" text-anchor="middle" direction="rtl" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" font-size="52" font-weight="700" fill="#ffffff">المسابقات التفاعلية</text>
-<text x="400" y="468" text-anchor="middle" direction="rtl" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" font-size="24" fill="#d6ebe8">مسابقات وأنشطة ممتعة للفصول والفعاليات</text>
+<text x="400" y="468" text-anchor="middle" direction="rtl" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" font-size="24" fill="#d4dfed">مسابقات وأنشطة ممتعة للفصول والفعاليات</text>
 <g fill="none" stroke-width="5" stroke-linecap="round">
-<path d="M-20 530 q50 -26 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#bfeee6" opacity=".45"/>
-<path d="M-70 560 q50 -26 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#7fd1c7" opacity=".35"/>
-<path d="M-20 590 q50 -26 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#2f8f9a" opacity=".5"/>
+<path d="M-20 530 q50 -26 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#b8d4f5" opacity=".45"/>
+<path d="M-70 560 q50 -26 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#73a3dd" opacity=".35"/>
+<path d="M-20 590 q50 -26 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#1f5aaa" opacity=".5"/>
 </g>
 <circle cx="400" cy="584" r="13" fill="url(#pearl)"/>
 </svg>

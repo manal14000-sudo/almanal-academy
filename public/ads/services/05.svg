@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
 <defs>
-<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f4a57"/><stop offset="1" stop-color="#0a2233"/></linearGradient>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#042b62"/><stop offset="1" stop-color="#041939"/></linearGradient>
 <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#c0533d" stop-opacity="0.75"/><stop offset="1" stop-color="#c0533d" stop-opacity="0"/></radialGradient>
-<radialGradient id="pearl" cx="0.38" cy="0.35" r="0.7"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#eef6f5"/><stop offset="1" stop-color="#b9d3d0"/></radialGradient>
+<radialGradient id="pearl" cx="0.38" cy="0.35" r="0.7"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#edf2f7"/><stop offset="1" stop-color="#b5c4d7"/></radialGradient>
 </defs>
 <rect width="800" height="600" fill="url(#bg)"/>
 <circle cx="400" cy="185" r="230" fill="url(#glow)"/>
@@ -10,18 +10,18 @@
 <g>
 <g stroke="#e3c27e" stroke-width="7" stroke-linecap="round"><path d="M400 50 v-0"/><path d="M400 45 v25"/><path d="M310 85 l18 18"/><path d="M490 85 l-18 18"/><path d="M280 175 h25"/><path d="M520 175 h-25"/></g>
 <circle cx="400" cy="170" r="72" fill="#ffd977"/><circle cx="380" cy="150" r="22" fill="#fff6cf" opacity=".8"/>
-<path d="M375 238 h50 v30 a10 10 0 0 1 -10 10 h-30 a10 10 0 0 1 -10 -10 z" fill="#cfe0dc"/><rect x="372" y="248" width="56" height="7" fill="#9fb9b5"/><rect x="372" y="262" width="56" height="7" fill="#9fb9b5"/>
+<path d="M375 238 h50 v30 a10 10 0 0 1 -10 10 h-30 a10 10 0 0 1 -10 -10 z" fill="#ccd7e3"/><rect x="372" y="248" width="56" height="7" fill="#9babbd"/><rect x="372" y="262" width="56" height="7" fill="#9babbd"/>
 <path d="M380 215 l10 -20 l10 20 l10 -20 l10 20" stroke="#c0533d" stroke-width="5" fill="none" stroke-linejoin="round"/>
-<rect x="540" y="140" width="8" height="150" fill="#cfe0dc"/><path d="M548 145 h70 l-18 24 l18 24 h-70 z" fill="#c0533d"/>
-<path d="M230 300 l25 -60 l25 60 z" fill="#7fd1c7"/><path d="M250 300 l35 -90 l35 90 z" fill="#2f8f9a"/></g>
+<rect x="540" y="140" width="8" height="150" fill="#ccd7e3"/><path d="M548 145 h70 l-18 24 l18 24 h-70 z" fill="#c0533d"/>
+<path d="M230 300 l25 -60 l25 60 z" fill="#73a3dd"/><path d="M250 300 l35 -90 l35 90 z" fill="#1f5aaa"/></g>
 <rect x="345" y="338" width="110" height="34" rx="17" fill="#e3c27e"/>
-<text x="400" y="361" text-anchor="middle" direction="rtl" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" fill="#1d3540">خدماتنا</text>
+<text x="400" y="361" text-anchor="middle" direction="rtl" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" fill="#182a45">خدماتنا</text>
 <text x="400" y="425" text-anchor="middle" direction="rtl" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" font-size="52" font-weight="700" fill="#ffffff">تصميم المبادرات</text>
-<text x="400" y="468" text-anchor="middle" direction="rtl" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" font-size="24" fill="#d6ebe8">من الفكرة إلى الخطة وقياس الأثر</text>
+<text x="400" y="468" text-anchor="middle" direction="rtl" font-family="Tahoma, 'Segoe UI', Arial, sans-serif" font-size="24" fill="#d4dfed">من الفكرة إلى الخطة وقياس الأثر</text>
 <g fill="none" stroke-width="5" stroke-linecap="round">
-<path d="M-20 530 q50 -26 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#bfeee6" opacity=".45"/>
-<path d="M-70 560 q50 -26 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#7fd1c7" opacity=".35"/>
-<path d="M-20 590 q50 -26 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#2f8f9a" opacity=".5"/>
+<path d="M-20 530 q50 -26 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#b8d4f5" opacity=".45"/>
+<path d="M-70 560 q50 -26 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#73a3dd" opacity=".35"/>
+<path d="M-20 590 q50 -26 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#1f5aaa" opacity=".5"/>
 </g>
 <circle cx="400" cy="584" r="13" fill="url(#pearl)"/>
 </svg>
