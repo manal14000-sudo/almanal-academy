@@ -726,17 +726,23 @@ export default function CourseDetailsPage() {
             </div>
 
             {/* الصورة */}
-            <div className="order-1 min-h-[280px] overflow-hidden bg-[#2a4d5a] lg:order-2 lg:min-h-[540px]">
+            <div className="relative order-1 min-h-[280px] overflow-hidden bg-[#0f2548] lg:order-2 lg:min-h-[540px]">
               {course.image_url ? (
+                <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={
-                    course.image_url
-                  }
-                  alt={
-                    course.title
-                  }
-                  className="h-full w-full object-cover"
+                  src={course.image_url}
+                  alt=""
+                  aria-hidden="true"
+                  className="absolute inset-0 h-full w-full scale-110 object-cover opacity-70 blur-xl"
                 />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={course.image_url}
+                  alt={course.title}
+                  className="relative z-10 h-full w-full object-contain"
+                />
+              </>
               ) : (
                 <div className="relative flex h-full min-h-[320px] items-center justify-center overflow-hidden text-white">
                   <div className="absolute -left-20 -top-20 h-72 w-72 rounded-full border-[45px] border-white/5" />
