@@ -1,9 +1,13 @@
+"use client";
+
 import Link from "next/link";
+import { useGiftsAccess, canSeeGifts } from "@/components/useGiftsAccess";
 import { BrandMark } from "@/components/brand-mark";
 import { LogIn } from "lucide-react";
 
 // رأس صفحتي التقويم وهديتي، بنفس شكل رأس الصفحة الرئيسية
 export default function SchoolHeader({ current }: { current: "calendar" | "gifts" }) {
+  const access = useGiftsAccess();
   const item = (href: string, label: string, on: boolean) => (
     <Link href={href} aria-current={on ? "page" : undefined} className={on ? "text-[var(--accent)]" : ""}>
       {label}
@@ -23,7 +27,7 @@ export default function SchoolHeader({ current }: { current: "calendar" | "gifts
           {item("/", "الرئيسية", false)}
           {item("/courses", "جميع الدورات", false)}
           {item("/calendar", "التقويم الدراسي", current === "calendar")}
-          {item("/gifts", "هديتي", current === "gifts")}
+          {canSeeGifts(access) && item("/gifts", "هديتي", current === "gifts")}
         </nav>
         <Link
           href="/login"
