@@ -315,6 +315,22 @@ const SHEETS: Record<string, SheetDef> = {
       </Sheet>
     ),
   },
+  sites: {
+    title: "المواقع وكلمات المرور",
+    sub: "اسم الموقع يُكتب، والباقي بخط اليد",
+    render: (c) => (
+      <Sheet c={c} title="المواقع وكلمات المرور" sub="تُحفظ هذه الورقة في مكان آمن">
+        <div className="fill">
+          <Table head={["الموقع", "اسم المستخدم", "كلمة المرور", "ملاحظة"]} rows={17} widths={[26, 26, 28, 20]} />
+        </div>
+        <Box t="تنبيه" hl style={{ flex: "none" }}>
+          <p style={{ margin: 0, paddingTop: 4, color: "#55616c" }}>
+            يُكتب اسم الموقع هنا، وكلمة المرور بخط اليد فقط. تُحفظ الورقة في مكان لا يطلع عليه أحد.
+          </p>
+        </Box>
+      </Sheet>
+    ),
+  },
   notes: {
     title: "ورقة ملاحظات",
     sub: "صفحة مسطرة هادئة",
