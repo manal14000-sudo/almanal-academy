@@ -1,0 +1,42 @@
+/* هوية أعماق: كحلي مع بيبي بلو */
+:root{--background:#f1f4f8 !important;--foreground:#171717 !important; }
+.aamaq-home{--s1:#ecf0f5 !important;--s2:#d7e0eb !important;--card:#f8f9fb !important;--ink:#142949 !important;--mut:#435877 !important;--line:#c0ccd9 !important;--accent:#1e467c !important;--btn:#142949 !important;--btn-ink:#f1f4f8 !important;--chip:#f3e6c6 !important;--chip-ink:#6b4f12 !important;--date-h:#f6ecd2 !important;--date-g:#dfe7f2 !important;--s3:#295084 !important;--s3-ink:#f4f6f9 !important;--s3-mut:#dee7f1 !important;--s3-line:#ffffff59 !important;--gold:#e3c27e !important;--gold-ink:#142949 !important;--s4:#183157 !important;--s4-ink:#edf1f5 !important;--s4-mut:#bdc8d8 !important;--s4-line:#ffffff26 !important;--s4-card:#ffffff12 !important; }
+html.dark .aamaq-home{--s1:#0f1d32 !important;--s2:#12233c !important;--card:#192d4a !important;--ink:#e1e6ec !important;--mut:#a2aebf !important;--line:#2a4265 !important;--accent:#a9d6f5 !important;--btn:#d6b878 !important;--btn-ink:#0f1d32 !important;--chip:#3a3422 !important;--chip-ink:#ead7a6 !important;--date-h:#29333e !important;--date-g:#132849 !important;--s3:#122a4c !important;--s3-ink:#e1e6ec !important;--s3-mut:#b0bccd !important;--s3-line:#fff3 !important;--gold:#d6b878 !important;--gold-ink:#0f1d32 !important;--s4:#0b1627 !important;--s4-ink:#e1e6ec !important;--s4-mut:#9ba7b8 !important;--s4-line:#ffffff1f !important;--s4-card:#ffffff0d !important; }
+.border-\[\#0f4a57\]{border-color:#002b66 !important}
+.border-\[\#1d3540\]{border-color:#142949 !important}
+.border-\[\#2a6670\]{border-color:#1e467c !important}
+.border-\[\#cfe0dc\]{border-color:#ccd7e3 !important}
+.border-\[\#d6e3e1\]{border-color:#d4dce5 !important}
+.border-\[\#e2ebe8\]{border-color:#e1e6ec !important}
+.border-\[\#e3efec\]{border-color:#e2e9f1 !important}
+.border-\[\#e6efed\]{border-color:#e5eaf0 !important}
+.bg-\[\#0f4a57\]{background-color:#002b66 !important}
+.bg-\[\#1d3540\]{background-color:#142949 !important}
+.bg-\[\#2a4d5a\]{background-color:#1e3b66 !important}
+.bg-\[\#2a6670\]{background-color:#1e467c !important}
+.bg-\[\#22404c\]{background-color:#183157 !important}
+.bg-\[\#34825d\]{background-color:#265b90 !important}
+.bg-\[\#cfe0dc\]{background-color:#ccd7e3 !important}
+.bg-\[\#e3efec\]{background-color:#e2e9f1 !important}
+.bg-\[\#e6efed\]{background-color:#e5eaf0 !important}
+.bg-\[\#f2f7f6\]{background-color:#f1f4f8 !important}
+.bg-\[\#f4f7f9\]{background-color:#f3f6fa !important}
+.bg-\[\#f6faf9\]{background-color:#f6f8fb !important}
+.bg-\[\#f8fbfa\]{background-color:#f8f9fb !important}
+.text-\[\#0f4a57\]{color:#002b66 !important}
+.text-\[\#1d3540\]{color:#142949 !important}
+.text-\[\#2a6670\]{color:#1e467c !important}
+.text-\[\#4a6470\]{color:#435877 !important}
+.text-\[\#5d7682\]{color:#576b88 !important}
+.text-\[\#34825d\]{color:#265b90 !important}
+.text-\[\#397557\]{color:#2f5780 !important}
+.group:hover .group-hover\:bg-\[\#1d3540\]{background-color:#142949 !important}
+.group:hover .group-hover\:text-\[\#2a6670\]{color:#1e467c !important}
+.hover\:border-\[\#2a6670\]:hover{border-color:#1e467c !important}
+.hover\:border-\[\#cfe0dc\]:hover{border-color:#ccd7e3 !important}
+.hover\:bg-\[\#2a4d5a\]:hover{background-color:#1e3b66 !important}
+.hover\:bg-\[\#2a6670\]:hover{background-color:#1e467c !important}
+.hover\:bg-\[\#e3efec\]:hover{background-color:#e2e9f1 !important}
+.hover\:bg-\[\#f2f7f6\]:hover{background-color:#f1f4f8 !important}
+.hover\:text-\[\#2a6670\]:hover{color:#1e467c !important}
+.focus\:border-\[\#2a6670\]:focus{border-color:#1e467c !important}
