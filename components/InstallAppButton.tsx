@@ -30,6 +30,22 @@ function detectPlatform(): Platform {
   return "other";
 }
 
+/*
+  هل الصفحة مفتوحة من داخل تطبيق آخر (تليجرام، إنستقرام…) لا من متصفح؟
+  هذه النوافذ لا تسمح بالتثبيت. متصفح تليجرام على بعض الآيفونات يطابق Safari
+  تمامًا فلا يمكن تمييزه، ولذلك تذكر خطوات الآيفون نفسها هذه الحالة.
+*/
+function isInAppBrowser() {
+  const ua = window.navigator.userAgent;
+  const w = window as Window & { TelegramWebviewProxy?: unknown; TelegramWebview?: unknown };
+  const ios = /iphone|ipad|ipod/i.test(ua);
+  return (
+    Boolean(w.TelegramWebviewProxy || w.TelegramWebview) ||
+    /Telegram|Instagram|FBA[NV]|FB_IAB|WhatsApp|Snapchat|TikTok|musical_ly|BytedanceWebview|\bLine\/|Twitter|; wv\)/i.test(ua) ||
+    (ios && !/safari\//i.test(ua))
+  );
+}
+
 function Step({ n, children }: { n: number; children: React.ReactNode }) {
   return (
     <li className="flex items-start gap-3">
@@ -53,7 +69,9 @@ function Guide({ platform }: { platform: Platform }) {
   if (platform === "ios") {
     return (
       <ol className="space-y-3">
-        <Step n={1}>افتحي أعماق من متصفح <b>Safari</b>.</Step>
+        <Step n={1}>
+          افتحي أعماق من متصفح <b>Safari</b>. وإذا فتحتِ الرابط من داخل تليجرام، فافتحيه في Safari أولًا.
+        </Step>
         <Step n={2}>
           اضغطي زر المشاركة <Key><Share size={16} /></Key> أسفل الشاشة (وفي الآيباد أعلاها).
         </Step>
@@ -120,6 +138,8 @@ export default function InstallAppButton() {
   const [evt, setEvt] = useState<BIPEvent | null>(null);
   const [platform, setPlatform] = useState<Platform>("other");
   const [open, setOpen] = useState(false);
+  const [inApp, setInApp] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     const standalone =
@@ -132,6 +152,7 @@ export default function InstallAppButton() {
     if (Date.now() < hiddenUntil) return;
 
     setPlatform(detectPlatform());
+    setInApp(isInAppBrowser());
     setVisible(true);
 
     const w = window as Window & { __aamaqBip?: BIPEvent | null };
@@ -147,6 +168,15 @@ export default function InstallAppButton() {
       window.removeEventListener("appinstalled", onInstalled);
     };
   }, []);
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(window.location.origin);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  }
 
   if (!visible) return null;
 
@@ -166,6 +196,41 @@ export default function InstallAppButton() {
   function hide() {
     localStorage.setItem(HIDE_KEY, String(Date.now() + 7 * 24 * 60 * 60 * 1000));
     setVisible(false);
+  }
+
+  if (inApp) {
+    const browser = platform === "ios" ? "Safari" : "Chrome";
+
+    return (
+      <div
+        dir="rtl"
+        role="region"
+        aria-label="فتح أعماق في المتصفح"
+        className="keep-colors fixed bottom-24 left-4 right-4 z-[55] max-w-sm rounded-3xl bg-[#1d3540] p-4 text-white shadow-[0_14px_30px_-12px_rgba(29,53,64,0.7)]"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <b className="text-[#e3c27e]">للتثبيت: افتحي الرابط في المتصفح أولًا</b>
+          <button
+            type="button"
+            onClick={hide}
+            aria-label="إخفاء"
+            className="rounded-full p-3 text-white/70 hover:text-white"
+          >
+            <X size={16} />
+          </button>
+        </div>
+        <p className="mb-3 text-sm leading-7">
+          أعماق مفتوحة الآن من داخل تطبيق آخر، ولا يمكن التثبيت منه. اضغطي قائمة ⋯ أو ⋮ أعلى الشاشة واختاري «فتح في {browser}»، أو انسخي الرابط والصقيه في {browser}.
+        </p>
+        <button
+          type="button"
+          onClick={copyLink}
+          className="min-h-11 w-full rounded-full bg-[#e3c27e] px-4 py-2 text-sm font-bold text-[#1d3540] transition hover:bg-[#d6b06a]"
+        >
+          {copied ? "نُسخ الرابط ✓" : "انسخي الرابط"}
+        </button>
+      </div>
+    );
   }
 
   return (
