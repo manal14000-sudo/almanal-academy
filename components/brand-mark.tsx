@@ -23,13 +23,13 @@ export function BrandMark({
       <defs>
         <radialGradient id={gid} cx="36%" cy="32%" r="72%">
           <stop offset="0" stopColor="#ffffff" />
-          <stop offset="0.45" stopColor="#f7fafb" />
-          <stop offset="0.8" stopColor="#dfe8ec" />
-          <stop offset="1" stopColor="#b9c9d1" />
+          <stop offset="0.45" stopColor="#f7f9fb" />
+          <stop offset="0.8" stopColor="#dee4ed" />
+          <stop offset="1" stopColor="#b5c2d5" />
         </radialGradient>
         <linearGradient id={gid + "d"} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#0f4a57" />
-          <stop offset="1" stopColor="#0a2233" />
+          <stop offset="0" stopColor="#042b62" />
+          <stop offset="1" stopColor="#041939" />
         </linearGradient>
         <radialGradient id={gid + "g"} cx="50%" cy="50%" r="50%">
           <stop offset="0" stopColor="#ffffff" stopOpacity="0.55" />
@@ -37,9 +37,9 @@ export function BrandMark({
         </radialGradient>
       </defs>
       <rect x="2" y="2" width="116" height="116" rx="30" fill={`url(#${gid}d)`} />
-      <path d={wave(32)} fill="none" stroke="#bfeee6" strokeWidth="6.5" strokeLinecap="round" />
-      <path d={wave(48)} fill="none" stroke="#7fd1c7" strokeWidth="6.5" strokeLinecap="round" opacity="0.85" />
-      <path d={wave(64)} fill="none" stroke="#2f8f9a" strokeWidth="6.5" strokeLinecap="round" opacity="0.9" />
+      <path d={wave(32)} fill="none" stroke="#b8d4f5" strokeWidth="6.5" strokeLinecap="round" />
+      <path d={wave(48)} fill="none" stroke="#73a3dd" strokeWidth="6.5" strokeLinecap="round" opacity="0.85" />
+      <path d={wave(64)} fill="none" stroke="#1f5aaa" strokeWidth="6.5" strokeLinecap="round" opacity="0.9" />
       <circle className="brand-glow" cx="60" cy="90" r="24" fill={`url(#${gid}g)`} />
       <circle cx="60" cy="90" r="13" fill={`url(#${gid})`} />
       <ellipse cx="55.5" cy="85" rx="4" ry="2.6" fill="#fff" transform="rotate(-30 55.5 85)" />
