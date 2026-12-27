@@ -425,7 +425,7 @@ export default function HomePage() {
                 >
                   <div
                     className="relative flex aspect-[16/10] items-center justify-center overflow-hidden"
-                    style={{ backgroundColor: ["#0a4f8f", "#2fb59a", "#0060b0", "#0a7bd0", "#2f9ccf"][Math.max(0, categories.findIndex((c) => c.id === category.id)) % 5] }}
+                    style={{ backgroundColor: ["#05538a", "#0392a3", "#04bfad", "#0a6aa8", "#02a8ab"][Math.max(0, categories.findIndex((c) => c.id === category.id)) % 5] }}
                   >
                     <span className="text-6xl" aria-hidden="true">{["📈", "🌱", "💼", "💻", "📚"][Math.max(0, categories.findIndex((c) => c.id === category.id)) % 5]}</span>
                   </div>
