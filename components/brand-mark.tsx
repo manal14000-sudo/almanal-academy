@@ -29,10 +29,11 @@ export function BrandMark({
         </radialGradient>
         <linearGradient id={gid + "d"} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#042b62" />
-          <stop offset="1" stopColor="#041939" />
+          <stop offset="0.55" stopColor="#064a78" />
+          <stop offset="1" stopColor="#0b8a7a" />
         </linearGradient>
         <radialGradient id={gid + "g"} cx="50%" cy="50%" r="50%">
-          <stop offset="0" stopColor="#ffffff" stopOpacity="0.55" />
+          <stop offset="0" stopColor="#b8ffe8" stopOpacity="0.7" />
           <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
         </radialGradient>
       </defs>
