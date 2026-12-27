@@ -126,6 +126,15 @@ export default function CoursesPage() {
     useState("all");
 
   const [myRegs, setMyRegs] = useState<Record<string, string>>({});
+  const [openRows, setOpenRows] = useState<Record<number, boolean>>({});
+  const [cols, setCols] = useState(3);
+  useEffect(() => {
+    const calc = () =>
+      setCols(window.innerWidth >= 1280 ? 3 : window.innerWidth >= 768 ? 2 : 1);
+    calc();
+    window.addEventListener("resize", calc);
+    return () => window.removeEventListener("resize", calc);
+  }, []);
 
   useEffect(() => {
     loadCourses();
@@ -445,15 +454,20 @@ export default function CoursesPage() {
           </section>
         ) : (
           <section className="mt-5 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {filteredCourses.map(
-              (course) => (
+            {filteredCourses.map((course, idx) => {
+              const row = Math.floor(idx / cols);
+              return (
                 <CourseCard
                   key={course.id}
                   course={course}
                   myStatus={myRegs[course.id]}
+                  open={!!openRows[row]}
+                  onToggle={() =>
+                    setOpenRows((prev) => ({ ...prev, [row]: !prev[row] }))
+                  }
                 />
-              )
-            )}
+              );
+            })}
           </section>
         )}
       </div>
@@ -464,9 +478,13 @@ export default function CoursesPage() {
 function CourseCard({
   course,
   myStatus,
+  open,
+  onToggle,
 }: {
   course: Course;
   myStatus?: string;
+  open: boolean;
+  onToggle: () => void;
 }) {
   const registered = !!myStatus;
   const isNew =
@@ -492,7 +510,7 @@ function CourseCard({
           title={course.title}
         />
 
-        <span className="absolute right-3 top-3 inline-flex items-center gap-2 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-[#1d3540] shadow-sm">
+        <span className="absolute right-3 top-3 z-20 inline-flex items-center gap-2 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-[#1d3540] shadow-sm">
           <TrainingTypeIcon
             value={
               course.training_type
@@ -505,7 +523,7 @@ function CourseCard({
         </span>
 
         {(isNew || course.is_featured) && (
-          <div className="absolute bottom-3 right-3 flex gap-2">
+          <div className="absolute bottom-3 right-3 z-20 flex gap-2">
             {isNew && (
               <span className="rounded-full bg-[#1d3540] px-3 py-1.5 text-xs font-extrabold text-white shadow-md">
                 جديد
@@ -542,6 +560,16 @@ function CourseCard({
           </p>
         )}
 
+            <button
+              type="button"
+              onClick={onToggle}
+              aria-expanded={open}
+              className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#2a6670]"
+            >
+              {open ? "إخفاء التفاصيل ▲" : "إظهار التفاصيل ▼"}
+            </button>
+
+            {open && (
         <div className="mt-5 grid grid-cols-2 gap-3 text-sm text-[#4a6470]">
           <Info
             icon={
@@ -606,6 +634,7 @@ function CourseCard({
             />
           )}
         </div>
+            )}
 
         <CourseCountdown start={course.start_at} end={course.end_at} />
 
