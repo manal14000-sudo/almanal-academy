@@ -121,3 +121,5 @@ html.dark .school-page{--k-study-bg:#1b3354 !important;--k-study-ink:#d6e6f7 !im
 section[class*="bg-[#22404c]"],section[class*="bg-[#123552]"],section[class*="bg-[#0f2548]"]{background-image:linear-gradient(110deg,#0a2f5c 0%,#0a4f8f 55%,#0b8a8f 100%) !important;background-color:#0a4f8f !important}
 /*login-grad*/
 section[class*="bg-[var(--s3)]"][class*="lg:flex-col"]{background-image:linear-gradient(160deg,#0a2f5c 0%,#0a4f8f 55%,#0b8a8f 100%) !important;background-color:#0a4f8f !important}
+/*all-grad*/
+section[class*="bg-[var(--s3)]"]{background-image:linear-gradient(110deg,#0a2f5c 0%,#0a4f8f 55%,#0b8a8f 100%) !important;background-color:#0a4f8f !important}
